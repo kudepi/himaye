@@ -2,7 +2,7 @@ import {lamp,way,house,glowshroom,redcaps,row,bottles,keep,latedoor,flameAt} fro
 import {hyp} from '../util.js';
 // CHAPTER ONE. Undercap: a village under mushrooms, and the road out of it.
 const T={ size:172,seed:11,sky:'sky_undercap',fog:0x0a0838,fogK:.0165,fogH:[-1,7,.42],fogLow:0x1a1c84,rim:0x4a4cff,skyS:0x7a80ff,hemi:[0x5c60ff,0x1c0a48,1.25],moonCol:0x90a0ff,moonK:1.75,moonDir:[-.5,.8,-.35],moon:{dir:[-.42,.42,.8],size:.085,halo:1,tint:0xdfe6ff},ground:['cobble','leaf','rock'],gscale:[.36,.3,.15],wild:{rise:3.2,fall:12,amp:1.5,freq:.06},surf:'stone',
-  surfFn:(x,z)=>'stone', flies:{n:260,cols:[0x6a8cff,0xb070ff,0x58ffd0],band:16,h:[.4,5]},grade:[1.17,1.28,.013,1.12],
+  off:'leaf', flies:{n:260,cols:[0x6a8cff,0xb070ff,0x58ffd0],band:16,h:[.4,5]},grade:[1.17,1.28,.013,1.12],
   skyline:[{name:'hand',p:[20,-14,250],s:1.0,ry:.1,tint:0x8a86d0,glow:0xff4a18,gs:120,gy:22,ga:.55}] };
 let L1;
 export default { id:'undercap',title:'The Lamp Round',kicker:'Chapter One',epi:'Undercap, some hours after when morning used to be.',t:T,music:'undercap',amb:'forest',fight:'fight',exits:[[34,8],[62,58],[104,52],[134,96],[126,124],[80,128]],

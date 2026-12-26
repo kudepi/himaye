@@ -1,2 +1,38 @@
-Fonts: IM Fell English, IM Fell English SC (Igino Marini) and Pirata One (Rodrigo Fuenzalida, Nicolas Massi), SIL Open Font License 1.1.
-three.js: MIT. Everything else in this folder (models, textures, music, sound, text) was made for HIMAYE.
+# Credits and licences
+
+## Music
+All music by **Kevin MacLeod** (https://incompetech.com), licensed under
+Creative Commons: By Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/).
+Pieces were trimmed and levelled for the game (`tools/audio/licensed.py`).
+
+| In the game | Piece |
+|---|---|
+| Title | Night Vigil |
+| Undercap | Magic Forest |
+| The Soak | Myst on the Moor |
+| The Nave of Nobody | Halls of the Undead |
+| Low Tide | Lost Frontier |
+| Carried | Darkest Child |
+| The Hand | Oppressive Gloom |
+| The Hollow | Hidden Past, Frost Waltz |
+| The Late House | Midnight Tale, Teller of the Tales, Heavy Heart, Suonatore di Liuto |
+| The nursery | Come Play with Me |
+| Mother Cope | Lost Time |
+| Fights | Clash Defiant, Death and Axes |
+| Bosses | Wretched Destroyer, Final Count, Grim Idol, Final Battle of the Dark Wizards |
+| Morning, credits | Eternal Hope, Skye Cuillin |
+
+## Sound effects
+Layered in `tools/audio/foley.py` from public domain (CC0) recordings on OpenGameArt:
+rubberduck (100 CC0 SFX, 100 CC0 SFX #2, 80 CC0 RPG SFX, 100 CC0 metal and wood SFX, 40 CC0 water / splash / slime SFX, 30 CC0 SFX loops),
+artisticdude (RPG Sound Pack), Kenney (50 RPG sound effects), StarNinjas (20 Sword Sound Effects), kdd (Different steps),
+isaiah658 (Ambient Bird Sounds), PagDev (Fireplace Sound Loop), Swamp Environment Audio, wind1.
+Bells, harp, music box and choir notes: FluidR3 GM by Frank Wen, rendered by Benjamin Gleitzman (midi-js-soundfonts), CC BY 3.0.
+
+## Fonts
+IM Fell English, IM Fell English SC (Igino Marini) and Pirata One (Rodrigo Fuenzalida, Nicolas Massi), SIL Open Font License 1.1.
+
+## Code
+three.js: MIT. meshoptimizer: MIT.
+
+Everything else (models, textures, story, text) was made for HIMAYE.

@@ -1,0 +1,155 @@
+"""Recorded sound effects. Layers CC0 recordings (rubberduck, artisticdude, Kenney, StarNinjas, kdd and others on OpenGameArt) into the game's effects.
+usage: foley.py <folder with the unpacked packs>"""
+import subprocess,sys,os,numpy as np
+from scipy import signal
+SRC=sys.argv[1]; OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../assets/audio'); SR=44100; rg=np.random.default_rng(5); C={}
+def ld(p,ch=1):
+    k=(p,ch)
+    if k in C: return C[k].copy()
+    d,n=p.split('/',1); D=os.path.join(SRC,d,'x'); f=next((os.path.join(D,x) for x in sorted(os.listdir(D)) if os.path.splitext(x)[0]==n or os.path.splitext(x)[0].endswith('__'+n)),None)
+    if not f: raise SystemExit('missing '+p)
+    r=subprocess.run(['ffmpeg','-v','error','-i',f,'-ac',str(ch),'-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout; x=np.frombuffer(r,np.float32).astype(np.float64).reshape(-1,ch); m=np.abs(x).max(1); i=np.argmax(m>.02*m.max()+1e-6); x=x[max(0,i-60):]; x=x/(np.abs(x).max()+1e-9)
+    C[k]=x; return x.copy()
+def lp(x,f): return signal.sosfilt(signal.butter(3,min(f,SR*.45),'low',fs=SR,output='sos'),x,axis=0)
+def hp(x,f): return signal.sosfilt(signal.butter(2,f,'high',fs=SR,output='sos'),x,axis=0)
+def L(p,g=1.,rate=1.,at=0.,lo=0,hi=0,d=0,fade=.06,rev=False,ch=1,start=0):
+    x=ld(p,ch); x=x[int(start*SR):]
+    if rate!=1: n=int(len(x)/rate); x=np.stack([np.interp(np.arange(n)*rate,np.arange(len(x)),x[:,c]) for c in range(ch)],1)
+    if d: x=x[:int(d*SR)]
+    if rev: x=x[::-1].copy()
+    if lo: x=lp(x,lo)
+    if hi: x=hp(x,hi)
+    k=min(len(x),int(fade*SR)); x[-k:]*=np.linspace(1,0,k)[:,None]; return np.concatenate([np.zeros((int(at*SR),ch)),x*g])
+def mix(*a): n=max(len(x) for x in a); y=np.zeros((n,a[0].shape[1])); [y.__setitem__(slice(0,len(x)),y[:len(x)]+x) for x in a]; return y
+IR={}
+def room(y,w=.25,T=1.2,dark=4200):
+    k=(T,dark,y.shape[1])
+    if k not in IR: n=int(T*SR); t=np.arange(n)/SR; ir=rg.standard_normal((n,y.shape[1]))*np.exp(-t*6.2/T)[:,None]; ir=lp(ir,dark); ir[:int(.008*SR)]=0; IR[k]=ir/np.sqrt((ir**2).sum(0))
+    ir=IR[k]; W=np.stack([signal.fftconvolve(y[:,c],ir[:,c]) for c in range(y.shape[1])],1); W*=np.abs(y).max()/(np.abs(W).max()+1e-9); W[:len(y)]=W[:len(y)]*w+y; W[len(y):]*=w; return W
+def loud(x): m=x.mean(1) if x.ndim>1 else x; n=int(.05*SR); e=signal.sosfilt(signal.butter(1,[300,6000],'band',fs=SR,output='sos'),m)**2; c=np.convolve(e,np.ones(n)/n,'same'); return np.sqrt(c.max())
+REF={}
+def ref(n):
+    f=os.path.join(OUT,n+'.mp3'); r=subprocess.run(['git','show','2e5e154:assets/audio/'+n+'.mp3'],capture_output=True,cwd=os.path.join(OUT,'../..')).stdout
+    if not r: return .16
+    x=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i','pipe:0','-ac','1','-ar',str(SR),'-f','f32le','-'],input=r,capture_output=True).stdout,np.float32); return loud(x)
+def save(n,y,q='5',level=None):
+    y=y*(level or ref(n.split('~')[0]))/(loud(y)+1e-9); pk=np.abs(y).max(); y=np.tanh(y/.9)*.9 if pk>.9 else y; f=os.path.join(OUT,n.replace('~','_')+'.mp3'); subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac',str(y.shape[1]),'-i','pipe:0','-c:a','libmp3lame','-q:a',q,f],input=y.astype(np.float32).tobytes(),check=True)
+FX={}
+def V(n,*vs,level=None): FX[n]=(vs,level)
+k='kenney/'; r='rpg80/'; a='rpgpack/'; s='sfx100/'; s2='sfx2/sfx100v2_'; m='metalwood/'; w='water/'
+# ---- feet
+V('step_stone',*[lambda i=i:mix(L(f'{k}footstep0{i}',1,.92),L(f'{r}stones_0{1+i%4}',.12,1.5,.01,d=.12)) for i in (0,1,2,3,4,5)])
+V('step_wood',*[lambda i=i:mix(L(f'{s2}footstep_wood_0{i}',1,.9),L(f'{k}footstep0{i+4}',.3,.7,lo=900)) for i in (1,2,3,4)])
+V('step_water',*[lambda i=i:mix(L(f'{s2}footstep_wet_0{i}',1),L(f'{w}splash_0{i+2}',.45,1.2,.01,d=.4)) for i in (1,2,3)])
+V('step_mud',lambda:L('steps/mud02',1,.95,d=.45),lambda:mix(L(f'{s2}footstep_wet_01',.8,.75,lo=2600),L(f'{k}footstep06',.5,.7,lo=1500)),lambda:mix(L(f'{s2}footstep_wet_02',.8,.7,lo=2400),L(f'{k}footstep07',.5,.7,lo=1500)))
+V('step_leaf',lambda:L('steps/leaves01',1,d=.42),lambda:L('steps/leaves02',1,d=.42),lambda:L('steps/leaves01',1,1.12,d=.4),lambda:L('steps/gravel',1,1.05,d=.4),level=.07)
+V('step_cloth',*[lambda i=i:mix(L(f'{k}footstep0{i}',1,.8,lo=1300),L(f'{k}cloth{1+i%4}',.25,1.3,d=.18)) for i in (2,5,8)])
+V('step_ice',*[lambda i=i:mix(L(f'{k}footstep0{i}',1,1.15,hi=500),L(f'{s2}glass_0{i}',.22,1.7,.01,d=.2)) for i in (1,3,4)])
+# ---- pole, bodies
+V('swing1',lambda:L(a+'battle__swing',1,1.05),lambda:L(a+'battle__swing2',1,1.05),lambda:L(a+'battle__swing3',1,1.05))
+V('swing2',lambda:mix(L(a+'battle__swing',1,.72),L(a+'inventory__cloth-heavy',.35)),lambda:mix(L(a+'battle__swing3',1,.7),L(a+'inventory__cloth',.35)))
+V('swing_big',lambda:mix(L(a+'battle__swing',1,.45),L(s2+'air_01',.5,.8)),lambda:mix(L(a+'battle__swing2',1,.42),L(s2+'air_02',.5,.8)))
+V('throw',lambda:mix(L(a+'battle__swing2',1,.85),L(k+'cloth2',.4)))
+V('hit1',*[lambda i=i:mix(L(f'{s}hit_0{i}',1),L(f'{m}wood_hit_0{i}',.75,.9)) for i in (1,2,3,4)])
+V('hit2',*[lambda i=i:mix(L(f'{s2}hit_0{i}',1,.8),L(f'{m}wood_slam_0{i}',.9,.9),L(f'{s}slam_0{i}',.5,.7,lo=700)) for i in (1,2,3)])
+V('hurt',lambda:mix(L(s+'hit_02',1,.8),L(a+'inventory__cloth-heavy',.5),L(a+'ogre__ogre2',.3,1.25,.03,d=.4)),lambda:mix(L(s+'hit_03',1,.8),L(a+'inventory__cloth-heavy',.5),L(a+'ogre__ogre4',.3,1.25,.03,d=.4)))
+V('stab',lambda:mix(L(k+'knifeSlice',1),L('sword1/sword.3' if False else m+'metal_hit_02',.4,1.2)),lambda:mix(L(k+'knifeSlice2',1),L(m+'metal_hit_03',.4,1.2)))
+V('roll',lambda:mix(L(a+'inventory__cloth-heavy',1,.9),L(k+'footstep03',.5,.7,.16,lo=1600)),lambda:mix(L(k+'cloth3',1,.8),L(k+'footstep05',.5,.7,.18,lo=1600)))
+V('cloak',lambda:mix(L(k+'cloth1',1,.7),L(k+'cloth4',.8,.8,.18)),lambda:mix(L(a+'inventory__cloth-heavy',1,.75),L(k+'cloth2',.7,.8,.2)))
+V('flap',lambda:mix(*[L(f'{k}cloth{1+i}',.9-.15*i,1.5,.085*i,d=.12) for i in range(4)]))
+V('fall',lambda:room(mix(L(s+'slam_03',1,.7),L(r+'stones_02',.6,.8,.1),L(a+'inventory__cloth-heavy',.5)),.2,.9))
+# ---- lamp and ward
+V('light',lambda:room(mix(L(r+'spell_fire_01',1),L(a+'inventory__metal-ringing',.14,1.1,.02)),.3,1.6),lambda:room(mix(L(r+'spell_fire_03',1),L(a+'inventory__metal-ringing',.14,1.25,.02)),.3,1.6))
+V('flare',lambda:mix(L(r+'spell_fire_04',1,.85),L(s2+'air_01',.4,.7)),lambda:mix(L(r+'spell_fire_06',1,.85),L(s2+'air_02',.4,.7)))
+V('morning_f',lambda:room(mix(L(s+'explosion',1,.7,lo=3000),L(r+'spell_fire_05',.9,.6),L(r+'spell_fire_02',.6,.5,.2)),.35,2.6))
+V('rime',lambda:room(mix(L(s2+'air_03',1,1.1),L(s2+'glass_02',.35,1.3,.05),L(s2+'glass_05',.3,1.6,.18),L(r+'stones_03',.4,1.6,.08)),.35,1.8))
+V('ice',lambda:room(mix(L(s+'glass_03',.8,.7),L(r+'stones_01',.8,1.4,.05),L(s2+'glass_04',.4,.8,.25),L(m+'wood_cracking_02',.6,1.3,.1)),.3,1.5),lambda:room(mix(L(s+'glass_05',.8,.7),L(r+'stones_04',.8,1.4,.05),L(m+'wood_cracking_03',.6,1.3,.1)),.3,1.5))
+V('ice_break',lambda:mix(L(s2+'glass_01',1,.85),L(r+'stones_02',.7,1.3)),lambda:mix(L(s2+'glass_03',1,.85),L(r+'stones_03',.7,1.3)))
+V('ward_on',lambda:room(mix(L(a+'battle__magic1',.8,.8),L(r+'spell_fire_01',.5,.7,rev=False),L(a+'inventory__metal-ringing',.3,.6)),.3,1.4))
+V('ward_off',lambda:room(mix(L(r+'spell_fire_07',.7,.8),L(s2+'air_02',.6,.8)),.25,1))
+V('block',*[lambda i=i:room(mix(L(f'sword2/sword_clash.{i}',.6,.62,lo=5200),L(a+'inventory__metal-ringing',.5,.8+.05*i),L(f'{s}hit_0{i}',.8,.7)),.25,1.1) for i in (1,2,3)])
+V('perfect',lambda:room(mix(L('sword2/sword_clash.5',.7,.8),L(a+'inventory__metal-ringing',.9,1.35),L(r+'item_gem_02',.6,1,.03),L(s+'hit_04',.7,.6)),.4,2.2))
+V('snuff',lambda:mix(L(s2+'air_03',1,1.3,d=.6),L(m+'metal_close_01',.4,1.1)))
+V('snuff_in',lambda:room(mix(L(s2+'air_01',1,.7,rev=True),L(a+'inventory__metal-ringing',.3,.4)),.4,2.2))
+V('dry',lambda:mix(L(k+'metalClick',1),L(k+'metalClick',.8,1.1,.1)))
+V('cycle',lambda:mix(L(k+'metalLatch',1,1.25),L(a+'inventory__bottle',.35,1.3,.04)))
+V('oil',lambda:mix(L(a+'inventory__bottle',1),L(a+'inventory__bubble2',.6,1,.08)),lambda:mix(L(a+'inventory__bottle',1,1.1),L(a+'inventory__bubble3',.6,1,.08)))
+# ---- things
+V('door',lambda:room(mix(L(k+'creak1',.9,.75),L(k+'doorOpen_1',1,.8,.02),L(k+'creak3',.5,.7,.6),L(s+'door_close_02',.8,.7,1.25)),.3,1.5),lambda:room(mix(L(k+'creak2',.9,.75),L(k+'doorOpen_2',1,.8,.02),L(m+'wood_squeak_01',.4,.7,.6),L(s+'door_close_03',.8,.7,1.25)),.3,1.5))
+V('lid',lambda:mix(L(s+'wooded_box_open',1,.9),L(m+'wood_close_01',.8,.8,.28)))
+V('latch',lambda:mix(L(k+'metalLatch',1,.9),L(m+'lock_open_01',.8,1,.14)))
+V('knock',lambda:room(mix(*[L('metalwood/wood_hit_05',g,.9,t) for t,g in ((0,1),(.19,.8),(.4,1))]),.25,.9))
+V('page',*[lambda i=i:L(f'{k}bookFlip{i}',1,1.05,d=.5) for i in (1,2,3)])
+V('use',lambda:mix(L(k+'metalClick',.8,.9),L(k+'handleSmallLeather',.7)),lambda:mix(L(k+'metalClick',.8,1),L(k+'handleSmallLeather2',.7)))
+V('tallow',*[lambda i=i:L(f'{r}item_stone_0{i}',1,1.5,d=.2) for i in (1,2,3,4)])
+V('port',lambda:room(mix(L(r+'chain_01',1,.8),L(r+'chain_02',.9,.8,.5),L(r+'chain_03',.9,.75,1.1),L(m+'metal_slam_01',1,.7,1.8),L('loops/rolling',.5,.6,d=1.9)),.3,1.8))
+V('winch',lambda:room(mix(*[L(f'{r}chain_0{1+i%3}',.8,.75+.03*(i%4),i*.48) for i in range(12)],*[L(f'{k}creak{1+i%3}',.35,.6,.3+i*1.3) for i in range(4)],L('loops/rolling',.45,.5,d=5.6)),.25,1.5))
+V('clang',lambda:room(mix(L(m+'metal_hit_04',1,.8),L(m+'metal_sheet_02',.5,.8)),.35,1.6),lambda:room(mix(L(m+'metal_hit_05',1,.8),L(m+'metal_sheet_04',.5,.8)),.35,1.6))
+V('clank',lambda:room(mix(L(a+'inventory__chainmail1',1,.85),L(m+'metal_hit_01',.5,.9,.05)),.2,1),lambda:room(mix(L(a+'inventory__chainmail2',1,.85),L(m+'metal_hit_03',.5,.9,.05)),.2,1))
+V('slam',lambda:room(mix(L(s+'slam_01',1,.6),L(s+'explosion',.7,.8,lo=900),L(r+'stones_01',.7,.8,.04),L(r+'stones_04',.5,.7,.2)),.3,1.9),lambda:room(mix(L(s+'slam_05',1,.6),L(s+'explosion',.7,.75,lo=900),L(r+'stones_02',.7,.8,.04),L(r+'stones_03',.5,.7,.2)),.3,1.9))
+V('melt',lambda:mix(L(w+'slime_03',1,.7),L(w+'slime_08',.8,.6,.35),L('loops/water_boiling',.5,1,d=1.7),L(r+'spell_fire_02',.4,.8)))
+V('keep',lambda:room(mix(L(a+'inventory__beads',.8),L(r+'item_gem_01',.7,.9,.1),L(k+'bookPlace1',.4)),.4,2))
+V('upgrade',lambda:room(mix(L(m+'hammer_02',.7),L(m+'hammer_02',.7,1.05,.24),L(r+'spell_fire_03',.8,.9,.42),L(a+'inventory__metal-ringing',.4,1,.42)),.35,1.6))
+V('goal',lambda:room(mix(L(s+'bell_01',1,.8,lo=3500)),.35,1.8))
+# ---- creatures
+V('die_snuffer',*[lambda i=i:room(mix(L(f'{a}shade__shade{i}',1,.85),L(s2+'air_01',.6,.8),L(a+'inventory__cloth-heavy',.6,.7,.2),L(m+'metal_falling_01',.3,.8,.45)),.35,1.8) for i in (2,5,9)])
+V('scream',*[lambda i=i:room(L(f'{a}shade__shade{i}',1,1.35),.3,1.3) for i in (1,4,11)])
+V('snore',lambda:L(a+'ogre__ogre5',1,.7,lo=1500))
+V('goblin',lambda:mix(L(a+'gutteral beast__mnstr3',1,1.5),L(r+'creature_misc_03',.4,1.2,.3)),lambda:mix(L(a+'gutteral beast__mnstr6',1,1.5),L(r+'creature_misc_05',.4,1.2,.3)))
+V('die_drip',*[lambda i=i:mix(L(f'{w}slime_0{i}',1,.9),L(f'{a}slime__slime{i}',.6)) for i in (1,4,6)])
+V('drip',*[lambda i=i:L(f'{w}slime_1{i}',1,1.15,d=.35) for i in (0,2,5)])
+V('die_moth',lambda:mix(L(k+'cloth3',1,1.8),L(a+'beetle__bite-small2',.6,1.2)))
+V('bones',lambda:mix(*[L(f'{r}wood_0{1+i}',.8,1.5,.07*i,d=.16) for i in range(5)]),lambda:mix(*[L(f'{r}wood_0{5-i}',.8,1.45,.08*i,d=.16) for i in range(5)]))
+V('die_bones',lambda:room(mix(*[L(f'{r}wood_0{1+i%5}',.9,1.2+.08*(i%4),.09*i,d=.25) for i in range(8)],L(m+'wood_falling_02',.8,1.1,.1)),.2,.9))
+V('die_armor',lambda:room(mix(L(m+'metal_falling_01',1,.85),L(a+'inventory__chainmail1',.7,.8,.1),L(m+'metal_falling_02',.8,.8,.35)),.3,1.6))
+V('bird_cry',lambda:room(mix(L(r+'creature_roar_02',1,1.35),L(r+'creature_roar_01',.6,1.8,.1)),.4,2.4,5200),lambda:room(mix(L(r+'creature_roar_03',1,1.35),L(r+'creature_roar_02',.5,1.7,.15)),.4,2.4,5200))
+V('bird_wind',lambda:room(mix(L(r+'creature_monster_02',1,1.2),L(s2+'air_02',.6,.6,.1)),.35,1.6))
+V('ram',lambda:room(mix(L(a+'giant__giant2',1,.8),L(r+'creature_roar_01',.5,.7)),.4,2.2),lambda:room(mix(L(a+'giant__giant4',1,.8),L(r+'creature_roar_03',.5,.7)),.4,2.2))
+V('grasp',lambda:mix(L(s+'slam_04',1,.7,lo=2200),L(r+'stones_03',.8),L(a+'gutteral beast__mnstr9',.4,.7)))
+V('vanish',lambda:room(mix(L(a+'shade__shade13',.8,.7),L(s2+'air_03',1,.6)),.45,2.4))
+V('reveal',lambda:room(mix(L(s2+'air_01',.9,.8,rev=True),L(r+'spell_01',.7,.9,.3)),.4,2.2))
+V('gust',lambda:mix(L('wind1/w1',1,1.3,d=1.5,fade=.5,start=6),L(s2+'air_02',.8,.6)))
+V('wind_heavy',lambda:L(s2+'air_01',1,.55)); V('wind_light',lambda:L(s2+'air_03',1,1.1,d=.5))
+V('boss_down',lambda:room(mix(L(s+'explosion',1,.45),L(s+'gong_01',.9,.5,.1),L(s+'slam_06',.8,.5,.02),L(r+'stones_01',.6,.6,.5),L(r+'stones_04',.6,.55,1.1),L(s2+'thunder_01',.5,.7,.3)),.4,3.4))
+# ---- played notes (recorded instruments, FluidR3)
+def N(i,n,g=1.,at=0.,rate=1.,d=0,fade=.3): return L(f'inst/{i}__{n}',g,rate,at,d=d,fade=fade)
+def arp(i,ns,dt,g=1.,at=0.,d=2.6): return mix(*[N(i,n,g*(.8+.2*(j%2)),at+j*dt,d=d,fade=.8) for j,n in enumerate(ns)])
+hp_,mb,ce,tb,cho='orchestral_harp','music_box','celesta','tubular_bells','choir_aahs'
+V('rest',lambda:room(mix(arp(hp_,['D3','A3','D4','F4','A4','D5'],.13),*[N(cho,n,.16,.2,d=2.6,fade=1.2) for n in ('D3','A3','F4')]),.4,2.4))
+V('rescue',lambda:room(arp(hp_,['A4','D5','Gb5','A5'],.075,d=1.8),.35,1.6))
+V('keep',lambda:room(mix(arp(mb,['D5','A5','F5','D6'],.17),L(k+'bookPlace1',.25)),.4,2.2))
+V('fail',lambda:room(mix(arp(hp_,['D5','Bb4','G4','D4','D3'],.34,d=3),*[N(cho,n,.3,.2,d=2.8,fade=1.6) for n in ('D3','A3')]),.45,3))
+V('flame_get',lambda:room(mix(L(r+'spell_fire_05',.5,.7),*[N(cho,n,.4,.1,d=2.9,fade=1.4) for n in ('D3','A3','D4','F4','A4')],arp(hp_,['D4','F4','A4','D5','F5','A5','D6'],.11,.8,.5)),.45,3))
+V('dawn',lambda:room(mix(*[N(cho,n,.4,.0+.25*i,d=2.9,fade=1.6) for i,n in enumerate(('D3','A3','D4','Gb4','A4'))],arp(hp_,['D3','A3','D4','Gb4','A4','D5','Gb5','A5','D6'],.2,.8,.4,3)),.5,3.4))
+V('vesper',lambda:room(mix(N(tb,'A4',.7,rate=.75,d=2.6),N(ce,'F5',.4,.05),N(ce,'A5',.35,.12),N(ce,'E5',.3,.2),L(s2+'air_03',.6,.6)),.6,3.2))
+V('upgrade',lambda:room(mix(L(m+'hammer_02',.7),L(m+'hammer_02',.7,1.05,.24),L(r+'spell_fire_03',.7,.9,.42),arp(hp_,['D4','A4','D5','F5'],.07,.8,.45,1.8)),.35,1.6))
+V('goal',lambda:room(mix(N(ce,'A4',.8,d=1.6),N(ce,'E5',.7,.13,d=1.6)),.4,1.8))
+V('note1',lambda:room(N(tb,'D4',1,d=2.9,fade=1.2),.4,2.4)); V('note2',lambda:room(N(tb,'G4',1,d=2.9,fade=1.2),.4,2.4)); V('note3',lambda:room(N(tb,'C5',1,d=2.9,fade=1.2),.4,2.4))
+def great(r0=1.): return mix(N(tb,'C4',1,rate=.42*r0,d=6.5,fade=3),N(tb,'G4',.45,rate=.42*r0,d=6,fade=3),L(s+'gong_01',.35,.6*r0,lo=1800),L(m+'metal_hit_05',.25,.5*r0,lo=2400))
+V('bell',lambda:room(great(),.45,4)); V('bell_far',lambda:room(lp(great(),1100),1.1,4.5,1600))
+# ---- places (stereo loops)
+def loop(y,x=2.0): n=int(x*SR); f=np.linspace(0,1,n)[:,None]; h=y[:n]*np.sqrt(f)+y[-n:]*np.sqrt(1-f); return np.concatenate([h,y[n:-n]])
+def bed(d,*ls):
+    y=np.zeros((int(d*SR),2))
+    for x in ls: reps=int(np.ceil(len(y)/len(x))); 
+    for x in ls: q=loop(x) if len(x)>5*SR else x; q=np.concatenate([q]*int(np.ceil(len(y)/len(q))+1)); y+=q[:len(y)]
+    return y
+def spot(d,items):
+    y=np.zeros((int(d*SR)+SR*60,2))
+    for f,t,g,rt,pan in items: x=L(f,g,rt); i=int(t*SR); y[i:i+len(x)]+=x*np.array([[1-max(0,pan),1+min(0,pan)]])
+    return y[:int(d*SR)]
+def amb(n,fn): FX[n]=((lambda:loop(fn()),),None)
+amb('forest',lambda:mix(bed(34,L('wind2/w2',.5,.8,lo=900,ch=2)),bed(34,L('swamp/cricket_1',.22,.9,ch=2)),bed(34,L('swamp/cicada_2',.08,.8,lo=5000,ch=2)),room(spot(34,[('swamp/beast_1',7,.12,1.3,.6),('swamp/beast_2',19,.1,1.4,-.6),(k+'creak1',12,.05,.6,-.4),(k+'creak3',26,.05,.6,.5)]),.8,2.6)))
+amb('marsh',lambda:mix(bed(34,L('swamp/atmosphere_1',.5,1,ch=2)),bed(34,L(w+'loop_water_02',.35,.8,lo=2600,ch=2)),bed(34,L('swamp/cricket_2',.16,.9,ch=2)),spot(34,[('swamp/bubbling_1',4,.3,.9,.5),('swamp/bubbling_3',13,.3,.9,-.5),('swamp/bubbling_4',22,.25,.9,.2),('swamp/bubbling_2',29,.25,.9,-.3)]),room(spot(34,[('swamp/beast_2',9,.14,1,.7),('swamp/beast_1',24,.12,1,-.7)]),.8,2.6)))
+amb('cave',lambda:mix(bed(34,L('wind3/w3',.6,.6,lo=500,ch=2)),room(spot(34,[(w+f'bubble_0{1+i%3}',1.5+i*3.1+(i*7%5)*.3,.12,1.6,(-1)**i*.6) for i in range(10)]),1.2,3.2)))
+amb('sea',lambda:mix(bed(40,L(w+'loop_water_03',.8,.6,lo=3000,ch=2)),bed(40,L(w+'loop_water_01',.5,.5,lo=1800,ch=2)),bed(40,L('wind1/w1',.4,.8,lo=1200,ch=2))))
+amb('hearth',lambda:mix(bed(30,L('fire/fire',.9,1,ch=2)),bed(30,L('wind2/w2',.10,.6,lo=400,ch=2))))
+amb('birds',lambda:mix(bed(30,L('birds/birds',.6,1,ch=2)),bed(30,L('wind2/w2',.2,.9,lo=1200,ch=2))))
+amb('storm',lambda:mix(bed(34,L('wind1/w1',1,.9,ch=2)),bed(34,L('wind3/w3',.7,.7,ch=2)),room(spot(34,[(s2+'thunder_01',8,.4,.8,.4),(s2+'thunder_01',23,.3,.6,-.5)]),.5,3)))
+if __name__=='__main__':
+    only=sys.argv[2:]; var={}
+    for n,(vs,lv) in FX.items():
+        if only and n not in only: continue
+        for i,f in enumerate(vs): save(n+(f'~{i+1}' if i else ''),f(),level=lv)
+        var[n]=len(vs); print(n,len(vs),flush=True)
+    if not only: open(os.path.join(OUT,'../../src/variants.js'),'w').write('// written by tools/audio/foley.py: how many takes each effect has\nexport const TAKES='+str({k:v for k,v in var.items() if v>1}).replace(' ','')+';\n')

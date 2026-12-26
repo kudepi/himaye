@@ -8,13 +8,13 @@ import {A,loadCore,loadTex,propMesh} from '../render/assets.js';
 import {U} from '../render/materials.js';
 import {drape} from './cloth.js';
 import {I,pollInput,endInput,releaseLock} from '../ui/input.js';
-import {sfx,music,ambience,AU,duck,preload} from '../audio.js';
+import {sfx,music,ambience,AU,duck,preload,audioState} from '../audio.js';
 import {writeSave,settings} from '../save.js';
 import {clamp,lerp,damp,adamp,angd,hyp,rand,TAU,ss,pick} from '../util.js';
 import {LEVELS} from '../levels/index.js'; import TITLE from '../levels/title.js';
 import {KEEPS} from '../story.js';
 const V=new THREE.Vector3(),V2=new THREE.Vector3(),C0=new THREE.Color();
-Object.assign(g,{NPC,Pick,Enemy,Child,Shot,sfx,music,propMesh}); g.touch=()=>I.touch; g.A=A; g.after=(t,f)=>g.timers.push({t,f}); g.timers=[]; g.waits=[]; g.temps=[]; g.gates=[]; g.lamps=[]; g.breakables=[];
+Object.assign(g,{NPC,Pick,Enemy,Child,Shot,sfx,music,propMesh,audioState}); g.touch=()=>I.touch; g.A=A; g.after=(t,f)=>g.timers.push({t,f}); g.timers=[]; g.waits=[]; g.temps=[]; g.gates=[]; g.lamps=[]; g.breakables=[];
 g.buzz=ms=>{ try{ if(I.touch&&settings.shake)navigator.vibrate?.(ms); }catch{} };
 g.persist=()=>{ if(g.level?.id!=='night')writeSave(g.save); };
 // ================================================================ boot
@@ -28,7 +28,7 @@ g.load=async(ch,st=0,o={})=>{ const tk=g.tk=(g.tk||0)+1; const L=LEVELS[ch]; g.m
 g.runFrom=async(ch,st,tk)=>{ const L=LEVELS[ch]; try{ for(let i=st;i<L.stages.length;i++){ if(tk!==g.tk)return; g.save.st=i; g.stage=L.stages[i]; if(g.failK!==ch+':'+i){g.easy=1;g.failN=0;} if(i>st||L.stages[i].entry)g.persist(); if(i>st&&L.stages[i].music)music(L.stages[i].music); await L.stages[i].run(g); if(tk!==g.tk)return; L.stages[i].after?.(g); } if(L.next!==undefined)g.load(L.next,0); }catch(e){ console.error('stage',ch,g.save.st,e); if(g.sim)g.err=e; } };
 g.theme=t=>{ U.uFogCol.value.set(t.fog); U.uFogK.value=t.fogK; U.uFogH.value.set(...(t.fogH||[-9,1,0])); U.uFogLow.value.set(t.fogLow||t.fog); U.uRim.value.set(t.rim||0x3a4cff); U.uSkyS.value.set(t.skyS||0x6a7cff); U.uGrade.value.set(...(t.grade||[1.16,1.24,.012,1.05])); U.uWind.value=t.wind??1; g.hemi.color.set(t.hemi[0]); g.hemi.groundColor.set(t.hemi[1]); g.hemi.intensity=t.hemi[2]; g.moon.color.set(t.moonCol||0x8ea2ff); g.moon.intensity=t.moonK??2; g.md=new THREE.Vector3(...t.moonDir).normalize(); g.scene.background=null; g.r.setClearColor(t.fog); };
 // ================================================================ world helpers for levels (called with g at run time)
-g.surface=(x,z)=>{ const w=g.world,p=w.platAt(x,z,.2); if(p)return p.surf||'wood'; if(w.t.water&&w.terr(x,z)<w.t.water.y+.02)return 'water'; return w.t.surfFn?.(x,z)||w.t.surf||'stone'; };
+g.surface=(x,z)=>{ const w=g.world,p=w.platAt(x,z,.2); if(p)return p.surf||'wood'; if(w.t.water&&w.terr(x,z)<w.t.water.y+.02)return 'water'; return w.t.surfFn?.(x,z)||(w.t.off&&w._bi(w.D,x,z)>-1.1?w.t.off:w.t.surf)||'stone'; };
 g.nearLight=(x,z)=>{ let n=0; for(const l of g.lamps)if(l.lit&&hyp(l.x-x,l.z-z)<(l.rad||4.8))n++; for(const l of g.ways)if(hyp(l.x-x,l.z-z)<4.8)n++; return n; };
 g.lightLamp=(l,quiet)=>{ if(l.lit)return; l.lit=true; if(l.F){ l.F.on=1; l.F.upd?.(); if(l.F.g){ l.F.g.on=1; l.F.g.upd?.(); } } if(l.L)g.world.relight(l.L); if(!quiet){ sfx('light',{x:l.x,z:l.z}); g.fx.flash(l.x,l.y,l.z,4.5,l.col||0xffb050,.9,.5); g.fx.sparks(l.x,l.y,l.z,18,l.col||0xffb050,2.6,{g:3}); g.fx.ring(l.x,g.world.ground(l.x,l.z),l.z,.4,5,1,l.col||0xffa040,.5,.2); g.stats.lamps=(g.stats.lamps||0)+1; g.save.lamps=(g.save.lamps||0)+1; if(l.pay!==0)for(let i=0;i<2;i++)new Pick('tallow',l.x,l.z,{pop:1}); g.player.oil=Math.min(g.player.oilM,g.player.oil+30); l.on?.(); } };
 g.unlight=l=>{ if(!l.lit)return; l.lit=false; if(l.F){ l.F.on=0; l.F.upd?.(); if(l.F.g){l.F.g.on=0;l.F.g.upd?.();} } g.fx.puff(l.x,l.y,l.z,6,0x20204a,.6,.6); };
