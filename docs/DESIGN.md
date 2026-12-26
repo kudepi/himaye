@@ -30,9 +30,12 @@
 1. **The Lamp Round** — Undercap, mushroom village. Learn lamps, ward, call. Oath. First snuffers. Toll toad.
 2. **The Soak** — moonlit marsh. Blue flame *Rime* (freeze enemies and cold water). Boss: the Bittern.
 3. **Saint Nobody's** — endless nave. Violet flame *Vesper* (shows what is hidden). Boss: the Bellwether.
-4. **Low Tide** — red causeway and the Drownstair. Coal of morning. The Provost. Latch falls.
-5. **What She Carried** — you are Tuppence. No pole, a heavy lamp, the dark itself. She answers for him.
-6. **Under the Hand** — the House. All flames. Mother Cope. The snuffer over the sun. Hold on / Let go.
+4. **Morrow** — a drowned village and the dry end of it, which was Latch's. The ferry toad **Moire**, a raft over the roofs, Penny's
+   footprints under *Vesper* (out to the stone, and halfway back), and then the dark comes up the road and you run. The one thing
+   Latch never knew: she had seen the sun come up and turned round. She was coming home to tell them.
+5. **Low Tide** — red causeway and the Drownstair. Coal of morning. The Provost. Latch falls.
+6. **What She Carried** — you are Tuppence. No pole, a heavy lamp, the dark itself. She answers for him.
+7. **Under the Hand** — the House. All flames. Mother Cope. The snuffer over the sun. Hold on / Let go.
 Epilogue: Morning. Stinger for DLC: *Low Tide's other boat*.
 Extra: **The Long Night**, endless ward mode, unlocked by finishing.
 
@@ -40,11 +43,17 @@ Extra: **The Long Night**, endless ward mode, unlocked by finishing.
 - HP pips, oil. Light combo (3), dodge, **ward** (dome, hold; first 0.25 s is a perfect ward), flame skill, call/stay, interact.
 - Tuppence: follows breadcrumbs, holds your coat, hides from threats, can be carried off by snuffers (rescue or fail), does small-person tasks.
 - Way-lamps: checkpoint, refill, spend tallow on 5 upgrades x3.
-- Keepsakes: 3 per chapter, 18 total. All 18 changes the epilogue.
+- Keepsakes: 3 per chapter, 21 total. All of them changes the epilogue.
+- Pegs in the Late House: seven hats for Tuppence, more of them after every chapter. Portraits and the epilogue children use them too.
+- The ledger: eighteen deeds, kept across new games. Pictures: the world stands still, the camera does not.
+- Nights setting (gentle, as they are, unkind). Losing the same fight again also softens it a little each time.
 
 ## Tech
 - three.js + esbuild, static site. Blender (bpy) scripts in `tools/blender` build every model. Textures from `tools/textures.py`.
-  Music and SFX synthesised by `tools/audio`.
+  Music is by Kevin MacLeod, effects are recordings; `tools/audio` cuts both to size (credits in `LICENSE-ASSETS.md`).
+- `src/render/fx.js` `Post`: the brush. The picture's own edges decide where every stroke goes (structure tensor, then line integrals).
+- `src/game/cloth.js`: coats, capes and robes are cloth. `src/game/rig.js` `locomote`: feet are planted and the knees are solved.
+- `src/files.js` + `src/sw.js`: fingerprinted files and an offline copy.
 - `src/levels/*.js` are self-contained chapter modules: theme + layout + stages. A new chapter = a new file in `src/levels/index.js`.
 - `?sim` hooks let a bot play the whole story headless (`tools/test`).
 

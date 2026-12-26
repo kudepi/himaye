@@ -110,6 +110,11 @@ def xf_all(os_,loc=(0,0,0),rot=(0,0,0),scale=1): return [xf(o,loc,rot,scale) for
 def window(x,y,z,w,h,rot=0,mat='win_amber',arch=False):
     o=[box(mat,(0,0,0),(w,.05,h),bv=0),box('beam',(0,-.04,h/2+.05),(w+.22,.12,.1),ts=.6),box('beam',(0,-.05,-h/2-.05),(w+.26,.17,.1),ts=.6)]+[box('beam',(s*(w/2+.05),-.03,0),(.1,.1,h),ts=.6) for s in (-1,1)]+[box('beam',(0,-.03,0),(.045,.05,h),ts=.6,bv=0),box('beam',(0,-.03,h*.08),(w,.05,.045),ts=.6,bv=0)]
     return [xf(q,(x,y,z),(0,0,rot)) for q in o]
+def slit(w,h,mat='win_red',frame=True): # a tall narrow light with a pointed head, bars and a stone lip, front -Y
+    z0=-h/2; z1=h*.14; P=[(-w/2,z0),(w/2,z0),(w/2,z1)]+[(w/2*(1-t)**.72*1.0,z1+(h/2-z1)*math.sin(t*pi/2)) for t in (.25,.5,.75,1)]+[(-w/2*(1-t)**.72,z1+(h/2-z1)*math.sin(t*pi/2)) for t in (.75,.5,.25)]+[(-w/2,z1)]
+    o=[mk('lancet',[(x,-.05,z) for x,z in P],[tuple(range(len(P)))],mat,smooth=False)]
+    if frame: Q=[(-w/2-.05,z0),(-w/2-.05,z1)]+[(-(w/2+.05)*(1-t)**.72,z1+(h/2+.09-z1)*math.sin(t*pi/2)) for t in (.3,.65,1)]+[((w/2+.05)*(1-t)**.72,z1+(h/2+.09-z1)*math.sin(t*pi/2)) for t in (.65,.3)]+[(w/2+.05,z1),(w/2+.05,z0)]; o+=[tube([(x,-.06,z) for x,z in Q],[.075]*len(Q),5,mat='wall',ts=1.0,raw=True),box('wall',(0,-.1,z0-.06),(w+.34,.3,.13),ts=1.2),box('iron',(0,-.1,-h*.06),(.05,.05,h*.9),bv=0,ts=.4)]+[box('iron',(0,-.1,h*k),(w,.045,.045),bv=0,ts=.4) for k in (-.27,-.02)]
+    return o
 def door(x,y,z,w=1.0,h=2.0,rot=0,mat='planks',tc=(.55,.4,.45)):
     o=[T(box(mat,(0,0,h/2),(w,.1,h),ts=.9),*tc)]+[box('beam',(s*(w/2+.07),-.02,h/2),(.15,.2,h+.1),ts=.7) for s in (-1,1)]+[box('beam',(0,-.02,h+.08),(w+.36,.22,.17),ts=.7),prim('sph','brass',(w*.34,-.09,h*.47),(.09,.09,.09),seg=8,ts=.2)]+[box('iron',(-w*.12,-.06,h*k),(w*.7,.03,.07),ts=.4,bv=0) for k in (.22,.78)]
     return [xf(q,(x,y,z),(0,0,rot)) for q in o]
@@ -347,7 +352,7 @@ def castle_tower():
     o=[lathe([(3.0,-1),(2.75,0),(2.5,1),(2.35,11),(2.45,12),(2.9,12.7),(2.9,14.4)],18,'wall',2.8)]+spire(2.9,8.5,14.4)
     for i in range(10): a=i*pi/5; o.append(box('wall',(2.75*math.cos(a),2.75*math.sin(a),12.35),(.3,.3,.8),(0,0,a),ts=1.4))
     for i,z in enumerate((4,8,13.4)):
-        for k in range(3): a=-pi/2+(k-1)*1.1+(i*.4); r=2.44 if z<12 else 2.9; q=box('win_red',(0,0,0),(.5,.12,1.2),bv=0); xf(q,(r*math.cos(a),r*math.sin(a),z),(0,0,a+pi/2)); o.append(q); q=box('wall',(0,0,-.72),(.8,.26,.16),ts=1.2); xf(q,(r*math.cos(a),r*math.sin(a),z),(0,0,a+pi/2)); o.append(q)
+        for k in range(3): a=-pi/2+(k-1)*1.1+(i*.4); r=2.44 if z<12 else 2.9; o+=[xf(q,(r*math.cos(a),r*math.sin(a),z),(0,0,a+pi/2)) for q in slit(.52,1.45)]
     return o
 @prop(aod=2.2)
 def castle_wall(): # 6 wide x 8 high, front -Y
@@ -355,15 +360,15 @@ def castle_wall(): # 6 wide x 8 high, front -Y
 @prop(aod=2.4)
 def gatehouse(): # opening 4 x 5
     o=[box('wall',(s*3.6,0,4.6),(3.2,3,9.4),ts=2.8,bv=.05) for s in (-1,1)]+[box('wall',(0,0,7.6),(4.2,3,3.4),ts=2.8,bv=.05)]; g=gothic(4.1,5.9); o.append(tube([(x,-1.5,z) for x,z in g],[.28]*len(g),7,mat='wall',ts=1.8,raw=True)); 
-    for s in(-1,1): o+=[xf(q,(s*3.6,0,0)) for q in spire(2.0,5.5,9.4)]+[box('win_red',(s*3.6,-1.52,z),(.5,.1,1.3),bv=0) for z in (3.5,7)]
+    for s in(-1,1): o+=[xf(q,(s*3.6,0,0)) for q in spire(2.0,5.5,9.4)]+[xf(q,(s*3.6,-1.5,z)) for z in (3.5,7) for q in slit(.6,1.7)]
     return o+[box('wall',((i-3.5)*.95,-1.5,9.6),(.6,.5,1.0),ts=2.4,bv=.04) for i in range(8)]+[box('wall',(0,-.2,5.65),(3.2,2.4,.8),ts=2.4,bv=0)]
 @prop(aod=8,ground=False,rays=16,cut=5)
 def castle_far(): # silhouette for skylines, front -Y, ~40 wide
     R.seed(9); o=[box('wall',(0,0,7),(26,9,18),ts=6,bv=0),box('wall',(0,2,16),(15,8,16),ts=6,bv=0)]
     for x,y,r,h,s in ((-13,-3,3.2,22,12),(13,-3,3.2,20,12),(-7,-1,2.6,30,13),(7,0,2.8,33,15),(0,3,3.6,44,20),(-3,-4,1.8,24,10),(4,-4,1.6,22,9)):
         o.append(xf(lathe([(r*1.08,-4),(r,0),(r*.94,h*.9),(r*1.2,h*.94),(r*1.2,h)],10,'wall',6),(x,y,0))); o+=[xf(q,(x,y,0)) for q in [lathe([(r*1.35,h-.4),(r*.6,h+s*.45),(.05,h+s)],10,'shingle',4)]]
-        for k in range(5): z=ru(6,h*.9); a=-pi/2+ru(-.9,.9); o.append(xf(box('win_red',(0,0,0),(.55,.15,1.5),bv=0),(x+r*1.0*math.cos(a),y+r*1.0*math.sin(a),z),(0,0,a+pi/2)))
-    for i in range(22): o.append(box('win_red',(ru(-12,12),-4.55,ru(3,14)),(.6,.12,1.5),bv=0))
+        for k in range(5): z=ru(6,h*.9); a=-pi/2+ru(-.9,.9); o+=[xf(q,(x+r*1.02*math.cos(a),y+r*1.02*math.sin(a),z),(0,0,a+pi/2)) for q in slit(.6,1.7,frame=False)]
+    for i in range(22): o+=[xf(q,(ru(-12,12),-4.52,ru(3,14))) for q in slit(.6,1.7,frame=False)]
     return o
 @prop(aod=14,ground=False,rays=16,cut=0)
 def hand(): # the Hand. Palm down over the House, fingers driven into the ground. ~110 wide, front -Y
