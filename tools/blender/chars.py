@@ -249,14 +249,22 @@ def snib():
     J=(1.0,.42,.1); p.append(B(robe([(.24,.2),(.262,.3),(.27,.45),(.255,.62),(.215,.77),(.13,.86),(.1,.88)],'velvet',22,.5,9,.05,tintc=J,seed=2,noise_=.02),'hips','spine','chest','hemF','hemB','hemL','hemR')); p.append(B(tint(tube([(.12*math.sin(a),-.115*math.cos(a),.865+.01*math.cos(a)) for a in [i*2*pi/14 for i in range(15)]],[.035]*15,7,mat='velvet',ts=.3,raw=True,cap=False),J),'chest','neck'))
     for n in 'LR': p+=sleeve(b,n,'velvet',(.08,.085,.09,.075),tintc=J,fold=.12); p+=hand(b,n,'goblin',1.05,.2,claw=1); p.append(B(tube([b['leg'+n][0],b['leg'+n][1],b['shin'+n][1]],[.05,.036,.032],7,6,'goblin',.2),'leg'+n,'shin'+n)); f=V(b['foot'+n][0]); p.append(B(blob([caps(f,f+V((0,-.13,-.02)),.036,.045)]+[caps(f+V((d,-.13,-.02)),f+V((d*1.5,-.2,-.03)),.02,.012) for d in (-.03,0,.03)],.012,260,'goblin',.2,1),'foot'+n))
     finish_char('snib',p,b,aod=.35)
-def grosgrain():
+def grosgrain(lady=False):
     b={'root':((0,0,0),(0,0,.1),None),'hips':((0,.1,.2),(0,.05,.5),'root'),'chest':((0,.05,.5),(0,0,.95),'hips'),'head':((0,-.02,.98),(0,-.1,1.3),'chest'),'jaw':((0,-.05,1.02),(0,-.35,1.0),'head')}
     for s,n in ((1,'L'),(-1,'R')): b['arm'+n]=((s*.34,-.12,.78),(s*.46,-.24,.5),'chest'); b['fore'+n]=((s*.46,-.24,.5),(s*.4,-.42,.3),'arm'+n); b['hand'+n]=((s*.4,-.42,.3),(s*.38,-.54,.24),'fore'+n)
     S=[sph((0,.1,.45),.46,(1,.95,.98)),sph((0,.02,.78),.34,(1.05,.9,.8)),sph((0,-.05,1.14),.27,(1.25,1.05,.72)),sph((0,-.16,1.05),.22,(1.35,1,.6))]; 
     for x in (-1,1): S+=[sph((x*.17,-.08,1.32),.095),caps((x*.32,-.1,.8),(x*.46,-.24,.5),.1,.075),caps((x*.46,-.24,.5),(x*.4,-.42,.3),.075,.06),sph((x*.4,.05,.2),.24,(1,1.25,.8)),caps((x*.42,-.1,.07),(x*.5,-.4,.05),.09,.06)]+[caps((x*(.5+d),-.38,.05),(x*(.52+d*2.2),-.56,.03),.04,.025) for d in (-.06,0,.06)]+[caps((x*.4,-.42,.28),(x*(.38+d),-.56,.22),.035,.022) for d in (-.06,0,.06)]
     o=blob(S,.032,3000,'toad',.7,2,noise_=.012,nf=9); p=[B(o,'hips','chest','head','armL','armR','foreL','foreR','handL','handR',p=4)]
-    for x in (-1,1): p.append(B(prim('sph','eye_orange',(x*.185,-.145,1.335),(.13,.1,.13),ts=.1,seg=12),'head')); p.append(B(prim('sph','eye_dark',(x*.19,-.188,1.335),(.08,.03,.026),ts=.1,seg=8),'head')); p.append(B(tube([(x*.17+.085*math.cos(a),-.225,1.3+.085*math.sin(a)) for a in [i*2*pi/16 for i in range(17)]],[.009]*17,5,mat='brass',ts=.1,raw=True,cap=False),'head'))
-    p.append(B(tube([(-.085,-.225,1.31),(0,-.24,1.33),(.085,-.225,1.31)],[.008]*3,5,5,'brass',.1),'head')); p.append(B(tint(tube([(-.32,-.12,1.05),(-.2,-.33,1.06),(0,-.39,1.05),(.2,-.33,1.06),(.32,-.12,1.05)],[.005,.012,.014,.012,.005],5,14,'velvet',.1),(.05,.03,.03)),'head'))
+    for x in (-1,1): p.append(B(prim('sph','eye_orange',(x*.185,-.145,1.335),(.13,.1,.13),ts=.1,seg=12),'head')); p.append(B(prim('sph','eye_dark',(x*.19,-.188,1.335),(.08,.03,.026),ts=.1,seg=8),'head')); None if lady else p.append(B(tube([(x*.17+.085*math.cos(a),-.225,1.3+.085*math.sin(a)) for a in [i*2*pi/16 for i in range(17)]],[.009]*17,5,mat='brass',ts=.1,raw=True,cap=False),'head'))
+    None if lady else p.append(B(tube([(-.085,-.225,1.31),(0,-.24,1.33),(.085,-.225,1.31)],[.008]*3,5,5,'brass',.1),'head')); p.append(B(tint(tube([(-.32,-.12,1.05),(-.2,-.33,1.06),(0,-.39,1.05),(.2,-.33,1.06),(.32,-.12,1.05)],[.005,.012,.014,.012,.005],5,14,'velvet',.1),(.05,.03,.03)),'head'))
+    if lady:
+        tint(p[0],(.55,.95,1.25))
+        # shawl, tied in front, and a very wide hat with a ribbon
+        sh=robe([(.60,.56),(.55,.68),(.45,.84),(.33,.97),(.22,1.03)],'quilt',26,.7,9,.1,start=.1,seed=4,flat=.95,tintc=(.8,.75,1.0)); p.append(B(sh,'chest','hips','armL','armR',p=3)); p.append(B(tint(tube([(-.09,-.34,.93),(0,-.42,.9),(.09,-.34,.93)],[.05,.075,.05],8,6,'quilt',.4),(1,.8,.85)),'chest'))
+        for x in (-1,1): p.append(B(tint(tube([(0,-.41,.9),(x*.09,-.43,.8),(x*.12,-.41,.66)],[.045,.06,.012],7,7,'quilt',.4,.5),(1,.8,.85)),'chest'))
+        ht=lathe([(.0,1.62),(.12,1.6),(.17,1.5),(.185,1.41),(.5,1.37),(.66,1.33),(.67,1.32),(.5,1.355),(.17,1.395)],34,'straw',.5,lambda a,t,r,z:(r*math.sin(a),-r*math.cos(a)*.94+.09,z+.1+.17*max(0,(r-.2)/.5)*max(0,math.cos(a))+.04*max(0,(r-.2)/.4)*math.sin(a*3+1))); p.append(B(tint(ht,(1.0,.86,.62)),'head')); rb=lathe([(.186,1.405),(.194,1.42),(.18,1.47),(.174,1.475)],26,'velvet',.4,lambda a,t,r,z:(r*math.sin(a),-r*math.cos(a)*.94+.09,z+.1)); p.append(B(tint(rb,(.75,.1,.2)),'head'))
+        p.append(B(tint(tube([(.12,-.4,1.03),(.2,-.52,1.0),(.25,-.58,1.0)],[.011,.011,.012],6,5,'bone',.1),(.9,.85,.8)),'head')); p.append(B(tint(tube([(.25,-.58,.985),(.25,-.585,1.06)],[.03,.036],9,3,'bone',.1),(.9,.85,.8)),'head')); p.append(B(prim('ico','eye_orange',(.25,-.585,1.06),(.05,.05,.02),sub=1),'head'))
+        finish_char('moire',p,b,aod=.5); return
     rf=lathe([(.24,.93),(.44,.95),(.47,.97),(.44,1.0),(.24,.985)],96,'cloth',.3,lambda a,t,r,z:(r*math.sin(a),-r*.92*math.cos(a)-.04,z+.045*math.sin(a*24)*min(1,(r-.2)/.2))); p.append(B(tint(rf,(1.08,1.05,1)),'chest','head'))
     w=lathe([(.44,.3),(.485,.42),(.47,.6),(.4,.8),(.3,.93)],24,'velvet',.6,lambda a,t,r,z:(r*math.sin(a),-r*math.cos(a)+.08-.04*t,z),arc=(-2.4,2.4)); p.append(B(tint(w,(.5,.1,.35)),'hips','chest')); p+=[B(prim('sph','brass',(0,-.415+.03*i,.4+i*.12),(.04,.03,.04),ts=.1,seg=7),'chest' if i>1 else 'hips') for i in range(4)]
     finish_char('grosgrain',p,b,aod=.5)
@@ -337,7 +345,7 @@ def matron():
     # chatelaine of keys and little snuffers
     for i in range(5): x=-.3+i*.12; p.append(B(tube([(x,-.62,2.45),(x*1.05,-.72,1.95-.12*(i%2))],[.012,.012],4,3,'brass',.3),'hips','hemF')); p.append(B(xf(tube([(.05*math.cos(t),0,.05*math.sin(t)) for t in [j*2*pi/10 for j in range(11)]],[.013]*11,4,mat='brass',ts=.2,raw=True,cap=False),(x*1.05,-.72,1.9-.12*(i%2)),(0,0,.3)),'hips','hemF')); p.append(B(prim('box','brass',(x*1.05,-.73,1.76-.12*(i%2)),(.022,.022,.2),ts=.2),'hips','hemF'))
     finish_char('matron',p,b,aod=1.0)
-ALL=dict(latch=latch,tuppence=tuppence,olm=olm,ledger=ledger,brack=brack,snuffer=snuffer,drip=drip,skel=skel,proctor=lambda:armour('proctor','prov'),dunmore=lambda:armour('dunmore','dun','vis',1.9),snib=snib,grosgrain=grosgrain,moth=moth,gloom=gloom,bittern=bittern,bellwether=bellwether,matron=matron)
+ALL=dict(latch=latch,tuppence=tuppence,olm=olm,ledger=ledger,brack=brack,snuffer=snuffer,drip=drip,skel=skel,proctor=lambda:armour('proctor','prov'),dunmore=lambda:armour('dunmore','dun','vis',1.9),snib=snib,grosgrain=grosgrain,moire=lambda:grosgrain(True),moth=moth,gloom=gloom,bittern=bittern,bellwether=bellwether,matron=matron)
 if __name__=='__main__':
     import time
     for n in (sys.argv[1:] or ALL):

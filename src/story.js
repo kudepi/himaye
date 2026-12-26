@@ -2,6 +2,7 @@
 export const WHO={
   Latch:{name:'Latch',model:'latch',h:1.78,d:1.55,v:.72,col:'#ffb765'}, Tuppence:{name:'Tuppence',model:'tuppence',h:.95,d:.98,v:1.7,col:'#ffd9b0'},
   brack:{name:'Widow Brack',model:'brack',h:1.45,d:1.2,v:1.15,col:'#e9b7c0'}, grosgrain:{name:'Grosgrain',model:'grosgrain',h:1.14,d:1.9,v:.5,col:'#c9d27a'},
+  moire:{name:'Moire',model:'moire',h:1.2,d:2.1,v:.6,col:'#8fd6d0'},
   eldperch:{name:'Elder Perch',model:'skel',ext:['x_souwester','x_oilcoat','x_jumper'],h:1.68,d:1.15,v:.85,col:'#ffe08a'}, yngperch:{name:'Younger Perch',model:'skel',ext:['x_strawhat','x_jumper'],h:1.68,d:1.25,v:1.05,col:'#bcd0ff'},
   snib:{name:'Snib',model:'snib',h:1.03,d:1.05,v:1.45,col:'#a5e07a'}, dunmore:{name:'Sir Dunmore',model:'dunmore',ext:['x_scarf'],h:1.86,d:1.3,v:.62,col:'#c8d2ee'},
   olm:{name:'Magister Olm',model:'olm',h:1.82,d:1.5,v:.8,col:'#c8a2ff'}, ledger:{name:'Brother Ledger',model:'ledger',h:1.8,d:1.2,v:.9,col:'#ffcf9a'},
@@ -18,6 +19,9 @@ export const KEEPS={
   hymnal:['A hymnal, hollowed out','Someone cut the middle from every page to hide a biscuit. The biscuit is still there. So is the bite.'],
   button:['A coat button','Brass, with an anchor. It was in the collection plate. It is the only thing in the collection plate.'],
   list:['A list of names','Eleven names in a child’s hand, ten of them ticked. The last one just says ME.'],
+  cup:['The smallest cup','Kept upside down, so the dust would not get in. There is no dust in it. There is a great deal of dust on everything else.'],
+  tally:['A tally of mornings','Pencil on slate. One stroke for each sunrise she saw, tied in bundles of five. The last bundle is still waiting for its fifth.'],
+  boot:['One small boot','The left one. The lace is done up in a double bow, the way it is done by somebody who loves you and is in a hurry.'],
   shell:['A shell with a voice in it','Hold it up and it says “Mind the step.” It says it in your voice. You have never been here before.'],
   kite:['The tail of a kite','No kite. The string goes up for quite a way before it stops being there.'],
   lens:['Half a pair of spectacles','Whoever owned these walked down a stair with no rail seeing exactly half of it.'],

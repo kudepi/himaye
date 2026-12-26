@@ -14,7 +14,7 @@ Pieces were trimmed and levelled for the game (`tools/audio/licensed.py`).
 | Low Tide | Lost Frontier |
 | Carried | Darkest Child |
 | The Hand | Oppressive Gloom |
-| The Hollow | Hidden Past, Frost Waltz |
+| Morrow | Hidden Past, Frost Waltz, Lost Time, Darkling |
 | The Late House | Midnight Tale, Teller of the Tales, Heavy Heart, Suonatore di Liuto |
 | The nursery | Come Play with Me |
 | Mother Cope | Lost Time |

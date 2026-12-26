@@ -6,7 +6,7 @@ T={ # cue: (piece, from, to, loudness)
  'lowtide':('Lost Frontier',0,258,-20),'carried':('Darkest Child',0,236,-20),'hand':('Oppressive Gloom',0,195,-18.5),
  'hub1':('Midnight Tale',0,151,-20),'hub2':('Teller of the Tales',0,203,-20),'hub3':('Heavy Heart',0,285,-20),'hub4':('Suonatore di Liuto',0,137,-21),
  'fight':('Clash Defiant',0,184,-16),'fight2':('Death and Axes',0,160,-16),'boss1':('Wretched Destroyer',0,196,-15.5),'boss2':('Final Count',0,194,-15.5),'provost':('Grim Idol',0,216,-15.5),'boss3':('Final Battle of the Dark Wizards',26,269,-15.5),
- 'nursery':('Come Play with Me',0,130,-20),'cope':('Lost Time',0,214,-20),'morning':('Eternal Hope',74,283,-19),'credits':('Skye Cuillin',0,185,-19),'hollow':('Hidden Past',0,184,-19.5),'waltz':('Frost Waltz',0,130,-20)}
+ 'nursery':('Come Play with Me',0,130,-20),'cope':('Lost Time',0,214,-20),'morning':('Eternal Hope',74,283,-19),'credits':('Skye Cuillin',0,185,-19),'hollow':('Hidden Past',0,184,-19.5),'waltz':('Frost Waltz',0,130,-20),'chase':('Darkling',0,160,-15.5)}
 for cue in (sys.argv[2:] or T):
     n,a,b,l=T[cue]; f=os.path.join(SRC,n.replace(' ','_')+'.mp3'); cut=['-ss',str(a),'-t',str(b-a),'-i',f]
     j=subprocess.run(['ffmpeg','-hide_banner',*cut,'-af',f'loudnorm=I={l}:TP=-1.5:LRA=14:print_format=json','-f','null','-'],capture_output=True,text=True).stderr; m=json.loads(j[j.rindex('{'):j.rindex('}')+1])

@@ -7,13 +7,14 @@
     "dev": "node tools/build.mjs --dev && node tools/test/server.mjs dist 8080",
     "models": "python3 tools/blender/chars.py && python3 tools/blender/props.py && bash tools/pack.sh",
     "textures": "python3 tools/textures.py",
-    "audio": "python3 tools/audio/music.py && python3 tools/audio/sfx.py",
+    "audio": "echo 'usage: python3 tools/audio/licensed.py <folder with the mp3 files>, python3 tools/audio/foley.py <folder with the recordings>'",
     "play": "node tools/test/play.mjs"
   },
   "author": "kudepi",
   "license": "UNLICENSED",
   "dependencies": {
     "esbuild": "^0.28.2",
+    "meshoptimizer": "^1.2.0",
     "three": "^0.188.0"
   },
   "private": true,
