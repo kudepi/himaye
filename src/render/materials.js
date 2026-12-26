@@ -3,7 +3,7 @@ import * as THREE from 'three';
 export const U = {
   uTime:{value:0}, uFogCol:{value:new THREE.Color(0x0a0830)}, uFogK:{value:0.02}, uFogH:{value:new THREE.Vector3(-1,6,0)}, // y0, falloff, amount
   uFogLow:{value:new THREE.Color(0x2030a0)}, uRim:{value:new THREE.Color(0x3a4cff)}, uSkyS:{value:new THREE.Color(0x6a7cff)}, uGrade:{value:new THREE.Vector4(1.18,1.22,.012,1)}, // contrast,sat,black,exposure
-  uWind:{value:1}, uLampP:{value:new THREE.Vector3()}, uFade:{value:0}
+  uFill:{value:new THREE.Color(0x202848)}, uWind:{value:1}, uLampP:{value:new THREE.Vector3()}, uFade:{value:0}
 };
 export const ENC=`gl_FragColor.rgb=mix(gl_FragColor.rgb*12.92,1.055*pow(max(gl_FragColor.rgb,vec3(0.)),vec3(.41666))-.055,step(vec3(.0031308),gl_FragColor.rgb));`;
 export const FOG_PARS=`uniform vec3 uFogCol,uFogLow,uFogH;uniform float uFogK;uniform vec4 uGrade;
@@ -16,18 +16,19 @@ const DEF={ // tex, shininess, specular strength, bump, rim, extra
   wall:[24,.55,1.7,.6],brick:[18,.4,1.5,.5],ochre:[20,.45,1.6,.5],flag:[34,.8,1.4,.8],rock:[26,.7,1.9,.8],handstone:[24,.8,2.0,.9],cobble:[34,.8,1.8,.7],moss:[16,.35,1.6,.5],leaf:[18,.4,1.3,.4],redmud:[40,1.0,1.5,.8],purplesoil:[24,.5,1.6,.6],
   carpet:[8,.08,.9,.3],tapestry:[8,.1,.8,.3],stained:[60,.6,.3,.3]
 };
+const EMIS={capblue:.5,gill:.28,stained:.9}; const ARR=Object.keys(DEF);
 const EYES={eye_amber:0xffb02e,eye_orange:0xff8a1e,eye_blue:0x5cb8ff,eye_red:0xff2a1a,eye_violet:0xb060ff,eye_green:0x5cff7a,eye_white:0xf4efe6,eye_dark:0x05040a,glow_amber:0xffa83a,glow_violet:0xa050ff,glow_blue:0x3a7cff,glow_green:0x54ff70,glow_red:0xff3018,glow_pink:0xff4fa8,win_amber:0xffa030,win_red:0xff3a14};
 let TEX={}; export function setTextures(t){TEX=t;}
 export const tex=n=>TEX[n];
 function patch(m,p){
-  const {lin=null,bump=1.4,rim=.7,baked=false,sway=0,emis=0,lightmap=null,splat=null,fxed=false,skySpec=.5}=p;
+  const {arr=null,lin=null,bump=1.4,rim=.7,baked=false,sway=0,emis=0,lightmap=null,splat=null,fxed=false,skySpec=.5}=p;
   m.userData.p=p; const fx=m.userData.uFx={value:new THREE.Vector4(0,0,0,0)}; const uB={value:bump},uR={value:rim},uE={value:emis},uSS={value:skySpec};
   m.onBeforeCompile=s=>{
-    Object.assign(s.uniforms,U,{uFx:fx,uBump:uB,uRimA:uR,uEm:uE,uSkySp:uSS}); if(lightmap)Object.assign(s.uniforms,lightmap); if(splat)Object.assign(s.uniforms,splat); if(p.far)s.uniforms.uFogK={value:p.far}; if(lin)s.uniforms.uLin={value:new THREE.Vector3(...lin)};
+    Object.assign(s.uniforms,U,{uFx:fx,uBump:uB,uRimA:uR,uEm:uE,uSkySp:uSS}); if(lightmap)Object.assign(s.uniforms,lightmap); if(splat)Object.assign(s.uniforms,splat); if(p.far)s.uniforms.uFogK={value:p.far}; if(arr)Object.assign(s.uniforms,arr); if(lin)s.uniforms.uLin={value:new THREE.Vector3(...lin)};
     s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>
-      varying vec3 vWP;uniform float uTime,uWind;${baked?'attribute vec3 baked;varying vec3 vBk;':''}${splat?'attribute vec4 spl;varying vec4 vSpl;':''}`)
+      varying vec3 vWP;${arr?'varying vec3 vUL;':''}uniform float uTime,uWind;${baked?'attribute vec3 baked;varying vec3 vBk;':''}${splat?'attribute vec4 spl;varying vec4 vSpl;':''}`)
     .replace('#include <begin_vertex>',`#include <begin_vertex>
-      ${baked?'vBk=baked*4.;':''}${splat?'vSpl=spl;':''}
+      ${baked?'vBk=baked*4.;':''}${arr?'vUL=vec3(uv,color.a*255.);':''}${splat?'vSpl=spl;':''}
       ${sway?`{float sw=sin(uTime*1.3+position.x*.35+position.z*.27)+.5*sin(uTime*2.9+position.x*1.1);transformed.x+=sw*${sway.toFixed(3)}*uWind*color.a;transformed.z+=sw*${(sway*.6).toFixed(3)}*uWind*color.a;}`:''}`)
     .replace('#include <project_vertex>',`#include <project_vertex>
       {vec4 q=vec4(transformed,1.);
@@ -36,11 +37,17 @@ function patch(m,p){
       #endif
       vWP=(modelMatrix*q).xyz;}`);
     s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-      varying vec3 vWP;${lin?'uniform vec3 uLin;':''}uniform float uTime,uBump,uRimA,uEm,uSkySp;uniform vec3 uRim,uSkyS;uniform vec4 uFx;float hgt=0.,bF=1.;vec2 dH=vec2(0.);${baked?'varying vec3 vBk;':''}
+      varying vec3 vWP;${lin?'uniform vec3 uLin;':''}${arr?`uniform float uTime;varying vec3 vUL;uniform mediump sampler2DArray uArr;uniform vec4 uPA[${ARR.length}],uPB[${ARR.length}];vec4 pa,pb;
+#define uBump pa.x
+#define uRimA pa.y
+#define uSkySp pa.w
+#define uEm pb.y
+`:'uniform float uTime,uBump,uRimA,uEm,uSkySp;'}uniform vec3 uRim,uSkyS,uFill;uniform vec4 uFx;float hgt=0.,bF=1.;vec2 dH=vec2(0.);${baked?'varying vec3 vBk;':''}
       ${lightmap?'uniform sampler2D uLM;uniform vec4 uLMr;':''}${splat?'varying vec4 vSpl;uniform sampler2D uT1,uT2;uniform vec3 uTs;':''}
       ${FOG_PARS}
       vec3 bumpN(vec3 p,vec3 n,vec2 dh,float fd){vec3 sx=dFdx(p),sy=dFdy(p);vec3 r1=cross(sy,n),r2=cross(n,sx);float det=dot(sx,r1)*fd;vec3 g=sign(det)*(dh.x*r1+dh.y*r2);return normalize(abs(det)*n-g);}`)
-    .replace('#include <map_fragment>',splat?`
+    .replace('#include <map_fragment>',arr?`{int li=int(vUL.z+.5);pa=uPA[li];pb=uPB[li];}
+      vec4 tx=texture(uArr,vUL);diffuseColor.rgb*=tx.rgb;hgt=tx.a;{vec2 ux=dFdx(vUL.xy),uy=dFdy(vUL.xy);float tx_=length(ux)*512.,ty_=length(uy)*512.;float kx=max(1.,1.7/max(tx_,.002)),ky=max(1.,1.7/max(ty_,.002));dH=vec2((texture(uArr,vec3(vUL.xy+ux*kx,vUL.z)).a-hgt)/kx,(texture(uArr,vec3(vUL.xy+uy*ky,vUL.z)).a-hgt)/ky);float tp=max(tx_,ty_);bF=1./(1.+tp*tp*2.);}`:splat?`
       vec2 uvA=vWP.xz*uTs.x,uvB=vWP.xz*uTs.y,uvC=vWP.xz*uTs.z;vec4 a=texture2D(map,uvA),b=texture2D(uT1,uvB),c=texture2D(uT2,uvC);
       vec3 w=vSpl.xyz+vec3(a.a,b.a,c.a)*.55*step(.02,vSpl.xyz);float mx=max(w.x,max(w.y,w.z))-.18;w=max(w-mx,0.);w/=w.x+w.y+w.z;
       vec4 tx=a*w.x+b*w.y+c*w.z;diffuseColor.rgb*=tx.rgb;hgt=tx.a;
@@ -51,10 +58,11 @@ function patch(m,p){
       #endif`)
     .replace('#include <color_fragment>',`#include <color_fragment>${lin?'\n      if(!gl_FrontFacing)diffuseColor.rgb*=uLin;':''}`)
     .replace('#include <normal_fragment_maps>',`normal=bumpN(-vViewPosition,normal,dH*uBump*.085*bF,faceDirection);`)
+    .replace('#include <lights_phong_fragment>',arr?'#include <lights_phong_fragment>\nmaterial.specularShininess=pa.z;material.specularColor=vec3(pb.x);':'#include <lights_phong_fragment>')
     .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
       {vec3 V=normalize(vViewPosition);float nv=clamp(dot(normal,V),0.,1.);vec3 bk=vec3(0.);
-      ${baked?'bk=vBk;':''}${lightmap?'{vec2 lu=(vWP.xz-uLMr.xy)/uLMr.zw;vec3 lm=texture2D(uLM,lu).rgb;bk+=lm*lm*5.;}':''}
-      reflectedLight.indirectDiffuse+=bk*diffuseColor.rgb;
+      ${baked?'bk=vBk;':''}${lightmap?'{vec2 lu=(vWP.xz-uLMr.xy)/uLMr.zw;vec3 lm=texture2D(uLM,lu).rgb;bk+=lm*lm*3.7;}':''}
+      reflectedLight.indirectDiffuse+=bk*diffuseColor.rgb;${baked||lightmap?'':'reflectedLight.indirectDiffuse+=uFill*(.25+.75*nv)*diffuseColor.rgb*1.6+uFill*.045*(.3+nv);'}
       vec3 up=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);vec3 R=reflect(-V,normal);float h2=smoothstep(.45,.95,hgt)*(.3+.7*bF);
       float ss=pow(max(dot(R,up),0.),5.)*h2;reflectedLight.directSpecular+=uSkyS*ss*uSkySp*specularStrength*(.35+.65*vColorA());
       reflectedLight.directSpecular+=bk*pow(1.-nv,2.)*h2*.45*uSkySp;
@@ -74,9 +82,16 @@ function patch(m,p){
     .replace('#include <fog_fragment>','').replace('#include <colorspace_fragment>',ENC);
     if(sway)s.vertexShader=s.vertexShader; m.userData.shader=s;
   };
-  m.customProgramCacheKey=()=>[baked,sway,!!lightmap,!!splat,!!lin].join('|');
+  m.customProgramCacheKey=()=>[baked,sway,!!lightmap,!!splat,!!lin,!!arr].join('|');
   return m;
 }
+// ---- everything standing still draws from one stack of surfaces, so a whole square of the world is one draw
+let arrU=null; export const layerOf=n=>Math.max(0,ARR.indexOf(n));
+export function buildStack(r){ if(arrU)return; const S=512,n=ARR.length,data=new Uint8Array(S*S*4*n),cv=document.createElement('canvas'); cv.width=cv.height=S; const x=cv.getContext('2d',{willReadFrequently:true}); ARR.forEach((k,i)=>{ x.clearRect(0,0,S,S); const t=TEX[k]; if(t){ x.save(); x.translate(0,S); x.scale(1,-1); x.drawImage(t.image,0,0,S,S); x.restore(); } else { x.fillStyle='#fff'; x.fillRect(0,0,S,S); } data.set(x.getImageData(0,0,S,S).data,i*S*S*4); }); const T=new THREE.DataArrayTexture(data,S,S,n); T.format=THREE.RGBAFormat; T.type=THREE.UnsignedByteType; T.colorSpace=THREE.SRGBColorSpace; T.wrapS=T.wrapT=THREE.RepeatWrapping; T.minFilter=THREE.LinearMipmapLinearFilter; T.magFilter=THREE.LinearFilter; T.generateMipmaps=true; T.anisotropy=4; T.flipY=false; T.needsUpdate=true; T.onUpdate=()=>{ T.image.data=null; T.onUpdate=null; }; arrU={uArr:{value:T},uPA:{value:[]},uPB:{value:[]}}; stackLevel({}); }
+export function stackLevel(em){ arrU.uPA.value=ARR.map(n=>{ const d=DEF[n]; return new THREE.Vector4(d[2],d[3],d[0],Math.min(1.1,d[1])); }); arrU.uPB.value=ARR.map(n=>{ const d=DEF[n],q=new THREE.Color(d[1],d[1],d[1]).multiplyScalar(.55); return new THREE.Vector4(q.r,em?.[n]||EMIS[n]||0,0,0); }); }
+let wmF=null,wmD=null; export function worldMat(dbl){ if(dbl?wmD:wmF)return dbl?wmD:wmF; const m=new THREE.MeshPhongMaterial({vertexColors:true,shininess:20,specular:0x333333,side:dbl?THREE.DoubleSide:THREE.FrontSide,fog:false}); patch(m,{arr:arrU,baked:true}); if(dbl)wmD=m; else wmF=m; return m; }
+export const plainGlow=n=>{ const c=new THREE.Color(EYES[n]); const k=(n==='eye_dark'?1:n.startsWith('win')?1:n==='eye_white'?.55:1.25)/1.25; return [c.r*k,c.g*k,c.b*k]; };
+let gmV=null; export function glowV(){ if(gmV)return gmV; gmV=glowMat(0xffffff,1.25,{vc:true}); return gmV; }
 const cache=new Map();
 /** kind: 'skin' (dynamic), 'static' (baked vertex light) */
 export function mat(full,o={}){
@@ -87,7 +102,7 @@ export function mat(full,o={}){
   else if(EYES[name]!==undefined){ m=glowMat(EYES[name],name.startsWith('win')?1.0:name==='eye_white'?.55:1.25); if(name==='eye_dark')m=glowMat(0x07060c,1); }
   else { const d=DEF[name]||[20,.4,1.2,.6];
     m=new THREE.MeshPhongMaterial({map:TEX[name]||null,vertexColors:o.vc!==false,shininess:d[0],specular:new THREE.Color(d[1],d[1],d[1]).multiplyScalar(.55),color:o.color??0xffffff,side:o.side??THREE.FrontSide,fog:false,transparent:!!o.transparent});
-    patch(m,{lin:o.lin,far:o.far,bump:(d[2])*(o.bump??1),rim:d[3]*(o.rimK||1),baked:!!o.baked,sway:o.sway||0,emis:o.emis||(name==='capblue'?.5:name==='gill'?.28:name==='stained'?.9:0),skySpec:Math.min(1.1,d[1])}); }
+    patch(m,{lin:o.lin,far:o.far,bump:(d[2])*(o.bump??1),rim:d[3]*(o.rimK||1),baked:!!o.baked,sway:o.sway||0,emis:o.emis||EMIS[name]||0,skySpec:Math.min(1.1,d[1])}); }
   m.name=name; if(!o.unique)cache.set(key,m); return m;
 }
 export function terrainMat(t0,t1,t2,scales,lm){ const m=new THREE.MeshPhongMaterial({map:TEX[t0],vertexColors:true,shininess:30,specular:new THREE.Color(.3,.3,.32),fog:false});
@@ -95,9 +110,10 @@ export function terrainMat(t0,t1,t2,scales,lm){ const m=new THREE.MeshPhongMater
 /** unlit colour that still takes fog and grade */
 export function glowMat(c,k=1,o={}){ const col=new THREE.Color(c);
   const m=new THREE.ShaderMaterial({uniforms:{...U,uC:{value:col},uK:{value:k},uFx:{value:new THREE.Vector4()},...(o.map?{uM:{value:o.map}}:{})},transparent:!!o.add||!!o.transparent,depthWrite:!o.add&&!o.transparent,blending:o.add?THREE.AdditiveBlending:THREE.NormalBlending,side:o.side??THREE.FrontSide,
-    vertexShader:`#include <common>
+    vertexColors:!!o.vc,vertexShader:`#include <common>
+${o.vc?'varying vec3 vCo;':''}
 #include <skinning_pars_vertex>
-varying vec3 vWP;varying vec2 vU;varying vec3 vN2;void main(){vU=uv;
+varying vec3 vWP;varying vec2 vU;varying vec3 vN2;void main(){vU=uv;${o.vc?'vCo=color.rgb;':''}
 #include <beginnormal_vertex>
 #include <skinbase_vertex>
 #include <skinnormal_vertex>
@@ -110,8 +126,8 @@ vec4 q=vec4(transformed,1.);
 q=instanceMatrix*q;
 #endif
 vWP=(modelMatrix*q).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(vWP,1.);}`,
-    fragmentShader:`varying vec3 vWP;varying vec2 vU;varying vec3 vN2;uniform vec3 uC;uniform float uK,uTime;uniform vec4 uFx;${o.map?'uniform sampler2D uM;':''}${FOG_PARS}
-void main(){vec3 c=uC*uK;float a=1.;${o.map?'vec4 t=texture2D(uM,vU);c*=t.rgb;a=t.a;':''}${o.frag||''}
+    fragmentShader:`${o.vc?'varying vec3 vCo;':''}varying vec3 vWP;varying vec2 vU;varying vec3 vN2;uniform vec3 uC;uniform float uK,uTime;uniform vec4 uFx;${o.map?'uniform sampler2D uM;':''}${FOG_PARS}
+void main(){vec3 c=uC*uK${o.vc?'*vCo':''};float a=1.;${o.map?'vec4 t=texture2D(uM,vU);c*=t.rgb;a=t.a;':''}${o.frag||''}
 ${o.add?'float d=length(vWP-cameraPosition);a*=exp(-pow(d*uFogK*.6,1.6));':'c=himFog(c,vWP,cameraPosition);'}
 gl_FragColor=vec4(himGrade(c),a);${ENC}
 }`});
