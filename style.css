@@ -92,3 +92,5 @@ nav{display:flex;flex-direction:column;gap:14px;max-width:330px;margin:0 auto}na
 #deed{position:absolute;left:50%;top:calc(86px + var(--st));transform:translateX(-50%);padding:9px 26px 11px;border-radius:9px;text-align:center;background:linear-gradient(#170e3ef0,#0b0726f0);box-shadow:0 0 0 2px #0a0618,0 0 0 3.5px #c89a4a,0 10px 30px #000a;opacity:0;pointer-events:none!important}#deed small{display:block;font:15px FellSC,serif;color:var(--brass)}#deed b{font:400 25px/1.1 Pirata,serif;color:#f6e2b4;white-space:nowrap}#deed.on{animation:dd 4.6s}@keyframes dd{0%{opacity:0;translate:0 -18px}8%,84%{opacity:1;translate:0 0}100%{opacity:0}}
 
 .pause nav{display:grid;grid-template-columns:1fr 1fr;max-width:560px;gap:14px}@media(max-width:560px){.pause .card{padding:24px 16px}.pause nav{gap:12px}.pause nav button{padding:13px 8px;font-size:18px}}
+
+.hats{max-width:520px!important;display:grid;grid-template-columns:1fr 1fr;margin-bottom:18px}.hats button{padding:12px 10px;font-size:19px}

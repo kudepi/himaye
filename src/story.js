@@ -31,6 +31,8 @@ export const KEEPS={
   key:['A key that fits nothing','Worn smooth. It has been tried in every door in the House, by somebody patient, at night.'],
   blanket:['A corner of blue blanket','Hemmed in white thread. You know the stitch. You know who taught it to her.'],
   penny:['A penny','One side is a crown. The other side has been rubbed until it is only warm.'] };
+// On the pegs in the Late House: [id, name, what she says about it, from which chapter on]
+export const HATS=[['pan','The saucepan','It’s a helmet. I’ve told you.',0],['colander','The colander','It’s got holes in, so I can think.',1],['bucket','The bucket','I can hear the sea. No. That’s me.',3],['teapot','The teapot','Don’t tip me up. I’m full.',5],['cone','A Snuffer’s hat','He dropped it. He can come and ask for it.',5],['flowerpot','The flowerpot','It’s still alive, so I have to walk nicely.',9],['crown','The paper crown','You don’t have to bow. You can if you want to.',9]];
 // The ledger: [title, what it was, progress, how many]
 export const DEEDS={
   lit:['A lit road','Light forty lamps.',s=>s.lamps||0,40],
@@ -49,7 +51,8 @@ export const DEEDS={
   whole:['The lamp never went out','Go from the first lamp to the winch without falling once.'],
   cruel:['Unkind nights','Turn the winch on the hardest setting.'],
   long:['The Long Night','Last ten waves.',s=>s.best||0,10],
-  photo:['Hold still','Take a picture.'] };
+  photo:['Hold still','Take a picture.'],
+  hats:['A hat for all weathers','Try on everything that has ever hung on the pegs.',s=>(s.hats||[]).length,7] };
 export const UPS=[ {id:'glass',name:'Thicker glass',desc:['Wider ward. Costs less oil to hold.']},{id:'arm',name:'A steadier arm',desc:['The pole hits harder.']},{id:'wick',name:'Longer wick',desc:['Flames burn hotter and hold longer.']},{id:'coat',name:'Mend the coat',desc:['You can take more of a beating.']},{id:'flask',name:'Bigger flask',desc:['Carry more oil.']} ];
 export const COST=[16,34,58];
 export const TIPS=['Raise the ward just as the blow lands. It hurts them more than it helps you, which is saying something.','Snuffers want her, not you. Hit the one that has her and he will drop her.','A lamp you light stays lit. Fight near it and your oil comes back.','Proctors are all front. Get round the back, or make them miss.','Drips are only cold. They are still going to burn you.','She will stand behind you if you let her. Let her.','Three hits. The third one means it.','Rime first, then the pole. Frozen things break.','Tallow buys nothing in the dark. Spend it at a waylamp.','If you cannot see it and it is breathing, use the violet.'];

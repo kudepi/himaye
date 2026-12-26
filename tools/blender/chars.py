@@ -109,14 +109,42 @@ def tuppence():
         if y<-.75: L=.035
         p.append(B(tint(tube([(x*.1,y*.1+.005,z+.17),(x*.122,y*.118+.005,z+.12),(x*.128,y*.125+.008,z+.12-L)],[.035,.03,.005],6,5,'hair',.16,.7),hc),'head'))
     p.append(B(tint(tube([(0,.1,z+.05),(0,.15,z-.03),(0,.17,z-.12),(0,.175,z-.21),(0,.17,z-.27)],[.034,.036,.032,.026,.006],8,16,'hair',.12,1,mod=lambda a,t:1+.24*math.sin(t*34+a)),hc),'head','braid1','braid2')); p.append(B(tint(prim('sph','cloth',(0,.175,z-.215),(.055,.05,.022),ts=.1,seg=8),(.9,.15,.12)),'braid2'))
+    # under whatever she has on today: hair
+    p.append(B(tint(lathe([(.121,z+.13),(.1195,z+.17),(.102,z+.212),(.06,z+.24),(.0,z+.248)],22,'hair',.14,lambda a,t,r,q:(r*(1+.035*math.sin(a*9+t*2)*(1-t)),q)),hc),'head'))
+    zz=z+.155; X={}
     # saucepan
-    zz=z+.155; pan=lathe([(.128,zz),(.134,zz+.004),(.13,zz+.012),(.126,zz+.06),(.121,zz+.105),(.112,zz+.12),(.0,zz+.128)],24,'copper',.3); inn=lathe([(.122,zz+.002),(.12,zz+.06),(.0,zz+.1)],20,'copper',.3); p+=[B(pan,'head'),B(tint(inn,(.4,.35,.35)),'head')]
-    p.append(B(tube([(-.02,.12,zz+.05),(-.03,.19,zz+.056),(-.035,.3,zz+.075)],[.013,.0115,.016],7,6,'iron',.2),'head')); p.append(B(prim('sph','copper',(-.035,.3,zz+.075),(.036,.036,.036),ts=.1,seg=8),'head')); p.append(B(prim('cyl','brass',(-.02,.125,zz+.05),(.04,.012,.04),(pi/2,0,0),.1,seg=8),'head'))
+    pan=lathe([(.128,zz),(.134,zz+.004),(.13,zz+.012),(.126,zz+.06),(.121,zz+.105),(.112,zz+.12),(.0,zz+.128)],24,'copper',.3); inn=lathe([(.122,zz+.002),(.12,zz+.06),(.0,zz+.1)],20,'copper',.3); X['x_pan']=[B(pan,'head'),B(tint(inn,(.4,.35,.35)),'head'),
+        B(tube([(-.02,.12,zz+.05),(-.03,.19,zz+.056),(-.035,.3,zz+.075)],[.013,.0115,.016],7,6,'iron',.2),'head'),B(prim('sph','copper',(-.035,.3,zz+.075),(.036,.036,.036),ts=.1,seg=8),'head'),B(prim('cyl','brass',(-.02,.125,zz+.05),(.04,.012,.04),(pi/2,0,0),.1,seg=8),'head')]
+    # colander: two ears, three feet, a great many holes
+    cp=[(.142,zz-.004),(.15,zz),(.15,zz+.008),(.138,zz+.014),(.134,zz+.05),(.116,zz+.092),(.076,zz+.12),(.0,zz+.13)]; c=[B(tint(lathe(cp,26,'iron',.3),(1.5,1.55,1.7)),'head')]
+    for rr,zq,n,ph in ((.1365,zz+.034,18,0),(.128,zz+.066,15,.2),(.105,zz+.1,11,.1)): c+=[B(prim('sph','eye_dark',(rr*math.sin(ph+k*2*pi/n),-rr*math.cos(ph+k*2*pi/n),zq),(.013,.013,.013),ts=.1,seg=5),'head') for k in range(n)]
+    for sx in (-1,1): c.append(B(tint(tube([(sx*.148,-.035,zz+.006),(sx*.195,-.03,zz+.012),(sx*.2,0,zz+.014),(sx*.195,.03,zz+.012),(sx*.148,.035,zz+.006)],[.007]*5,6,12,'iron',.2),(1.5,1.55,1.7)),'head'))
+    for k in range(3): a=k*2*pi/3; c.append(B(tint(prim('sph','iron',(.055*math.sin(a),.055*math.cos(a),zz+.128),(.026,.026,.034),ts=.1,seg=6),(1.5,1.55,1.7)),'head'))
+    X['x_colander']=c
+    # bucket, with the handle under her chin
+    X['x_bucket']=[B(lathe([(.136,zz-.012),(.146,zz-.012),(.15,zz-.008),(.134,zz+.15),(.128,zz+.152),(.0,zz+.146)],20,'planks',.34),'head')]+[B(lathe([(r+.001,q),(r+.006,q+.002),(r+.005,q+.016),(r,q+.018)],20,'iron',.3),'head') for r,q in ((.148,zz+.004),(.137,zz+.112))]+[B(tube([(-.146,.0,zz+.012),(-.15,-.03,zz-.06),(-.1,-.09,z-.012),(0,-.108,z-.03),(.1,-.09,z-.012),(.15,-.03,zz-.06),(.146,0,zz+.012)],[.006]*7,5,20,'straw',.1),'head')]
+    # teapot, the wrong way up
+    tp=[B(tint(lathe([(.088,zz-.004),(.1,zz-.002),(.128,zz+.022),(.147,zz+.066),(.14,zz+.11),(.105,zz+.146),(.07,zz+.152),(.066,zz+.166),(.0,zz+.166)],26,'porcelain',.4),(1.05,1.05,1.1)),'head'),B(tint(lathe([(.1475,zz+.052),(.1505,zz+.056),(.1505,zz+.076),(.1475,zz+.08)],26,'porcelain',.4),(.3,.42,1.0)),'head')]
+    tp.append(B(tint(tube([(.12,-.03,zz+.06),(.185,-.045,zz+.07),(.215,-.052,zz+.025),(.25,-.06,zz-.01)],[.034,.024,.017,.018],9,12,'porcelain',.2),(1.05,1.05,1.1)),'head')); tp.append(B(tint(tube([(-.125,.03,zz+.112),(-.195,.045,zz+.116),(-.22,.052,zz+.066),(-.19,.045,zz+.022),(-.125,.03,zz+.026)],[.013]*5,7,16,'porcelain',.2),(.3,.42,1.0)),'head')); X['x_teapot']=tp
+    # a flowerpot that is still being used
+    fl=[B(tint(lathe([(.112,zz-.006),(.12,zz),(.14,zz+.1),(.156,zz+.102),(.158,zz+.13),(.146,zz+.132),(.142,zz+.12),(.0,zz+.118)],22,'brick',.5),(1.25,.72,.5)),'head'),B(prim('sph','leaf',(0,0,zz+.118),(.27,.27,.03),ts=.2,seg=14),'head')]
+    fl.append(B(tube([(.02,.02,zz+.12),(.03,.03,zz+.24),(-.01,.02,zz+.335),(-.075,-.01,zz+.325)],[.008,.0065,.005,.004],6,16,'stem',.1),'head','hat1' if 'hat1' in b else 'head')); fl.append(B(tint(lathe([(.0,zz+.335),(.018,zz+.33),(.034,zz+.3),(.05,zz+.262),(.06,zz+.246),(.05,zz+.25),(.0,zz+.31)],14,'capblue',.1,lambda a,t,r,q:(r*math.sin(a)*(1+.1*math.sin(a*6)*t)-.078,-r*math.cos(a)*(1+.1*math.sin(a*6)*t)-.012,q)),(.7,1.6,1.0)),'head'))
+    for a,l in ((.6,.12),(2.6,.1),(4.4,.13)): fl.append(B(tube([(0,0,zz+.12),(l*.6*math.sin(a),l*.6*math.cos(a),zz+.17),(l*1.3*math.sin(a),l*1.3*math.cos(a),zz+.15)],[.004,.016,.002],5,8,'stem',.1,.35),'head'))
+    X['x_flowerpot']=fl
+    # a paper crown
+    n=30; vs=[];fs=[];uv=[]
+    for k in range(n+1):
+        a=k*2*pi/n; h=.128 if k%6==3 else (.062 if k%6==0 else .062+.066*(1-abs(k%6-3)/3)); 
+        for q,r in ((0,.1285),(h,.137)): vs.append((r*math.sin(a),-r*math.cos(a)+.004,zz-.004+q)); uv.append((k/n*2.4,q*3))
+    for k in range(n): fs.append((2*k,2*k+2,2*k+3,2*k+1))
+    cr=mk('crown',vs,fs,'paper',uv); mod(cr,'SOLIDIFY',thickness=.004,offset=0); X['x_crown']=[B(tint(cr,(1.35,.92,.2)),'head')]+[B(tint(prim('sph','velvet',(.139*math.sin(k*2*pi/5+pi/5),-.139*math.cos(k*2*pi/5+pi/5)+.004,zz+.034),(.026,.026,.026),ts=.1,seg=8),c),'head') for k,c in enumerate(((1.,.1,.12),(.2,.4,1.3),(.15,.9,.3),(1.,.1,.12),(.8,.2,1.1)))]
+    # a snuffer's cone. He was not using it
+    X['x_cone']=[B(lathe([(.132,zz-.012),(.15,zz-.014),(.154,zz-.006),(.142,zz+.004),(.112,zz+.1),(.066,zz+.24),(.026,zz+.345),(.0,zz+.352)],22,'brass',.3),'head'),B(lathe([(.1445,zz+.01),(.15,zz+.013),(.1465,zz+.03),(.14,zz+.03)],22,'copper',.3),'head'),B(tube([(-.0,.0,zz+.35),(-.03,0,zz+.385),(0,0,zz+.42),(.03,0,zz+.385),(0,0,zz+.35)],[.006]*5,6,14,'brass',.1),'head')]
     # one boot too big, one sock
     for n,sx in (('L',1),('R',-1)): p.append(B(tint(tube([b['leg'+n][0],b['leg'+n][1],V(b['shin'+n][1])],[.042,.034,.028],7,6,'skin',.2),(1.15,1.05,1.02)),'leg'+n,'shin'+n))
     f=V(b['footR'][0]); bt=blob([caps((f.x,f.y,.17),(f.x,f.y+.01,.05),.05,.046),caps((f.x,f.y+.02,.035),(f.x,f.y-.12,.04),.044,.052)],.014,260,'velvet',.25); p.append(B(tint(bt,(.36,.2,.12)),'shinR','footR'))
     f=V(b['footL'][0]); sk=blob([caps((f.x,f.y,.16),(f.x,f.y+.005,.04),.034,.034),caps((f.x,f.y+.01,.03),(f.x,f.y-.085,.026),.03,.026)],.011,220,'cloth',.12); p.append(B(tint(sk,(.95,.35,.3)),'shinL','footL'))
-    finish_char('tuppence',p,b,aod=.3)
+    finish_char('tuppence',p,b,X,aod=.3)
 
 def olm():
     b=hbones(1.86,.19,1.0,hat=.7); C=(.36,.18,.62); p=[]
