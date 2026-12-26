@@ -2,13 +2,13 @@ import * as THREE from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import {clone as skClone} from 'three/examples/jsm/utils/SkeletonUtils.js';
-import {mat,setTextures} from './materials.js';
+import {mat,setTextures} from './materials.js'; import {at} from '../files.js';
 export const SURF='cobble flag leaf moss rock handstone redmud purplesoil wall brick ochre plaster planks beam bark shingle velvet cloth quilt iron brass copper bone wax skin goblin toad capblue capred gill stem straw porcelain hair paper carpet tapestry stained wing water'.split(' ');
 export const SPR='s_glow s_star s_smoke s_flame s_slash s_ward s_moon c_grass c_reed c_twig c_leaf'.split(' ');
 export const A={tex:{},props:{},chars:{}};
 const tl=new THREE.TextureLoader(), gl=new GLTFLoader(); gl.setMeshoptDecoder(MeshoptDecoder);
-export const loadTex=(n,o={})=>new Promise((ok,no)=>tl.load(`assets/tex/${n}.webp`,t=>{ if(o.wrap!==false)t.wrapS=t.wrapT=THREE.RepeatWrapping; t.colorSpace=o.linear?THREE.NoColorSpace:THREE.SRGBColorSpace; t.anisotropy=o.aniso??4; t.name=n; A.tex[n]=t; ok(t);},undefined,()=>no(new Error('texture '+n))));
-export const loadGLB=u=>new Promise((ok,no)=>gl.load(u,ok,undefined,e=>no(new Error('model '+u))));
+export const loadTex=(n,o={})=>new Promise((ok,no)=>tl.load(at(`assets/tex/${n}.webp`),t=>{ if(o.wrap!==false)t.wrapS=t.wrapT=THREE.RepeatWrapping; t.colorSpace=o.linear?THREE.NoColorSpace:THREE.SRGBColorSpace; t.anisotropy=o.aniso??4; t.name=n; A.tex[n]=t; ok(t);},undefined,()=>no(new Error('texture '+n))));
+export const loadGLB=u=>new Promise((ok,no)=>gl.load(at(u),ok,undefined,e=>no(new Error('model '+u))));
 import {MeshoptSimplifier} from 'meshoptimizer/simplifier';
 export async function loadCore(onp=()=>{}){ let n=0; const all=[MeshoptSimplifier.ready.catch(()=>{}),...SURF.map(t=>loadTex(t,{linear:t==='water'})),...SPR.map(t=>loadTex(t,{wrap:false,aniso:1})),
     loadGLB('assets/models/props.glb').then(g=>{ for(const c of [...g.scene.children]) registerProp(c); }),

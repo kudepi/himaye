@@ -82,3 +82,13 @@ nav{display:flex;flex-direction:column;gap:14px;max-width:330px;margin:0 auto}na
 @media(max-height:480px){#title .logo{max-height:25vh}#title nav{gap:9px}#title nav button{padding:7px 16px;font-size:17px}.tag{margin-bottom:10px}#title{justify-content:flex-start}}
 @media(orientation:portrait){#goal{top:calc(98px + var(--st));max-width:74vw}#title{justify-content:flex-end;background:linear-gradient(transparent 25%,#05031a99 48%,#05031af2)}#title .logo{width:78vw}.touch #boss{top:calc(134px + var(--st));width:70vw}#talk{bottom:calc(34px + var(--sb))}}
 @media(prefers-reduced-motion:reduce){#alarm.on,.low #hp{animation-duration:2s}}
+
+/* ---- photo, ledger */
+.photo #ui,.photo .bar,.photo #hurt,.photo #alarm{display:none!important}
+#photo{position:fixed;inset:0;z-index:30;touch-action:none;cursor:grab}#photo:active{cursor:grabbing}#photo p{position:absolute;left:0;right:0;top:calc(18px + var(--st));text-align:center;font-style:italic;font-size:19px;text-shadow:0 1px 3px #000,0 0 12px #000;transition:opacity .8s;pointer-events:none;padding:0 20px}#photo p.gone{opacity:0}
+#photo .rw{position:absolute;left:0;right:0;bottom:calc(18px + var(--sb));display:flex;gap:14px;justify-content:center;flex-wrap:wrap;padding:0 14px;pointer-events:none}#photo button{pointer-events:auto;padding:10px 18px;border-radius:9px;font-size:19px;background:linear-gradient(#0000,#0007),linear-gradient(#35257ee0,#1b1250e0);box-shadow:0 0 0 2px #0a0618,0 0 0 3.5px #c89a4a;text-shadow:0 2px 2px #000}#photo button.sel,#photo button:first-child{background:linear-gradient(#0000,#0005),linear-gradient(#8f5a24,#54300f)}
+#photo .fl{position:absolute;inset:0;background:#fff3d6;opacity:0;pointer-events:none}#photo .fl.on{animation:fl .5s ease-out}@keyframes fl{0%{opacity:.9}100%{opacity:0}}
+.cnt{color:var(--brass2);margin:0 0 10px!important}.deeds .ok b:before{content:"\2726 ";color:#ffb04a}.deeds .no{opacity:.55}.deeds i{color:var(--brass2)}
+#deed{position:absolute;left:50%;top:calc(86px + var(--st));transform:translateX(-50%);padding:9px 26px 11px;border-radius:9px;text-align:center;background:linear-gradient(#170e3ef0,#0b0726f0);box-shadow:0 0 0 2px #0a0618,0 0 0 3.5px #c89a4a,0 10px 30px #000a;opacity:0;pointer-events:none!important}#deed small{display:block;font:15px FellSC,serif;color:var(--brass)}#deed b{font:400 25px/1.1 Pirata,serif;color:#f6e2b4;white-space:nowrap}#deed.on{animation:dd 4.6s}@keyframes dd{0%{opacity:0;translate:0 -18px}8%,84%{opacity:1;translate:0 0}100%{opacity:0}}
+
+.pause nav{display:grid;grid-template-columns:1fr 1fr;max-width:560px;gap:14px}@media(max-width:560px){.pause .card{padding:24px 16px}.pause nav{gap:12px}.pause nav button{padding:13px 8px;font-size:18px}}

@@ -1,10 +1,10 @@
 // Tiny mixer. Music streams from file on two or three decks that hand over to each other; effects and places are short decoded buffers.
-import {TAKES} from './variants.js';
+import {TAKES} from './variants.js'; import {at as file} from './files.js';
 let ctx=null,master,mus,sfxg,amb; const buf={},pend={}; export const AU={vol:{music:.7,sfx:.9},listener:{x:0,z:0,yaw:0},ready:false,silent:false};
-const url=n=>`assets/audio/${n}.mp3`,SIL='data:audio/wav;base64,UklGRjQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YRAAAAAAAAAAAAAAAAAAAAAAAAAA';
+const url=n=>file(`assets/audio/${n}.mp3`),SIL='data:audio/wav;base64,UklGRjQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YRAAAAAAAAAAAAAAAAAAAAAAAAAA';
 // ---- music decks
 class Deck{ constructor(){ const e=this.el=new Audio(); e.preload='auto'; e.setAttribute('playsinline',''); this.g=ctx.createGain(); this.g.gain.value=0; ctx.createMediaElementSource(e).connect(this.g); this.g.connect(mus); this.n=null; this.until=0; e.src=SIL; e.play().catch(()=>{}); }
-  start(n,at,fade){ this.n=n; this.dead=0; const e=this.el; if(this.file!==n){ this.file=n; e.src=`assets/music/${n}.mp3`; } try{ e.currentTime=at||0; }catch{} const t=ctx.currentTime; this.g.gain.cancelScheduledValues(t); this.g.gain.setValueAtTime(this.g.gain.value,t); this.g.gain.linearRampToValueAtTime(1,t+Math.max(.05,fade)); e.play().catch(()=>{ this.retry=1; }); }
+  start(n,at,fade){ this.n=n; this.dead=0; const e=this.el; if(this.file!==n){ this.file=n; e.src=file(`assets/music/${n}.mp3`); } try{ e.currentTime=at||0; }catch{} const t=ctx.currentTime; this.g.gain.cancelScheduledValues(t); this.g.gain.setValueAtTime(this.g.gain.value,t); this.g.gain.linearRampToValueAtTime(1,t+Math.max(.05,fade)); e.play().catch(()=>{ this.retry=1; }); }
   stop(fade){ if(!this.n)return; const t=ctx.currentTime; if(!isNaN(this.el.currentTime))pos[this.n]=this.el.currentTime; this.n=null; this.dead=t+fade+.1; this.g.gain.cancelScheduledValues(t); this.g.gain.setValueAtTime(this.g.gain.value,t); this.g.gain.linearRampToValueAtTime(0,t+fade); } }
 let decks=[],cur=null,want=null; const pos={}; const FRESH=/^(fight|boss|provost|credits|title|morning)/;
 const deck=()=>decks.find(d=>!d.n&&!d.dead)||decks.filter(d=>d!==cur).sort((a,b)=>a.dead-b.dead)[0];

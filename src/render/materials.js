@@ -113,7 +113,7 @@ export function glowMat(c,k=1,o={}){ const col=new THREE.Color(c);
     vertexColors:!!o.vc,vertexShader:`#include <common>
 ${o.vc?'varying vec3 vCo;':''}
 #include <skinning_pars_vertex>
-varying vec3 vWP;varying vec2 vU;varying vec3 vN2;void main(){vU=uv;${o.vc?'vCo=color.rgb;':''}
+varying vec3 vWP,vLP;varying vec2 vU;varying vec3 vN2;void main(){vU=uv;vLP=position;${o.vc?'vCo=color.rgb;':''}
 #include <beginnormal_vertex>
 #include <skinbase_vertex>
 #include <skinnormal_vertex>
@@ -126,12 +126,12 @@ vec4 q=vec4(transformed,1.);
 q=instanceMatrix*q;
 #endif
 vWP=(modelMatrix*q).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(vWP,1.);}`,
-    fragmentShader:`${o.vc?'varying vec3 vCo;':''}varying vec3 vWP;varying vec2 vU;varying vec3 vN2;uniform vec3 uC;uniform float uK,uTime;uniform vec4 uFx;${o.map?'uniform sampler2D uM;':''}${FOG_PARS}
+    fragmentShader:`${o.vc?'varying vec3 vCo;':''}varying vec3 vWP,vLP;varying vec2 vU;varying vec3 vN2;uniform vec3 uC;uniform float uK,uTime;uniform vec4 uFx;${o.map?'uniform sampler2D uM;':''}${FOG_PARS}
 void main(){vec3 c=uC*uK${o.vc?'*vCo':''};float a=1.;${o.map?'vec4 t=texture2D(uM,vU);c*=t.rgb;a=t.a;':''}${o.frag||''}
 ${o.add?'float d=length(vWP-cameraPosition);a*=exp(-pow(d*uFogK*.6,1.6));':'c=himFog(c,vWP,cameraPosition);'}
 gl_FragColor=vec4(himGrade(c),a);${ENC}
 }`});
   m.userData.uFx=m.uniforms.uFx; return m; }
 /** glass with a lit lump of tallow swimming in it */
-export function lavaMat(c){ return glowMat(c,1,{frag:`vec3 q=vWP*vec3(7.,8.5,7.);float n=sin(q.y-uTime*.8+sin(q.x*1.3+uTime*.6)*1.3)*sin(q.x+q.z*1.2+uTime*.45)+.55*sin(q.y*.55+uTime*.5+q.z);float b=smoothstep(-.1,.75,n);c=uC*(.35+.55*b)+mix(uC,vec3(1.,.95,.85),.65)*smoothstep(.45,1.15,n)*1.1;c*=1.+.9*pow(1.-abs(normalize(vN2).z),2.);`}); }
+export function lavaMat(c){ return glowMat(c,1,{frag:`vec3 q=vLP;float t=uTime;float n=sin(q.y*30.-t*.8+1.5*sin(q.x*16.+t*.43)+1.3*sin(q.z*18.-t*.37))+.62*sin(q.y*13.+t*.55+q.x*14.-q.z*9.)+.3*sin(q.y*41.-t*1.3+q.z*23.);float b=smoothstep(.12,.42,n),h=smoothstep(.5,1.7,n),e=b*(1.-smoothstep(.42,.95,n));vec3 li=uC*(.2+.12*sin(q.y*9.+t*.3)),wx=mix(uC*1.15,vec3(1.,.95,.84),.06+.5*h)*.92;c=mix(li,wx,b)+uC*e*.35;c*=1.+.8*pow(1.-abs(normalize(vN2).z),2.);`}); }
 export {patch};

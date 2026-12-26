@@ -31,6 +31,25 @@ export const KEEPS={
   key:['A key that fits nothing','Worn smooth. It has been tried in every door in the House, by somebody patient, at night.'],
   blanket:['A corner of blue blanket','Hemmed in white thread. You know the stitch. You know who taught it to her.'],
   penny:['A penny','One side is a crown. The other side has been rubbed until it is only warm.'] };
+// The ledger: [title, what it was, progress, how many]
+export const DEEDS={
+  lit:['A lit road','Light forty lamps.',s=>s.lamps||0,40],
+  edge:['Not today','Catch fifteen blows on the very edge of the ward.',s=>s.perf||0,15],
+  sofa:['A full sofa','Everyone you could take in, taken in.',s=>s.strays.length,5],
+  pockets:['Somebody’s pockets','Find every keepsake.',s=>s.keeps.length,21],
+  knees:['That tree’s got knees','See off the Bittern.'],
+  flock:['The flock goes home','Stop the Bellwether ringing.'],
+  nail:['Four clear nights','Take the key from the Provost.'],
+  dry:['In by dark','Beat the Bittern, the Bellwether or the Provost without being touched.'],
+  hop:['Left left, right right','Follow her footprints to the stone.'],
+  feet:['Slow feet','Pass five sleepers and wake none of them.'],
+  behind:['Don’t look at it','Light three lamps with the dark behind you.'],
+  open:['Let go','Turn the winch.'],
+  shut:['Hold on','Do not turn the winch.'],
+  whole:['The lamp never went out','Go from the first lamp to the winch without falling once.'],
+  cruel:['Unkind nights','Turn the winch on the hardest setting.'],
+  long:['The Long Night','Last ten waves.',s=>s.best||0,10],
+  photo:['Hold still','Take a picture.'] };
 export const UPS=[ {id:'glass',name:'Thicker glass',desc:['Wider ward. Costs less oil to hold.']},{id:'arm',name:'A steadier arm',desc:['The pole hits harder.']},{id:'wick',name:'Longer wick',desc:['Flames burn hotter and hold longer.']},{id:'coat',name:'Mend the coat',desc:['You can take more of a beating.']},{id:'flask',name:'Bigger flask',desc:['Carry more oil.']} ];
 export const COST=[16,34,58];
 export const TIPS=['Raise the ward just as the blow lands. It hurts them more than it helps you, which is saying something.','Snuffers want her, not you. Hit the one that has her and he will drop her.','A lamp you light stays lit. Fight near it and your oil comes back.','Proctors are all front. Get round the back, or make them miss.','Drips are only cold. They are still going to burn you.','She will stand behind you if you let her. Let her.','Three hits. The third one means it.','Rime first, then the pole. Frozen things break.','Tallow buys nothing in the dark. Spend it at a waylamp.','If you cannot see it and it is breathing, use the violet.'];
