@@ -1,0 +1,4 @@
+import {serve} from './server.mjs'; import {launch} from './shot.mjs'; import path from 'path';
+const s=await serve(path.resolve('dist'),8094); const {b,p}=await launch(1200,630); await p.goto('http://localhost:8094/?dev&shot'); await p.waitForFunction('window.READY',null,{timeout:180000});
+await p.evaluate(async()=>{ const {g,tick}=HIM; g.quality('high'); await g.titleScene(); g.cam.shot.t=20; for(let i=0;i<60;i++)tick(1/30); document.getElementById('boot')?.remove(); const i=new Image(); i.src='assets/ui/logo.webp'; await i.decode(); i.style.cssText='position:fixed;left:44px;top:150px;width:560px;z-index:99;filter:drop-shadow(0 10px 26px #000)'; document.body.append(i); document.getElementById('hud').remove(); });
+await p.waitForTimeout(300); await p.screenshot({path:'/tmp/card.png'}); await b.close(); s.close();

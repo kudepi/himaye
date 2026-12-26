@@ -1,0 +1,45 @@
+# HIMAYE
+
+![HIMAYE](assets/ui/card.jpg)
+
+**Play it here: https://kudepi.github.io/himaye/**
+
+It has been night for eleven years. You are Latch, an old lamplighter with bad knees. Somebody small has climbed out of the
+Foundling House and into an oil barrel, and there is an old law about that: whoever stands in your light, you answer for.
+
+The law is called *himaye*.
+
+A third-person adventure that runs in the browser, on a computer or a phone. Six chapters, four bosses, two endings, a
+sofa for everyone you take in on the way, and an endless mode for afterwards.
+
+## Controls
+
+| | Computer | Phone |
+|---|---|---|
+| Walk / run | WASD, Shift | Left thumb, push further to run |
+| Look | Mouse | Right thumb |
+| Hit | Left click | Pole |
+| Ward (hold) | Right click | Dome |
+| Roll | Space | Arrow |
+| Flame / change flame | F / Q | Flame / small button |
+| Tell Tuppence to stay or come | C | Hand |
+| Everything else | E | Tap the prompt |
+
+Gamepads work too.
+
+## Working on it
+
+```
+npm install
+npm run dev        # builds and serves on http://localhost:8080
+```
+
+- `src/levels` one file per chapter. **A new chapter is one new file here and one entry in `index.js`.**
+- `src/game` player, Tuppence, enemies, bosses, camera, scripting
+- `src/render` the shader, sky, water, light, particles
+- `tools/blender` every model, as Blender scripts (`npm run models`, needs `pip install bpy`)
+- `tools/textures.py`, `tools/audio` every texture, tune and sound
+- `tools/test` a bot that plays the whole story: `npm run play 0 10`
+- `docs/DESIGN.md` the world, the people, the rules
+
+Pushing to `main` publishes the site.

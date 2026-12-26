@@ -1,0 +1,25 @@
+import {clamp,hyp} from '../util.js';
+// One state for keyboard+mouse, touch and gamepad. `hit` flags are edge triggered and cleared every frame.
+export const I={mx:0,my:0,lx:0,ly:0,run:false,down:{},hit:{},touch:false,pad:false,locked:false,any:false,sens:1,inv:false,enabled:true};
+const press=a=>{ if(!I.down[a])I.hit[a]=true; I.down[a]=true; I.any=true; }, rel=a=>{ I.down[a]=false; };
+const KEY={KeyE:'use',KeyF:'flame',KeyQ:'cycle',KeyC:'call',KeyR:'call',Space:'dodge',ShiftLeft:'run',ShiftRight:'run',Escape:'pause',KeyP:'pause',Enter:'use',KeyJ:'attack',KeyK:'ward',KeyL:'flame',Digit1:'f0',Digit2:'f1',Digit3:'f2',Digit4:'f3',Tab:'journal'};
+const K={}; export let onTouch=()=>{};
+export function initInput(cv,o={}){ onTouch=o.onTouch||onTouch;
+  addEventListener('keydown',e=>{ if(e.target.tagName==='INPUT')return; if(['Space','Tab','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault(); if(e.repeat)return; K[e.code]=1; if(KEY[e.code])press(KEY[e.code]); setTouch(false); });
+  addEventListener('keyup',e=>{ K[e.code]=0; if(KEY[e.code])rel(KEY[e.code]); }); addEventListener('blur',()=>{ for(const k in K)K[k]=0; for(const k in I.down)I.down[k]=false; });
+  cv.addEventListener('mousedown',e=>{ if(I.touch)return; if(!I.locked&&o.wantLock?.()){ cv.requestPointerLock?.()?.catch?.(()=>{}); } press(e.button===2?'ward':e.button===1?'flame':'attack'); });
+  addEventListener('mouseup',e=>{ rel(e.button===2?'ward':e.button===1?'flame':'attack'); }); addEventListener('contextmenu',e=>e.preventDefault());
+  document.addEventListener('pointerlockchange',()=>{ const was=I.locked; I.locked=document.pointerLockElement===cv; if(was&&!I.locked)o.onUnlock?.(); });
+  addEventListener('mousemove',e=>{ if(I.locked||(e.buttons&&!I.touch&&e.target===cv)){ I.lx+=e.movementX*.0024*I.sens; I.ly+=e.movementY*.0024*I.sens*(I.inv?-1:1); } });
+  addEventListener('wheel',e=>{ I.zoom=(I.zoom||0)+Math.sign(e.deltaY); },{passive:true}); touchSetup(); }
+function setTouch(v){ if(I.touch!==v){ I.touch=v; document.body.classList.toggle('touch',v); onTouch(v); } }
+let stick=null,look=null; const jo=()=>document.getElementById('stick'),kn=()=>document.getElementById('knob');
+function touchSetup(){ const layer=document.getElementById('touch');
+  layer.addEventListener('touchstart',e=>{ setTouch(true); e.preventDefault(); I.any=true; for(const t of e.changedTouches){ const b=t.target.closest?.('[data-a]'); if(b){ b._t=t.identifier; b.classList.add('on'); press(b.dataset.a); if(b.dataset.a==='attack'||b.dataset.a==='ward')look??={id:t.identifier,x:t.clientX,y:t.clientY,btn:true}; continue; } if(t.clientX<innerWidth*.45&&!stick){ stick={id:t.identifier,x:t.clientX,y:t.clientY}; const s=jo(); s.style.left=t.clientX+'px'; s.style.top=t.clientY+'px'; s.classList.add('on'); } else if(!look||look.btn)look={id:t.identifier,x:t.clientX,y:t.clientY}; } },{passive:false});
+  layer.addEventListener('touchmove',e=>{ e.preventDefault(); for(const t of e.changedTouches){ if(stick&&t.identifier===stick.id){ let dx=t.clientX-stick.x,dy=t.clientY-stick.y; const R=Math.min(62,innerWidth*.14),d=hyp(dx,dy); if(d>R*1.35){ stick.x+=dx*(1-R*1.35/d); stick.y+=dy*(1-R*1.35/d); jo().style.left=stick.x+'px'; jo().style.top=stick.y+'px'; dx=t.clientX-stick.x; dy=t.clientY-stick.y; } const k=Math.min(1,R/Math.max(d,1)); kn().style.transform=`translate(${dx*k}px,${dy*k}px)`; stick.vx=clamp(dx/R,-1,1); stick.vy=clamp(dy/R,-1,1); stick.run=d>R*1.18; } if(look&&t.identifier===look.id){ const k=.0052*I.sens*(look.btn?.6:1); I.lx+=(t.clientX-look.x)*k; I.ly+=(t.clientY-look.y)*k*(I.inv?-1:1); look.x=t.clientX; look.y=t.clientY; } } },{passive:false});
+  const end=e=>{ for(const t of e.changedTouches){ if(stick&&t.identifier===stick.id){ stick=null; jo().classList.remove('on'); kn().style.transform=''; } if(look&&t.identifier===look.id)look=null; for(const b of layer.querySelectorAll('[data-a].on'))if(b._t===t.identifier){ b.classList.remove('on'); rel(b.dataset.a); } } }; layer.addEventListener('touchend',end); layer.addEventListener('touchcancel',end);
+  addEventListener('touchstart',()=>setTouch(true),{passive:true}); }
+export function pollInput(){ let x=(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0),y=(K.KeyS||K.ArrowDown?1:0)-(K.KeyW||K.ArrowUp?1:0); I.run=!!I.down.run; if(K.KeyX){x*=.42;y*=.42;} if(stick){ x=stick.vx||0; y=stick.vy||0; I.run=!!stick.run; } const p=navigator.getGamepads?.()?.[0]; if(p){ const dz=v=>Math.abs(v)<.18?0:v; const ax=dz(p.axes[0]),ay=dz(p.axes[1]); if(ax||ay){x=ax;y=ay;I.pad=true;} I.lx+=dz(p.axes[2]||0)*.045*I.sens; I.ly+=dz(p.axes[3]||0)*.032*I.sens*(I.inv?-1:1); const M={0:'dodge',1:'call',2:'attack',3:'use',4:'cycle',5:'flame',6:'ward',7:'attack',9:'pause',8:'journal',10:'run'}; for(const k in M){ const d=p.buttons[k]?.pressed,o='_p'+k; if(d&&!I[o])press(M[k]); if(!d&&I[o])rel(M[k]); I[o]=d; } if(p.buttons[10]?.pressed)I.run=true; }
+  const l=hyp(x,y); if(l>1){x/=l;y/=l;} I.mx=x; I.my=y; }
+export function endInput(){ I.hit={}; I.lx=I.ly=0; I.zoom=0; I.any=false; }
+export const releaseLock=()=>{ if(document.pointerLockElement)document.exitPointerLock(); };

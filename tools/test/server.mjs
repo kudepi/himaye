@@ -1,0 +1,4 @@
+import http from 'http'; import fs from 'fs'; import path from 'path';
+const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.glb':'model/gltf-binary','.mp3':'audio/mpeg','.json':'application/json','.woff2':'font/woff2','.svg':'image/svg+xml'};
+export function serve(root,port=8099){ return new Promise(r=>{ const s=http.createServer((q,a)=>{ let p=decodeURIComponent(q.url.split('?')[0]); if(p.endsWith('/'))p+='index.html'; const f=path.join(root,p); if(!f.startsWith(path.resolve(root))||!fs.existsSync(f)){a.writeHead(404);a.end();return;} const b=fs.readFileSync(f); a.writeHead(200,{'Content-Type':T[path.extname(f)]||'application/octet-stream','Content-Length':b.length,'Access-Control-Allow-Origin':'*'}); a.end(b);}).listen(port,()=>r(s)); }); }
+if(process.argv[1].endsWith('server.mjs')) serve(path.resolve(process.argv[2]||'dist'),+(process.argv[3]||8099)).then(()=>console.log('up'));

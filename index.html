@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>HIMAYE</title>
+<meta name="description" content="A retro dark-fantasy adventure in your browser. An old lamplighter, a child in a saucepan helmet, and a night that has gone on for eleven years.">
+<meta name="theme-color" content="#07051a">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:title" content="HIMAYE"><meta property="og:description" content="Whoever stands in your light, you answer for."><meta property="og:image" content="assets/ui/card.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/ui/icon.png"><link rel="apple-touch-icon" href="assets/ui/icon.png"><link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="fade"></div><div id="hurt"></div><div id="alarm"></div><div class="bar t"></div><div class="bar b"></div>
+<div id="ui">
+  <div id="hud" class="off">
+    <div id="lampbox"><div id="oil"><i></i></div><div id="meters"><div id="hp"><i></i></div><div id="pips"></div></div></div>
+    <div id="cnt"><span id="tal"><i class="tw"></i><b>0</b></span><span id="kee"><i class="kp"></i><b>0</b></span><button id="btnpause" aria-label="Pause"></button></div>
+    <div id="goal"></div><div id="boss"><h3></h3><div><i></i></div></div><div id="mark"><i></i><b></b></div><div id="toast"></div><div id="bark"></div>
+  </div>
+  <div id="touch" class="off">
+    <div id="stick"><div id="knob"></div></div>
+    <button data-a="attack" class="b1" aria-label="Hit"><svg viewBox="0 0 48 48"><path d="M10 41 33 13"/><path d="M33 13c-1-6 3-10 8-8 4 2 3 8-2 9"/></svg></button>
+    <button data-a="ward" class="b2" aria-label="Ward"><svg viewBox="0 0 48 48"><path d="M7 34a17 17 0 0 1 34 0Z"/><circle cx="24" cy="28" r="3.4"/></svg></button>
+    <button data-a="dodge" class="b3" aria-label="Roll"><svg viewBox="0 0 48 48"><path d="M34 14a14 14 0 1 0 4 12"/><path d="m38 8-2 9-8-3"/></svg></button>
+    <button data-a="flame" class="b4" aria-label="Flame"><svg viewBox="0 0 48 48"><path d="M24 6c3 8 11 12 11 22a11 11 0 0 1-22 0c0-5 3-8 5-11 1 4 3 5 4 5 1-6-1-10 2-16Z"/></svg></button>
+    <button data-a="cycle" class="b5 hide" id="btncycle" aria-label="Change flame"><svg viewBox="0 0 48 48"><path d="M10 20a15 15 0 0 1 27-3M38 28a15 15 0 0 1-27 3"/></svg></button>
+    <button data-a="call" class="b6" id="btncall" aria-label="Call"><svg viewBox="0 0 48 48"><path d="M16 26V12a3 3 0 0 1 6 0v10V9a3 3 0 0 1 6 0v13-10a3 3 0 0 1 6 0v18c0 8-5 12-11 12-7 0-9-4-14-12-2-4 2-6 5-3Z"/></svg></button>
+  </div>
+  <button id="prompt"></button>
+  <div id="chap"></div>
+  <div id="talk"><div class="face"></div><div class="tx"><h4></h4><p></p></div><span class="nx"></span></div><div id="ask"></div>
+  <div id="fail"></div>
+  <div id="title"></div><div id="cred"></div>
+  <div id="load"><small></small><h2></h2><p></p><div class="wick"></div></div>
+</div>
+<div id="boot"><p>Trimming the wick</p><div><i></i></div></div>
+<script type="module" src="game.js"></script>
+</body>
+</html>

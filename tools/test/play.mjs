@@ -1,0 +1,6 @@
+// node tools/test/play.mjs <fromLevel> <toLevel> [god] [stage]  -> plays the story with the bot
+import {serve} from './server.mjs'; import {launch} from './shot.mjs'; import path from 'path'; import fs from 'fs';
+const s=await serve(path.resolve('dist'),8096); const {b,p}=await launch(640,360); await p.goto('http://localhost:8096/?sim&dev'); await p.waitForFunction('window.READY',null,{timeout:180000}); await p.addScriptTag({content:fs.readFileSync('tools/test/bot.js','utf8')});
+const [a,z,god,st]=[+(process.argv[2]||0),+(process.argv[3]||0),process.argv[4]==='god',+(process.argv[5]||0)];
+const r=await p.evaluate(async([a,z,god,st])=>{ const {g}=HIM; g.god=god; const fl=[0,...(a>2?[1]:[]),...(a>4?[2]:[]),...(a>6?[3]:[])]; g.save.flames=fl; g.save.strays=[...(a>0?['snib']:[]),...(a>2?['perch']:[]),...(a>4?['dunmore','ledger']:[]),...(a>6?['olm']:[])]; if(a>2)g.save.up={glass:1,arm:1,wick:0,coat:1,flask:0}; if(a>5)g.save.up={glass:2,arm:2,wick:1,coat:2,flask:1}; g.finish=()=>{g.done=1;}; g.load(a,st); while(g.mode!=='play')await new Promise(r=>setTimeout(r,5)); return await BOT.run({until:()=>g.save.ch>z}); },[a,z,god,st]);
+for(const t of r.T)console.log(t.join('  ')); delete r.T; console.log(JSON.stringify(r)); await b.close(); s.close();

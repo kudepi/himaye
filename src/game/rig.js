@@ -1,0 +1,26 @@
+import * as THREE from 'three';
+import {charClone,propMesh} from '../render/assets.js';
+import {clamp,lerp,ss,damp,TAU} from '../util.js';
+const _e=new THREE.Euler(),_q=new THREE.Quaternion(),_q2=new THREE.Quaternion(),_v=new THREE.Vector3(),ID=new THREE.Quaternion();
+// Poses are written in model space degrees: x pitches (negative swings an arm forward), y yaws, z rolls.
+export class Rig{
+  constructor(name,o={}){ this.name=name; this.obj=new THREE.Group(); this.m=charClone(name,o); this.obj.add(this.m); this.b={}; this.ext={}; this.m.updateMatrixWorld(true); const inv=new THREE.Matrix4().copy(this.m.matrixWorld).invert(); this.order=[]; this.m.traverse(n=>{ const nm=n.name.replace(/_\d+$/,''); if(n.isBone){ const w=new THREE.Quaternion(); new THREE.Matrix4().multiplyMatrices(inv,n.matrixWorld).decompose(_v,w,new THREE.Vector3()); const p=new THREE.Vector3().setFromMatrixPosition(new THREE.Matrix4().multiplyMatrices(inv,n.matrixWorld)); const B={n,rl:n.quaternion.clone(),rw:w,rwi:w.clone().invert(),pos:n.position.clone(),mp:p,cur:new THREE.Quaternion(),tgt:new THREE.Quaternion(),w:new THREE.Quaternion(),abs:null}; this.b[nm]=B; B.par=n.parent?.isBone?n.parent.name.replace(/_\d+$/,''):null; this.order.push(nm); } else if(/^x_/.test(nm)){ this.ext[nm]=n; n.visible=!!(o.ext&&o.ext.includes(nm)); if(n.isMesh===undefined||n.type==='Group')n.traverse(c=>{}); } }); this.t=Math.random()*9; this.ph=0; this.sp={x:0,z:0,vx:0,vz:0}; this.hip=0; this.scale=o.scale||1; this.obj.scale.setScalar(this.scale); this.stiff=o.stiff||14; this.fx=0; }
+  p(b,x=0,y=0,z=0){ const B=this.b[b]; if(B){ _e.set(x*.0174533,y*.0174533,z*.0174533,'YXZ'); B.tgt.setFromEuler(_e); B.abs=null; } return this; }
+  add(b,x=0,y=0,z=0){ const B=this.b[b]; if(B){ _e.set(x*.0174533,y*.0174533,z*.0174533,'YXZ'); B.tgt.premultiply(_q.setFromEuler(_e)); } return this; }
+  abs(b,x=0,y=0,z=0){ const B=this.b[b]; if(B){ _e.set(x*.0174533,y*.0174533,z*.0174533,'YXZ'); (B.absq||(B.absq=new THREE.Quaternion())).setFromEuler(_e); B.abs=B.absq; } return this; }
+  zero(){ for(const k of this.order){ const B=this.b[k]; B.tgt.identity(); B.abs=null; } return this; }
+  apply(dt,k){ const a=1-Math.exp(-(k||this.stiff)*dt); for(const nm of this.order){ const B=this.b[nm],pw=B.par?this.b[B.par].w:ID; if(B.abs){ _q.copy(pw).invert().multiply(B.abs); B.cur.slerp(_q,a); } else B.cur.slerp(B.tgt,a); B.w.copy(pw).multiply(B.cur); B.n.quaternion.copy(B.rl).multiply(_q2.copy(B.rwi).multiply(B.cur).multiply(B.rw)); } const h=this.b.hips||this.b.body; if(h){ this.hipc=lerp(this.hipc||0,this.hip,a); const par=h.par?this.b[h.par]:null; _v.set(0,this.hipc,this.hipz||0); if(par)_v.applyQuaternion(par.rwi); h.n.position.copy(h.pos).add(_v); } }
+  hold(b,obj,off=[0,0,0],rot=[0,0,0]){ const B=this.b[b]; const h=new THREE.Group(); h.quaternion.copy(B.rwi); h.add(obj); obj.position.set(...off); obj.rotation.set(rot[0]*.0174533,rot[1]*.0174533,rot[2]*.0174533,'YXZ'); B.n.add(h); return h; }
+  wpos(b,out=new THREE.Vector3(),lx=0,ly=0,lz=0){ const B=this.b[b]; B.n.updateWorldMatrix(true,false); return out.set(lx,ly,lz).applyMatrix4(B.n.matrixWorld); }
+  flash(c,a){ for(const m of this.m.userData.mats)m.userData.uFx?.value.set(c.r,c.g,c.b,a); }
+  /** cloth follows with a lag. vx,vz: velocity in model space */
+  cloth(dt,vx,vz,o={}){ const s=this.sp,K=o.k||70,D=o.d||9,m=o.m||7; const tx=clamp(-vx*m,-38,38),tz=clamp(vz*m,-42,42); s.vx+=((tx-s.x)*K-s.vx*D)*dt; s.vz+=((tz-s.z)*K-s.vz*D)*dt; s.x+=s.vx*dt; s.z+=s.vz*dt; s.x=clamp(s.x,-50,50); s.z=clamp(s.z,-55,55); const t=this.t,w=Math.sin(t*1.7)*1.6; this.add('hemB',s.z*.95+w,0,s.x*.5).add('hemF',s.z*.35-w*.5,0,s.x*.5).add('hemL',s.z*.6,0,s.x*.7+w).add('hemR',s.z*.6,0,s.x*.7-w).add('capeB',s.z*1.1+3+w*1.5,0,s.x*.6).add('hat2',s.z*.35+w,0,-s.x*.25).add('hat1',s.z*.12,0,-s.x*.1).add('scarf',s.z*.7-w,0,s.x*.5).add('braid1',s.z*.6+w,0,s.x*.6).add('braid2',s.z*.7+w*1.4,0,s.x*.8).add('hood',s.z*.25,0,0); }
+}
+export {propMesh};
+// ---- shared humanoid motion. sp = speed m/s, r = Rig, o = amounts
+export function locomote(r,dt,sp,o={}){ const stride=o.stride||1.5; r.ph+=sp*dt/stride*TAU*.5; const a=clamp(sp/(o.full||3.4),0,1.35),ph=r.ph,s=Math.sin(ph),c=Math.cos(ph),t=r.t+=dt; const br=Math.sin(t*1.6); const run=ss(3.6,5.6,sp);
+  r.p('legL',-s*34*a,0,0).p('legR',s*34*a,0,0).p('shinL',Math.max(0,-c)*52*a+4,0,0).p('shinR',Math.max(0,c)*52*a+4,0,0).p('footL',Math.max(0,s)*-14*a,0,0).p('footR',Math.max(0,-s)*-14*a,0,0);
+  r.p('hips',0,s*6*a,0).p('spine',a*5+run*7+br*.8,-s*4*a,c*1.6*a).p('chest',br*1.2+a*2+(o.hunch||0),-s*7*a,0).p('neck',-(o.hunch||0)*.5,0,0).p('head',-a*5-run*5-br*.6-(o.hunch||0)*.4+(o.hx||0),s*4*a+(o.hy||0),0).p('clavL').p('clavR');
+  r.p('armL',s*(24+run*16)*a+br,0,(o.arm||4)+a*3).p('armR',-s*(24+run*16)*a+br,0,-(o.arm||4)-a*3).p('foreL',-10-a*18-run*34,0,0).p('foreR',-10-a*18-run*34,0,0).p('handL').p('handR'); r.hip=-Math.abs(s)*.045*a*r.scale+Math.abs(c)*.02*a+br*.004; return s; }
+export const key=(t,ks)=>{ // ks [[t,v],...] smooth keys
+  if(t<=ks[0][0])return ks[0][1]; for(let i=1;i<ks.length;i++)if(t<=ks[i][0]){ const a=ks[i-1],b=ks[i],u=ss(0,1,(t-a[0])/(b[0]-a[0])); return Array.isArray(a[1])?a[1].map((v,j)=>lerp(v,b[1][j],u)):lerp(a[1],b[1],u); } return ks[ks.length-1][1]; };

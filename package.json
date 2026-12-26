@@ -1,0 +1,31 @@
+{
+  "name": "himaye",
+  "version": "1.0.0",
+  "description": "A retro dark-fantasy adventure in the browser.",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "dev": "node tools/build.mjs --dev && node tools/test/server.mjs dist 8080",
+    "models": "python3 tools/blender/chars.py && python3 tools/blender/props.py && bash tools/pack.sh",
+    "textures": "python3 tools/textures.py",
+    "audio": "python3 tools/audio/music.py && python3 tools/audio/sfx.py",
+    "play": "node tools/test/play.mjs"
+  },
+  "author": "kudepi",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "three": "^0.188.0"
+  },
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@fontsource/im-fell-dw-pica": "^6.0.0",
+    "@fontsource/im-fell-english": "^6.0.0",
+    "@fontsource/im-fell-english-sc": "^6.0.0",
+    "@fontsource/jacquard-24": "^6.0.0",
+    "@fontsource/metamorphous": "^6.0.0",
+    "@fontsource/pirata-one": "^6.0.0",
+    "@gltf-transform/cli": "^4.5.1",
+    "playwright-core": "^1.66.1"
+  }
+}

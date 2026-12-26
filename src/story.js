@@ -1,0 +1,33 @@
+// Speakers. model: which rig sits for the portrait; h: head height; d: camera distance; v: voice pitch
+export const WHO={
+  Latch:{name:'Latch',model:'latch',h:1.78,d:1.55,v:.72,col:'#ffb765'}, Tuppence:{name:'Tuppence',model:'tuppence',h:.95,d:.98,v:1.7,col:'#ffd9b0'},
+  brack:{name:'Widow Brack',model:'brack',h:1.45,d:1.2,v:1.15,col:'#e9b7c0'}, grosgrain:{name:'Grosgrain',model:'grosgrain',h:1.14,d:1.9,v:.5,col:'#c9d27a'},
+  eldperch:{name:'Elder Perch',model:'skel',ext:['x_souwester','x_oilcoat','x_jumper'],h:1.68,d:1.15,v:.85,col:'#ffe08a'}, yngperch:{name:'Younger Perch',model:'skel',ext:['x_strawhat','x_jumper'],h:1.68,d:1.25,v:1.05,col:'#bcd0ff'},
+  snib:{name:'Snib',model:'snib',h:1.03,d:1.05,v:1.45,col:'#a5e07a'}, dunmore:{name:'Sir Dunmore',model:'dunmore',ext:['x_scarf'],h:1.86,d:1.3,v:.62,col:'#c8d2ee'},
+  olm:{name:'Magister Olm',model:'olm',h:1.82,d:1.5,v:.8,col:'#c8a2ff'}, ledger:{name:'Brother Ledger',model:'ledger',h:1.8,d:1.2,v:.9,col:'#ffcf9a'},
+  provost:{name:'The Provost',model:'proctor',ext:['x_crown'],h:1.95,d:1.5,v:.45,col:'#ff9a7a'}, cope:{name:'Mother Cope',model:'matron',h:4.35,d:2.7,v:.68,col:'#d6c6ff'},
+  door:{name:'The Door',v:.4,col:'#d8b48a'}, note:{name:'',v:0,col:'#e9dcc0'}, kids:{name:'Somebody small',v:1.9,col:'#ffd9b0'} };
+// Three things in every chapter that somebody small left behind.
+export const KEEPS={
+  mitten:['A left mitten','Red wool, darned at the thumb by someone who could not darn. It has been out here long enough for a snail to have opinions about it.'],
+  slate:['A school slate','“I will not go up the hill. I will not go up the hill. I will not go up the.”'],
+  tooth:['A tooth in a twist of paper','Labelled FOR THE FAIRY, then crossed out, then labelled FOR WHOEVER.'],
+  reedboat:['A reed boat','Room for one passenger, if the passenger is a beetle. There is a beetle. He looks settled.'],
+  whistle:['A tin whistle','It only plays the one note, and the note is flat. Someone loved it anyway. You can see where the paint wore off under two fingers.'],
+  hook:['A fish hook on a ribbon','A lucky charm, or a warning. The Perches both say it is theirs. Neither of them has hands that could tie the ribbon.'],
+  hymnal:['A hymnal, hollowed out','Someone cut the middle from every page to hide a biscuit. The biscuit is still there. So is the bite.'],
+  button:['A coat button','Brass, with an anchor. It was in the collection plate. It is the only thing in the collection plate.'],
+  list:['A list of names','Eleven names in a child’s hand, ten of them ticked. The last one just says ME.'],
+  shell:['A shell with a voice in it','Hold it up and it says “Mind the step.” It says it in your voice. You have never been here before.'],
+  kite:['The tail of a kite','No kite. The string goes up for quite a way before it stops being there.'],
+  lens:['Half a pair of spectacles','Whoever owned these walked down a stair with no rail seeing exactly half of it.'],
+  thimble:['A thimble helmet','Made for a mouse, or for a finger with enemies. There is a dent in it. It worked.'],
+  crumbs:['A trail of crumbs, collected','Somebody left them to find the way back. Somebody else picked them all up and folded them in a cloth, neatly, so the floor would be clean.'],
+  drawing:['A drawing of a man with a lamp','The man has no face, because she couldn’t remember it. She has drawn the lamp very carefully.'],
+  key:['A key that fits nothing','Worn smooth. It has been tried in every door in the House, by somebody patient, at night.'],
+  blanket:['A corner of blue blanket','Hemmed in white thread. You know the stitch. You know who taught it to her.'],
+  penny:['A penny','One side is a crown. The other side has been rubbed until it is only warm.'] };
+export const UPS=[ {id:'glass',name:'Thicker glass',desc:['Wider ward. Costs less oil to hold.']},{id:'arm',name:'A steadier arm',desc:['The pole hits harder.']},{id:'wick',name:'Longer wick',desc:['Flames burn hotter and hold longer.']},{id:'coat',name:'Mend the coat',desc:['You can take more of a beating.']},{id:'flask',name:'Bigger flask',desc:['Carry more oil.']} ];
+export const COST=[16,34,58];
+export const TIPS=['Raise the ward just as the blow lands. It hurts them more than it helps you, which is saying something.','Snuffers want her, not you. Hit the one that has her and he will drop her.','A lamp you light stays lit. Fight near it and your oil comes back.','Proctors are all front. Get round the back, or make them miss.','Drips are only cold. They are still going to burn you.','She will stand behind you if you let her. Let her.','Three hits. The third one means it.','Rime first, then the pole. Frozen things break.','Tallow buys nothing in the dark. Spend it at a waylamp.','If you cannot see it and it is breathing, use the violet.'];
+export const FAILS={down:['The lamp went out.','You were still holding it.'],taken:['They took her back to the House.','She kept her helmet on the whole way.'],dark:['The dark had you both.','It was very polite about it.'],fell:['It was further down than it looked.','']};
