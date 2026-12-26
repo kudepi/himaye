@@ -148,7 +148,9 @@ def sph(loc,r,scale=(1,1,1),rot=(0,0,0),sub=2): return prim('ico','x',loc,tuple(
 def caps(a,b,r1,r2,n=5,seg=10): 
     a,b=V(a),V(b); return joinraw([tube([a,b],[r1,r2],seg,n,'x',cap=True),sph(a,r1),sph(b,r2)])
 def tint(o,c): o['tint']=list(c); return o
-def B(o,*bones,p=4): o['bones']=','.join(bones); o['pw']=p; return o
+def B(o,*bones,p=4): # the same bone named twice would leave the part unbound: it would hang in the air at rest height
+    if len(set(bones))<len(bones): print('DUP',bones)
+    o['bones']=','.join(dict.fromkeys(bones)); o['pw']=p; return o
 def deform_smooth(o,f):
     return warp(o,f)
 def ao(objs,rays=26,dist=.6,ground=True,strength=.95,floor=.18,skip=()):
@@ -203,7 +205,7 @@ def segd(p,a,b):
     a,b=V(a),V(b); ab=b-a; t=max(0,min(1,(p-a).dot(ab)/max(ab.length_squared,1e-9))); return (p-(a+ab*t)).length
 def skin(objs,bones):
     for o in objs:
-        bn=o.get('bones','root').split(','); pw=o.get('pw',4); gs={b:o.vertex_groups.new(name=b) for b in bn}
+        bn=o.get('bones','root').split(','); pw=o.get('pw',4); [print('NOBONE',q) for q in bn if q not in bones]; gs={b:o.vertex_groups.new(name=b) for b in bn}
         for v in o.data.vertices:
             if len(bn)==1: gs[bn[0]].add([v.index],1,'REPLACE'); continue
             ws=[(1/(segd(v.co,*bones[b][:2])+.012)**pw,b) for b in bn]; ws=sorted(ws,reverse=True)[:4]; s=sum(w for w,_ in ws)
