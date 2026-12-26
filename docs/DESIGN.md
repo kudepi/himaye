@@ -35,7 +35,9 @@
    Latch never knew: she had seen the sun come up and turned round. She was coming home to tell them.
 5. **Low Tide** — red causeway and the Drownstair. Coal of morning. The Provost. Latch falls.
 6. **What She Carried** — you are Tuppence. No pole, a heavy lamp, the dark itself. She answers for him.
-7. **Under the Hand** — the House. All flames. Mother Cope. The snuffer over the sun. Hold on / Let go.
+7. **Under the Hand** — the House. All flames. The nursery, and then **the rope**: seven children in kitchen helmets, hand in hand,
+   each with a night-light on a string. Cope calls them by name and the lights go out one at a time; Tuppence says the name louder.
+   At the gate they are allowed to say no, and do. Then Mother Cope. The snuffer over the sun. Hold on / Let go.
 Epilogue: Morning. Stinger for DLC: *Low Tide's other boat*.
 Extra: **The Long Night**, endless ward mode, unlocked by finishing.
 
@@ -44,8 +46,10 @@ Extra: **The Long Night**, endless ward mode, unlocked by finishing.
 - Tuppence: follows breadcrumbs, holds your coat, hides from threats, can be carried off by snuffers (rescue or fail), does small-person tasks.
 - Way-lamps: checkpoint, refill, spend tallow on 5 upgrades x3.
 - Keepsakes: 3 per chapter, 21 total. All of them changes the epilogue.
-- Pegs in the Late House: seven hats for Tuppence, more of them after every chapter. Portraits and the epilogue children use them too.
-- The ledger: eighteen deeds, kept across new games. Pictures: the world stands still, the camera does not.
+- Pegs in the Late House: eight hats for Tuppence, more of them after every chapter (the lampshade is a loan from the quiet one). Portraits use them too.
+- The seven: Biscuit (colander), Moll (paper crown), George (bucket), Pip (teapot), Nan (flowerpot), Wick (a Snuffer's hat), and the quiet one (lampshade, blue light).
+  They follow the exact steps the player took. `Rope` and `Kid` in `src/levels/set.js`.
+- The ledger: nineteen deeds, kept across new games. Pictures: the world stands still, the camera does not.
 - Nights setting (gentle, as they are, unkind). Losing the same fight again also softens it a little each time.
 
 ## Tech
@@ -53,6 +57,7 @@ Extra: **The Long Night**, endless ward mode, unlocked by finishing.
   Music is by Kevin MacLeod, effects are recordings; `tools/audio` cuts both to size (credits in `LICENSE-ASSETS.md`).
 - `src/render/fx.js` `Post`: the brush. The picture's own edges decide where every stroke goes (structure tensor, then line integrals).
 - `src/game/cloth.js`: coats, capes and robes are cloth. `src/game/rig.js` `locomote`: feet are planted and the knees are solved.
+- `src/adapt.js`: smaller picture when a phone is slow, put back when that buys nothing. Shadows are redrawn every other frame on phones.
 - `src/files.js` + `src/sw.js`: fingerprinted files and an offline copy.
 - `src/levels/*.js` are self-contained chapter modules: theme + layout + stages. A new chapter = a new file in `src/levels/index.js`.
 - `?sim` hooks let a bot play the whole story headless (`tools/test`).

@@ -12,6 +12,9 @@ The law is called *himaye*.
 A third-person adventure that runs in the browser, on a computer or a phone. Seven chapters, four bosses, two endings, a
 sofa for everyone you take in on the way, and an endless mode for afterwards.
 
+It saves by itself, at every lamp you light. Once it has been opened it also plays without a connection (the music needs one).
+There is a ledger of nineteen small deeds, twenty-one keepsakes, eight hats for her to wear, and a camera in the pause menu.
+
 ## Controls
 
 | | Computer | Phone |
