@@ -7,7 +7,8 @@ export const WHO={
   snib:{name:'Snib',model:'snib',h:1.03,d:1.05,v:1.45,col:'#a5e07a'}, dunmore:{name:'Sir Dunmore',model:'dunmore',ext:['x_scarf'],h:1.86,d:1.3,v:.62,col:'#c8d2ee'},
   olm:{name:'Magister Olm',model:'olm',h:1.82,d:1.5,v:.8,col:'#c8a2ff'}, ledger:{name:'Brother Ledger',model:'ledger',h:1.8,d:1.2,v:.9,col:'#ffcf9a'},
   provost:{name:'The Provost',model:'proctor',ext:['x_crown'],h:1.95,d:1.5,v:.45,col:'#ff9a7a'}, cope:{name:'Mother Cope',model:'matron',h:4.35,d:2.7,v:.68,col:'#d6c6ff'},
-  door:{name:'The Door',v:.4,col:'#d8b48a'}, note:{name:'',v:0,col:'#e9dcc0'}, kids:{name:'Somebody small',v:1.9,col:'#ffd9b0'} };
+  door:{name:'The Door',v:.4,col:'#d8b48a'}, note:{name:'',v:0,col:'#e9dcc0'}, kids:{name:'Somebody small',v:1.9,col:'#ffd9b0'}, seven:{name:'All seven',v:1.9,col:'#ffd9b0'},
+  ...Object.fromEntries([['Biscuit','colander',0xffd0d0,'#ffc9c0'],['Moll','crown',0xd0e0ff,'#c9dcff'],['George','bucket',0xe8ffd0,'#d9f5b8'],['Pip','teapot',0xfff0c0,'#fff0c0'],['Nan','flowerpot',0xffd8f0,'#ffcdee'],['Wick','cone',0xd8f4ff,'#c8f0ff'],['quiet','shade',0xf4e8ff,'#e9d9ff']].map(([k,h,tint,col],i)=>[k,{name:k==='quiet'?'The quiet one':k,model:'tuppence',ext:['x_'+h],tint,h:.95,d:.98,v:1.55+i*.09,col}])) };
 // Three things in every chapter that somebody small left behind.
 export const KEEPS={
   mitten:['A left mitten','Red wool, darned at the thumb by someone who could not darn. It has been out here long enough for a snail to have opinions about it.'],
@@ -32,7 +33,7 @@ export const KEEPS={
   blanket:['A corner of blue blanket','Hemmed in white thread. You know the stitch. You know who taught it to her.'],
   penny:['A penny','One side is a crown. The other side has been rubbed until it is only warm.'] };
 // On the pegs in the Late House: [id, name, what she says about it, from which chapter on]
-export const HATS=[['pan','The saucepan','It’s a helmet. I’ve told you.',0],['colander','The colander','It’s got holes in, so I can think.',1],['bucket','The bucket','I can hear the sea. No. That’s me.',3],['teapot','The teapot','Don’t tip me up. I’m full.',5],['cone','A Snuffer’s hat','He dropped it. He can come and ask for it.',5],['flowerpot','The flowerpot','It’s still alive, so I have to walk nicely.',9],['crown','The paper crown','You don’t have to bow. You can if you want to.',9]];
+export const HATS=[['pan','The saucepan','It’s a helmet. I’ve told you.',0],['colander','The colander','It’s got holes in, so I can think.',1],['bucket','The bucket','I can hear the sea. No. That’s me.',3],['teapot','The teapot','Don’t tip me up. I’m full.',5],['cone','A Snuffer’s hat','He dropped it. He can come and ask for it.',5],['flowerpot','The flowerpot','It’s still alive, so I have to walk nicely.',9],['crown','The paper crown','You don’t have to bow. You can if you want to.',9],['shade','The lampshade','The quiet one lent it to me. She told me to mind the bobbles.',11]];
 // The ledger: [title, what it was, progress, how many]
 export const DEEDS={
   lit:['A lit road','Light forty lamps.',s=>s.lamps||0,40],
@@ -46,6 +47,7 @@ export const DEEDS={
   hop:['Left left, right right','Follow her footprints to the stone.'],
   feet:['Slow feet','Pass five sleepers and wake none of them.'],
   behind:['Don’t look at it','Light three lamps with the dark behind you.'],
+  rope:['Nobody let go','Walk seven children out of the House.'],
   open:['Let go','Turn the winch.'],
   shut:['Hold on','Do not turn the winch.'],
   whole:['The lamp never went out','Go from the first lamp to the winch without falling once.'],
@@ -56,4 +58,4 @@ export const DEEDS={
 export const UPS=[ {id:'glass',name:'Thicker glass',desc:['Wider ward. Costs less oil to hold.']},{id:'arm',name:'A steadier arm',desc:['The pole hits harder.']},{id:'wick',name:'Longer wick',desc:['Flames burn hotter and hold longer.']},{id:'coat',name:'Mend the coat',desc:['You can take more of a beating.']},{id:'flask',name:'Bigger flask',desc:['Carry more oil.']} ];
 export const COST=[16,34,58];
 export const TIPS=['Raise the ward just as the blow lands. It hurts them more than it helps you, which is saying something.','Snuffers want her, not you. Hit the one that has her and he will drop her.','A lamp you light stays lit. Fight near it and your oil comes back.','Proctors are all front. Get round the back, or make them miss.','Drips are only cold. They are still going to burn you.','She will stand behind you if you let her. Let her.','Three hits. The third one means it.','Rime first, then the pole. Frozen things break.','Tallow buys nothing in the dark. Spend it at a waylamp.','If you cannot see it and it is breathing, use the violet.'];
-export const FAILS={down:['The lamp went out.','You were still holding it.'],taken:['They took her back to the House.','She kept her helmet on the whole way.'],dark:['The dark had you both.','It was very polite about it.'],fell:['It was further down than it looked.','']};
+export const FAILS={rope:['Somebody let go.','They were very gentle about it. They always are.'],down:['The lamp went out.','You were still holding it.'],taken:['They took her back to the House.','She kept her helmet on the whole way.'],dark:['The dark had you both.','It was very polite about it.'],fell:['It was further down than it looked.','']};

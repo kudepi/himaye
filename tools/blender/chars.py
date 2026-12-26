@@ -138,6 +138,13 @@ def tuppence():
         for q,r in ((0,.1285),(h,.137)): vs.append((r*math.sin(a),-r*math.cos(a)+.004,zz-.004+q)); uv.append((k/n*2.4,q*3))
     for k in range(n): fs.append((2*k,2*k+2,2*k+3,2*k+1))
     cr=mk('crown',vs,fs,'paper',uv); mod(cr,'SOLIDIFY',thickness=.004,offset=0); X['x_crown']=[B(tint(cr,(1.35,.92,.2)),'head')]+[B(tint(prim('sph','velvet',(.139*math.sin(k*2*pi/5+pi/5),-.139*math.cos(k*2*pi/5+pi/5)+.004,zz+.034),(.026,.026,.026),ts=.1,seg=8),c),'head') for k,c in enumerate(((1.,.1,.12),(.2,.4,1.3),(.15,.9,.3),(1.,.1,.12),(.8,.2,1.1)))]
+    # a lampshade, silk, with bobbles: the quiet one's
+    sh=[B(tint(lathe([(.2,zz-.012),(.203,zz-.01),(.186,zz+.03),(.15,zz+.085),(.108,zz+.15),(.104,zz+.152),(.146,zz+.084),(.182,zz+.029),(.198,zz-.012)],28,'cloth',.3,lambda a,t,r,q:(r*(1+.022*math.cos(a*14)),q)),(.42,.62,1.5)),'head')]
+    for r,q,w in ((.2005,zz-.012,.0075),(.1065,zz+.151,.006)): sh.append(B(tint(tube([(r*math.sin(k*2*pi/16),r*math.cos(k*2*pi/16),q) for k in range(17)],[w]*17,6,32,'velvet',.1),(1.25,.72,.22)),'head'))
+    for k in range(3): a=k*2*pi/3; sh.append(B(tube([(.106*math.sin(a),.106*math.cos(a),zz+.15),(0,0,zz+.142)],[.004,.004],5,4,'brass',.1),'head'))
+    sh.append(B(lathe([(.0,zz+.134),(.02,zz+.136),(.02,zz+.156),(.0,zz+.17)],10,'brass',.1),'head'))
+    for k in range(22): a=k*2*pi/22; sh.append(B(tint(prim('sph','velvet',(.2*math.sin(a),.2*math.cos(a),zz-.033),(.02,.02,.026),ts=.1,seg=6),(1.25,.72,.22)),'head'))
+    X['x_shade']=sh
     # a snuffer's cone. He was not using it
     X['x_cone']=[B(lathe([(.132,zz-.012),(.15,zz-.014),(.154,zz-.006),(.142,zz+.004),(.112,zz+.1),(.066,zz+.24),(.026,zz+.345),(.0,zz+.352)],22,'brass',.3),'head'),B(lathe([(.1445,zz+.01),(.15,zz+.013),(.1465,zz+.03),(.14,zz+.03)],22,'copper',.3),'head'),B(tube([(-.0,.0,zz+.35),(-.03,0,zz+.385),(0,0,zz+.42),(.03,0,zz+.385),(0,0,zz+.35)],[.006]*5,6,14,'brass',.1),'head')]
     # one boot too big, one sock

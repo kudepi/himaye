@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import {mat} from '../render/materials.js';
+import {mat} from '../render/materials.js'; import {A} from '../render/assets.js';
 import {lods} from '../game/world.js';
-import {Rig} from '../game/rig.js';
-import {rng,hyp,lerp,clamp,TAU,rand} from '../util.js';
+import {Rig,locomote} from '../game/rig.js';
+import {rng,hyp,lerp,clamp,damp,adamp,TAU,rand} from '../util.js';
 // Set pieces: things too big or too odd to be props.
 const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),P=new THREE.Vector3(),S=new THREE.Vector3(),C=new THREE.Color();
 /** many copies of a prop in one group that moves as a whole. T: [x,y,z,ry,scale,rz?] */
@@ -28,5 +28,35 @@ export class Dark{
     const [x,z,a]=this.pos(this.s),px=Math.cos(a),pz=-Math.sin(a),tx=Math.sin(a),tz=Math.cos(a),t=g.time; for(const q of this.sp){ const b=q.b*9+Math.sin(t*.8+q.ph)*.9,o=q.o*9+Math.sin(t*.5+q.ph*2)*1.2,X=x+px*o-tx*b,Z=z+pz*o-tz*b; q.m.position.set(X,g.world.ground(clamp(X,1,g.world.S-1),clamp(Z,1,g.world.S-1))+q.h*6+Math.sin(t+q.ph)*.5,Z); q.m.scale.set(q.w,q.w*.8,1); q.m.material.rotation=t*.12*(q.o>0?1:-1)+q.ph; }
     if(!g.sim)for(let i=0;i<2;i++)if(Math.random()<dt*42){ const o=rand(-7,7); g.fx.puff(x+px*o+tx*rand(-1,1.5),g.world.ground(clamp(x+px*o,1,g.world.S-1),clamp(z+pz*o,1,g.world.S-1))+rand(0,3.4),z+pz*o,1,i?0x05030f:0x140a38,rand(2,3.6),.8); }
     for(const q of this.arms){ const o=q.o*8,X=x+px*o-tx*(1.2+q.b),Z=z+pz*o-tz*(1.2+q.b),r=q.r,w=Math.sin(t*2.4+q.ph); r.zero(); r.t+=dt; r.p('a1',26+w*10).p('a2',22+w*14).p('hand',10+w*18); for(let i=0;i<4;i++)r.p(`f${i}a`,10+w*26+i*4).p(`f${i}b`,18+w*30); r.apply(dt,7); r.obj.position.set(X,g.world.ground(clamp(X,1,g.world.S-1),clamp(Z,1,g.world.S-1))-.2,Z); r.obj.rotation.y=a; } }
-  end(){ this.on=false; for(const c of [this.g.post.co,this.g.post.co4])c.uniforms.k.value.z=1; for(const q of this.sp)q.m.visible=false; for(const q of this.arms)q.r.obj.visible=false; }
+  end(){ this.on=false; if(this.g.world?.dynL===this.L)this.g.world.dynL=null; for(const c of [this.g.post.co,this.g.post.co4])c.uniforms.k.value.z=1; for(const q of this.sp)q.m.visible=false; for(const q of this.arms)q.r.obj.visible=false; }
+}
+// ---------------------------------------------------------------- seven children, holding hands
+export const SEVEN=[{id:'Biscuit',hat:'colander',col:0xffd0d0,s:.92},{id:'Moll',hat:'crown',col:0xd0e0ff,s:1.02},{id:'George',hat:'bucket',col:0xe8ffd0,s:.98},{id:'Pip',hat:'teapot',col:0xfff0c0,s:.84},{id:'Nan',hat:'flowerpot',col:0xffd8f0,s:.9},{id:'Wick',hat:'cone',col:0xd8f4ff,s:.95},{id:'quiet',hat:'shade',col:0xf4e8ff,s:.78}];
+const BULB=new THREE.SphereGeometry(.042,10,8);
+export class Kid{
+  constructor(g,o,x,z,yaw){ Object.assign(this,{g,o,id:o.id,x,z,yaw,y:g.world.ground(x,z),st:'hold',tx:x,tz:z,vx:0,vz:0,sp:0,t:rand(9)}); this.r=new Rig('tuppence',{ext:['x_'+o.hat],cloth:'kid',color:o.col,scale:o.s,stiff:11}); g.scene.add(this.r.obj); g.npcs.push(this); const col=o.id==='quiet'?0x6ab0ff:0xffb050; /* everybody has their night-light round their neck */ this.lit=1; this.nl=new THREE.Group(); this.bulb=new THREE.Mesh(BULB,new THREE.MeshBasicMaterial({color:col,fog:false})); this.gl=new THREE.Sprite(new THREE.SpriteMaterial({map:A.tex.s_glow,color:col,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false})); this.gl.scale.setScalar(.85); this.gl.position.z=.03; this.nl.add(this.bulb,this.gl); this.r.hold('chest',this.nl,[0,-.02,.118]); this.place(); }
+  remove(){ this.g.scene.remove(this.r.obj); }
+  place(){ this.r.obj.position.set(this.x,this.y+(this.up||0),this.z); this.r.obj.rotation.y=this.yaw; this.r.obj.visible=!this.hidden; }
+  update(dt){ const g=this.g,r=this.r,t=this.t+=dt,s=this.st; if(this.hidden){ this.place(); return; } this.lit=damp(this.lit,s==='doze'?0:s==='held'?.25+.75*Math.abs(Math.sin(t*23)*Math.sin(t*9)):.88+.12*Math.sin(t*9+this.o.s*90)*Math.sin(t*5.3),s==='doze'?5:14,dt); this.gl.material.opacity=this.lit*.8; this.bulb.material.color.copy(this.gl.material.color).multiplyScalar(.12+1.3*this.lit); const dx=this.tx-this.x,dz=this.tz-this.z,d=hyp(dx,dz),go=(s==='hold'||s==='go')&&d>.14; const v=go?Math.min(this.vm||4.6,Math.max(.7,d*3.1)):0,k=Math.min(1,dt*9); this.vx+=((go?dx/d*v:0)-this.vx)*k; this.vz+=((go?dz/d*v:0)-this.vz)*k; this.x+=this.vx*dt; this.z+=this.vz*dt; this.sp=hyp(this.vx,this.vz); if(s==='go'&&d<.35){ const f=this.ok; this.ok=null; f?.(); }
+    if(this.sp>.35)this.yaw=adamp(this.yaw,Math.atan2(this.vx,this.vz),9,dt); else if(this.face!==undefined)this.yaw=adamp(this.yaw,this.face,5,dt); const gy=g.world.ground(this.x,this.z); this.y=damp(this.y,gy,16,dt); this.up=damp(this.up||0,s==='held'?.34:0,8,dt);
+    locomote(r,dt,this.sp,{arm:9}); if(s==='hold'&&this.linked!==false)r.p('armR',-62,-12,6).p('foreR',-14).p('armL',34,10,12).p('foreL',-8);
+    if(s==='doze')r.p('head',36+Math.sin(t*1.1)*5,0,Math.sin(t*.8)*9).p('spine',12+Math.sin(t*1.1)*3,0,Math.sin(t*.8)*5).p('armL',10).p('armR',10); if(s==='sit'){ r.p('legL',-88).p('legR',-84).p('shinL',84).p('shinR',80).p('hips',0).p('spine',12).p('armL',-52,0,-10).p('armR',-52,0,10).p('foreL',-60).p('foreR',-60).p('head',Math.sin(t*1.3)*6,Math.sin(t*.7)*24); r.hip=-.4; }
+    if(s==='held')r.p('legL',Math.sin(t*17)*40-20).p('legR',-Math.sin(t*17)*40-20).p('shinL',50).p('shinR',50).p('armL',-140+Math.sin(t*14)*36,0,26).p('armR',-140-Math.sin(t*15)*36,0,-26).p('head',-20,Math.sin(t*9)*26); if(g.speaker===this.id)r.add('head',Math.sin(t*10)*4,0,0);
+    const c=Math.cos(this.yaw),q=Math.sin(this.yaw); r.cloth(dt,this.vx*c-this.vz*q,this.vx*q+this.vz*c,{m:9}); r.apply(dt); this.place(); g.fx.blob(this.x,this.y,this.z,.34); }
+}
+export class Rope{
+  constructor(g,x,z,yaw){ this.g=g; const s=Math.sin(yaw),c=Math.cos(yaw); this.k=SEVEN.map((o,i)=>new Kid(g,o,x-s*(1.3+i*.84),z-c*(1.3+i*.84),yaw)); this.tr=[]; for(let q=9;q>=0;q-=.5)this.tr.push([x-s*q,z-c*q]); this.on=true; this.dk=0; this.L=[1,5].map(i=>({x:this.k[i].x,y:1,z:this.k[i].z,col:0xffa848,k:5,mv:1})); g.world.dynL=this.L; g.ticks.push(dt=>this.on&&this.tick(dt)); }
+  get(id){ return this.k.find(k=>k.id===id); }
+  at(s){ const T=this.tr; for(let i=T.length-1;i>0;i--){ const l=hyp(T[i][0]-T[i-1][0],T[i][1]-T[i-1][1]); if(s<=l||i===1){ const u=clamp(s/Math.max(l,1e-6)); return [lerp(T[i][0],T[i-1][0],u),lerp(T[i][1],T[i-1][1],u)]; } s-=l; } return T[0]; }
+  tick(dt){ const g=this.g,p=g.player,T=this.tr,L=T[T.length-1]; this.L.forEach((l,j)=>{ let x=0,z=0,y=0,k=0; for(let i=j*4;i<Math.min(7,j*4+4);i++){ const q=this.k[i]; x+=q.x*.99; z+=q.z*.99; y+=q.y; k+=q.hidden?0:q.lit; } const n=j?3:4; l.x=x/n/.99; l.z=z/n/.99; l.y=y/n+1.75; l.k=.9+k*1.3; }); for(const c of [g.post.co,g.post.co4])c.uniforms.k.value.z+=(1+this.dk-c.uniforms.k.value.z)*Math.min(1,dt*.7);
+    if(hyp(p.x-L[0],p.z-L[1])>.24){ /* walking back over your own steps takes the rope with you */ for(let i=0;i<T.length-16;i++)if(hyp(T[i][0]-p.x,T[i][1]-p.z)<.8){ T.length=i+1; break; } T.push([p.x,p.z]); if(T.length>260)T.splice(0,60); if(T.length<3)T.unshift([T[0][0]*2-p.x,T[0][1]*2-p.z]); }
+    let b=1.3,stop=false; for(const k of this.k){ if(k.st==='doze'||k.st==='held')stop=true; else if(k.st==='hold'){ if(stop){ k.tx=k.x; k.tz=k.z; } else [k.tx,k.tz]=this.at(b); } b+=.84; if(k.hand)this.hold(k,dt); } }
+  /** she says a name and that one goes back under */
+  doze(id){ const k=this.get(id); k.st='doze'; this.g.fx.ring(k.x,k.y,k.z,.3,2.2,1.2,0x9a7cff,.6,.12); this.g.fx.puff(k.x+Math.sin(k.yaw)*.2,k.y+.75,k.z+Math.cos(k.yaw)*.2,5,0x8a88b0,.35,.4); this.g.sfx('snore',{x:k.x,z:k.z,v:.7}); return k; }
+  wake(id){ const k=this.get(id); k.st='hold'; this.g.fx.sparks(k.x,k.y+.9,k.z,14,0xffd890,1.8,{g:-1,life:1}); }
+  /** a hand comes up through the floor; resolves when the light has burnt it off */
+  grab(id){ const g=this.g,k=this.get(id),r=new Rig('gloom',{scale:1.35,stiff:10}); r.obj.position.set(k.x,k.y,k.z); r.obj.rotation.y=k.yaw+1; g.scene.add(r.obj); g.dynObj.push(r.obj); k.st='held'; g.sfx('grasp',{x:k.x,z:k.z}); g.sfx('eek',{x:k.x,z:k.z}); g.fx.puff(k.x,k.y+.2,k.z,9,0x2a1a50,1.2,.7); return new Promise(ok=>{ k.hand={r,t:0,b:0,ok}; }); }
+  hold(k,dt){ const g=this.g,h=k.hand,p=g.player,r=h.r,d=hyp(p.x-k.x,p.z-k.z); h.t+=dt; const u=Math.min(1,h.t*4); r.zero(); r.t+=dt; r.p('a1',6).p('a2',12).p('hand',16+u*30+Math.sin(h.t*9)*4); for(let i=0;i<4;i++)r.p(`f${i}a`,24+u*44).p(`f${i}b`,42*u); r.apply(dt); r.obj.scale.setScalar(Math.max(.01,1.35*u)); if(p.warding&&d<p.wardR+1||p.st==='attack'&&d<2.3||g.sim&&d<4){ h.b+=dt*(p.warding?1:2); if(Math.random()<dt*26)g.fx.sparks(k.x+rand(-.5,.5),k.y+rand(.2,1.1),k.z+rand(-.5,.5),3,0xffb060,2.4); } if(h.b>.8){ k.hand=null; r.obj.visible=false; k.st='hold'; g.fx.puff(k.x,k.y+.4,k.z,12,0x2a1a50,1.2,.7); g.fx.flash(k.x,k.y+.8,k.z,3.4,0xffb050,.9,.4); g.sfx('die_drip',{x:k.x,z:k.z}); h.ok(); } else if(h.t>18&&!g.god&&!g.sim){ k.hand=null; this.end(); g.fail('rope'); } }
+  each(f){ this.k.forEach(f); }
+  end(){ this.on=false; for(const c of [this.g.post.co,this.g.post.co4])c.uniforms.k.value.z=1; }
 }
