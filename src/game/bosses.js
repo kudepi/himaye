@@ -7,7 +7,7 @@ import {clamp,lerp,damp,adamp,angd,hyp,rand,TAU,ss,pick} from '../util.js';
 import {sfx} from '../audio.js';
 const V=new THREE.Vector3();
 class Boss{
-  constructor(rig,o){ Object.assign(this,{R:1,hp:100,name:'',t:0,st:'intro',yaw:0,vx:0,vz:0,sp:0,hitF:0,stun:0,frozen:0,ph:0,n:0,slowT:0},o); this.hp*=g.save.ng?1.4:1; this.hpM=this.hp; this.r=new Rig(rig,{scale:o.scale,ext:o.ext,stiff:9}); g.scene.add(this.r.obj); this.y=g.world.ground(this.x,this.z); g.boss=this; this.home={x:this.x,z:this.z}; this.isBoss=true; }
+  constructor(rig,o){ Object.assign(this,{R:1,hp:100,name:'',t:0,st:'intro',yaw:0,vx:0,vz:0,sp:0,hitF:0,stun:0,frozen:0,ph:0,n:0,slowT:0},o); this.hp*=g.save.ng?1.4:1; this.hpM=this.hp; this.r=new Rig(rig,{scale:o.scale,ext:o.ext,cloth:o.cloth,stiff:9}); g.scene.add(this.r.obj); this.y=g.world.ground(this.x,this.z); g.boss=this; this.home={x:this.x,z:this.z}; this.isBoss=true; }
   remove(){ g.scene.remove(this.r.obj); }
   go(s){ this.st=s;this.t=0;this.done=0; }
   get f(){ return this.hp/this.hpM; }
@@ -67,7 +67,7 @@ export class Bellwether extends Boss{
 }
 // ---------------------------------------------------------------- the Provost
 export class Provost extends Boss{
-  constructor(x,z,arena){ super('proctor',{x,z,R:.62,hp:470,name:'THE PROVOST',sub:'Every lock in the country, and one man to turn them',scale:1.28,ext:['x_cape','x_crown'],arena}); this.wpn=this.r.hold('handR',propMesh('keyhalberd'),[0,-.05,0]); this.wpn.scale.setScalar(1.15); this.cd=1.2; }
+  constructor(x,z,arena){ super('proctor',{x,z,cloth:'provost',R:.62,hp:470,name:'THE PROVOST',sub:'Every lock in the country, and one man to turn them',scale:1.28,ext:['x_cape','x_crown'],arena}); this.wpn=this.r.hold('handR',propMesh('keyhalberd'),[0,-.05,0]); this.wpn.scale.setScalar(1.15); this.cd=1.2; }
   take(d,a,push,o={}){ if(!this.dead&&this.stun<=0&&!(this.open>0)&&!o.pierce){ const f=Math.abs(angd(this.yaw+Math.PI,a)); if(f<1.0&&(this.st==='walk')){ d*=.3; sfx('clang',{x:this.x,z:this.z}); g.fx.sparks(this.x,this.y+1.7,this.z,7,0xffd080,4,{g:9}); } } return super.take(d,a,push,o); }
   freeze(t){ super.freeze(t); this.open=Math.max(this.open||0,1.2); }
   update(dt0){ const dt=this.base(dt0),r=this.r,p=g.player,T=this.t,ph2=this.f<.55; if(this.dead){ locomote(r,dt,0,{}); r.p('legL',-70).p('shinL',100).p('legR',-10).p('shinR',84).p('spine',26).p('head',34).p('armR',-30).abs('handR',10,0,0); r.hip=-.85; r.apply(dt,4); this.place(); return; } this.cd-=dt; const s=this.st;

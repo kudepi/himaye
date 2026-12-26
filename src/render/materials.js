@@ -20,10 +20,10 @@ const EYES={eye_amber:0xffb02e,eye_orange:0xff8a1e,eye_blue:0x5cb8ff,eye_red:0xf
 let TEX={}; export function setTextures(t){TEX=t;}
 export const tex=n=>TEX[n];
 function patch(m,p){
-  const {bump=1.4,rim=.7,baked=false,sway=0,emis=0,lightmap=null,splat=null,fxed=false,skySpec=.5}=p;
+  const {lin=null,bump=1.4,rim=.7,baked=false,sway=0,emis=0,lightmap=null,splat=null,fxed=false,skySpec=.5}=p;
   m.userData.p=p; const fx=m.userData.uFx={value:new THREE.Vector4(0,0,0,0)}; const uB={value:bump},uR={value:rim},uE={value:emis},uSS={value:skySpec};
   m.onBeforeCompile=s=>{
-    Object.assign(s.uniforms,U,{uFx:fx,uBump:uB,uRimA:uR,uEm:uE,uSkySp:uSS}); if(lightmap)Object.assign(s.uniforms,lightmap); if(splat)Object.assign(s.uniforms,splat); if(p.far)s.uniforms.uFogK={value:p.far};
+    Object.assign(s.uniforms,U,{uFx:fx,uBump:uB,uRimA:uR,uEm:uE,uSkySp:uSS}); if(lightmap)Object.assign(s.uniforms,lightmap); if(splat)Object.assign(s.uniforms,splat); if(p.far)s.uniforms.uFogK={value:p.far}; if(lin)s.uniforms.uLin={value:new THREE.Vector3(...lin)};
     s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>
       varying vec3 vWP;uniform float uTime,uWind;${baked?'attribute vec3 baked;varying vec3 vBk;':''}${splat?'attribute vec4 spl;varying vec4 vSpl;':''}`)
     .replace('#include <begin_vertex>',`#include <begin_vertex>
@@ -36,7 +36,7 @@ function patch(m,p){
       #endif
       vWP=(modelMatrix*q).xyz;}`);
     s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-      varying vec3 vWP;uniform float uTime,uBump,uRimA,uEm,uSkySp;uniform vec3 uRim,uSkyS;uniform vec4 uFx;float hgt=0.,bF=1.;vec2 dH=vec2(0.);${baked?'varying vec3 vBk;':''}
+      varying vec3 vWP;${lin?'uniform vec3 uLin;':''}uniform float uTime,uBump,uRimA,uEm,uSkySp;uniform vec3 uRim,uSkyS;uniform vec4 uFx;float hgt=0.,bF=1.;vec2 dH=vec2(0.);${baked?'varying vec3 vBk;':''}
       ${lightmap?'uniform sampler2D uLM;uniform vec4 uLMr;':''}${splat?'varying vec4 vSpl;uniform sampler2D uT1,uT2;uniform vec3 uTs;':''}
       ${FOG_PARS}
       vec3 bumpN(vec3 p,vec3 n,vec2 dh,float fd){vec3 sx=dFdx(p),sy=dFdy(p);vec3 r1=cross(sy,n),r2=cross(n,sx);float det=dot(sx,r1)*fd;vec3 g=sign(det)*(dh.x*r1+dh.y*r2);return normalize(abs(det)*n-g);}`)
@@ -49,6 +49,7 @@ function patch(m,p){
       #ifdef USE_MAP
       vec4 tx=texture2D(map,vMapUv);diffuseColor.rgb*=tx.rgb;hgt=tx.a;{vec2 ux=dFdx(vMapUv),uy=dFdy(vMapUv);float tx_=length(ux)*512.,ty_=length(uy)*512.;float kx=max(1.,1.7/max(tx_,.002)),ky=max(1.,1.7/max(ty_,.002));dH=vec2((texture2D(map,vMapUv+ux*kx).a-hgt)/kx,(texture2D(map,vMapUv+uy*ky).a-hgt)/ky);float tp=max(tx_,ty_);bF=1./(1.+tp*tp*2.);}
       #endif`)
+    .replace('#include <color_fragment>',`#include <color_fragment>${lin?'\n      if(!gl_FrontFacing)diffuseColor.rgb*=uLin;':''}`)
     .replace('#include <normal_fragment_maps>',`normal=bumpN(-vViewPosition,normal,dH*uBump*.085*bF,faceDirection);`)
     .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
       {vec3 V=normalize(vViewPosition);float nv=clamp(dot(normal,V),0.,1.);vec3 bk=vec3(0.);
@@ -73,7 +74,7 @@ function patch(m,p){
     .replace('#include <fog_fragment>','').replace('#include <colorspace_fragment>',ENC);
     if(sway)s.vertexShader=s.vertexShader; m.userData.shader=s;
   };
-  m.customProgramCacheKey=()=>[baked,sway,!!lightmap,!!splat].join('|');
+  m.customProgramCacheKey=()=>[baked,sway,!!lightmap,!!splat,!!lin].join('|');
   return m;
 }
 const cache=new Map();
@@ -86,7 +87,7 @@ export function mat(full,o={}){
   else if(EYES[name]!==undefined){ m=glowMat(EYES[name],name.startsWith('win')?1.0:name==='eye_white'?.55:1.25); if(name==='eye_dark')m=glowMat(0x07060c,1); }
   else { const d=DEF[name]||[20,.4,1.2,.6];
     m=new THREE.MeshPhongMaterial({map:TEX[name]||null,vertexColors:o.vc!==false,shininess:d[0],specular:new THREE.Color(d[1],d[1],d[1]).multiplyScalar(.55),color:o.color??0xffffff,side:o.side??THREE.FrontSide,fog:false,transparent:!!o.transparent});
-    patch(m,{far:o.far,bump:(d[2])*(o.bump??1),rim:d[3]*(o.rimK||1),baked:!!o.baked,sway:o.sway||0,emis:o.emis||(name==='capblue'?.5:name==='gill'?.28:name==='stained'?.9:0),skySpec:Math.min(1.1,d[1])}); }
+    patch(m,{lin:o.lin,far:o.far,bump:(d[2])*(o.bump??1),rim:d[3]*(o.rimK||1),baked:!!o.baked,sway:o.sway||0,emis:o.emis||(name==='capblue'?.5:name==='gill'?.28:name==='stained'?.9:0),skySpec:Math.min(1.1,d[1])}); }
   m.name=name; if(!o.unique)cache.set(key,m); return m;
 }
 export function terrainMat(t0,t1,t2,scales,lm){ const m=new THREE.MeshPhongMaterial({map:TEX[t0],vertexColors:true,shininess:30,specular:new THREE.Color(.3,.3,.32),fog:false});

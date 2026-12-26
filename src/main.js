@@ -1,8 +1,8 @@
-import {g} from './game/g.js'; import './ui/ui.js'; import './game/game.js';
+import {g} from './game/g.js'; import './ui/ui.js'; import './game/game.js'; import {CL} from './game/rig.js';
 import {loadCore} from './render/assets.js'; import {LEVELS} from './levels/index.js';
 import {I,initInput,pollInput,endInput} from './ui/input.js'; import {unlock,suspend,music,ambience,AU} from './audio.js';
 import {loadSave,fresh,wipe,writeSave,settings} from './save.js';
-const q=new URLSearchParams(location.search); g.sim=q.has('sim'); if(q.has('shot'))g.keepBuf=true; AU.silent=g.sim;
+const q=new URLSearchParams(location.search); g.sim=q.has('sim'); if(q.has('shot'))g.keepBuf=true; AU.silent=g.sim; CL.on=!g.sim;
 const cv=document.getElementById('cv'); g.save=loadSave()||fresh(); let last=0,acc=0,slow=0,fast=0;
 g.init(cv); g.ui.init(); g.ui.apply(); addEventListener('resize',()=>g.resize()); addEventListener('orientationchange',()=>setTimeout(()=>g.resize(),250));
 initInput(cv,{wantLock:()=>g.mode==='play'&&!g.lock,onUnlock:()=>{ if(g.mode==='play'&&!g.lock&&!g.ui.ask&&!I.touch)g.pause(true); },onTouch:()=>{ if(g.near){ g.ui._pr=null; } }});

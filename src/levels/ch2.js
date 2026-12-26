@@ -4,7 +4,7 @@ import {hyp,fbm,ss,lerp} from '../util.js';
 // CHAPTER TWO. The Soak: marsh by moonlight. Everything out here is waiting for something to come up.
 const T={ size:190,seed:22,sky:'sky_soak',fog:0x0b0a34,fogK:.0135,fogH:[-.6,3.2,.5],fogLow:0x3a3a9c,rim:0x5a5cff,skyS:0x9aa0ff,hemi:[0x5a5ae0,0x180c40,1.1],moonCol:0xa8b0ff,moonK:1.9,moonDir:[.45,.62,.5],moon:{dir:[.45,.34,.85],size:.1,halo:1.1,tint:0xe6e8ff},ground:['purplesoil','moss','rock'],gscale:[.3,.3,.18],surf:'mud',surfFn:()=>'mud',
   wild:{fn:(x,z,d,b,f)=>lerp(b,-1.5+Math.max(0,fbm(x*.045+5,z*.045+2,3)-.12)*9+f*.4,ss(-.1,3.4,d)),inner:.1},
-  water:{y:0,deep:0x04051e,mid:0x2c2c8e,glint:0xa9bcff,shore:0x6d74dc,milk:.62,scale:1,speed:1,moon:0xd6dcff,moonK:1.1},flies:{n:300,cols:[0x58ff90,0x8aff9a,0x9a8cff],band:22,h:[.3,2.4]},grade:[1.17,1.24,.013,1.14],cardTint:0xbfc8ff,
+  water:{y:0,deep:0x01020e,mid:0x04145e,glint:0x0f4cff,shore:0x1238b8,milk:0,scale:1,speed:1,moon:0x6aa8ff,moonK:.55,glintK:1},flies:{n:300,cols:[0x58ff90,0x8aff9a,0x9a8cff],band:22,h:[.3,2.4]},grade:[1.17,1.24,.013,1.14],cardTint:0xbfc8ff,
   skyline:[{name:'hand',p:[110,-12,300],s:1.35,ry:-.15,tint:0x8480c4,glow:0xff3a14,gs:150,gy:28,ga:.5}] };
 const L2={}; const LAMPS=[];
 export default { id:'soak',title:'The Soak',kicker:'Chapter Two',epi:'Keep to the boards.',t:T,music:'soak',amb:'marsh',fight:'fight',exits:[[24,14],[58,52],[84,70],[112,50],[126,92],[150,120]],

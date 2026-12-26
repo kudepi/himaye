@@ -39,6 +39,8 @@ def robe(prof,mat='velvet',seg=26,ts=.7,folds=9,amt=.13,start=.35,front=0,tintc=
     if noise_: rough(o,noise_,4,seed+1)
     if tintc: tint(o,tintc)
     return o
+def cutz(o,z):
+    bm=bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm,geom=[v for v in bm.verts if v.co.z<z],context='VERTS'); bm.to_mesh(o.data); bm.free(); return o
 def elder_head(z,s=1.0,nose=1.0,jaw=1.0,mat='skin',tris=1100,ts=.22,wide=1.0,noisy=.006,lip=True):
     P=lambda x,y,zz:(x*s*wide,y*s,z+zz*s); S=[sph(P(0,.012,.17),.1*s,(.9*wide,1.08,1.05)),sph(P(0,-.03,.075),.068*s,(1*wide,.9*jaw,.95*jaw)),sph(P(0,-.05,.03),.034*s*jaw)]
     S+=[caps(P(0,-.1,.15),P(0,-.165*(.6+.4*nose),.085),.017*s,.03*s*nose),caps(P(-.05,-.092,.168),P(.05,-.092,.168),.017*s,.017*s)]
@@ -74,8 +76,7 @@ def legs(b,mat='cloth',r=.06,tintc=(.3,.28,.32)):
 
 def latch():
     b=hbones(1.8,.19,1.02,hat=.62,extra={'scarf':((.06,-.1,1.46),(.1,-.18,1.1),'chest')}); C=(.17,.21,.25); p=[]
-    p.append(B(robe([(.40,.17),(.37,.3),(.30,.6),(.225,.88),(.185,1.06),(.205,1.22),(.225,1.36),(.17,1.46),(.085,1.52)],folds=8,amt=.12,front=.28,tintc=C,seed=2),'hips','spine','chest','hemF','hemB','hemL','hemR',p=3.4))
-    p.append(tint(B(robe([(.37,.2),(.33,.34),(.27,.6),(.2,.9)],mat='cloth',folds=6,amt=.1,tintc=(.45,.12,.1),seed=5),'hips','hemF','hemB','hemL','hemR',p=3.4),(.42,.14,.12)))
+    p.append(B(cutz(robe([(.30,.6),(.225,.88),(.185,1.06),(.205,1.22),(.225,1.36),(.17,1.46),(.085,1.52)],folds=8,amt=.06,tintc=C,seed=2),.9),'hips','spine','chest',p=3.4))
     # shoulder cape of the oilskin
     p.append(B(robe([(.31,1.13),(.30,1.2),(.262,1.34),(.19,1.45),(.09,1.53)],folds=7,amt=.1,start=.1,tintc=(.22,.27,.32),seed=9,flat=.86),'chest','clavL','clavR','armL','armR',p=3))
     for n in 'LR': p+=sleeve(b,n,'velvet',(.085,.074,.072,.1),tintc=C); p+=hand(b,n,'skin',1.12)
@@ -91,10 +92,9 @@ def latch():
 
 def tuppence():
     b=hbones(1.04,.185,.95,hem=.2,hemz=.3,extra={'braid1':((0,.12,.86),(0,.17,.74),'head'),'braid2':((0,.17,.74),(0,.18,.58),'braid1'),'capeB':((0,.1,.8),(0,.2,.36),'chest')}); p=[]
-    p.append(B(robe([(.215,.27),(.2,.36),(.165,.5),(.13,.64),(.125,.74),(.11,.81),(.055,.86)],'cloth',22,.35,7,.12,tintc=(.92,.88,.86),seed=1,noise_=.006),'hips','spine','chest','hemF','hemB','hemL','hemR',p=3.4))
-    # quilt cape
-    def cm(a,t,r,z): w=1-t; return (r*math.sin(a)*(1+.1*w*math.sin(a*7)),-r*math.cos(a)*(1+.09*w*math.sin(a*7)),z+.02*w*math.sin(a*3))
-    cp=lathe([(.245,.33),(.225,.45),(.185,.62),(.145,.76),(.105,.845),(.075,.875)],20,'quilt',.62,cm,arc=(pi*.36,pi*1.64)); mod(cp,'SOLIDIFY',thickness=.012,offset=0); p.append(B(cp,'chest','capeB','spine','clavL','clavR',p=3))
+    p.append(B(cutz(robe([(.165,.5),(.13,.64),(.125,.74),(.11,.81),(.055,.86)],'cloth',22,.35,7,.05,tintc=(.92,.88,.86),seed=1,noise_=.004),.57),'hips','spine','chest',p=3.4))
+    # collar of the quilt
+    ql=lathe([(.155,.735),(.145,.77),(.108,.845),(.075,.875)],20,'quilt',.62,lambda a,t,r,z:(r*math.sin(a),-r*math.cos(a),z),arc=(pi*.3,pi*1.7)); mod(ql,'SOLIDIFY',thickness=.014,offset=0); p.append(B(ql,'chest','clavL','clavR',p=3))
     p.append(B(prim('sph','brass',(0,-.09,.845),(.03,.02,.03),ts=.1,seg=8),'chest'))
     for n in 'LR': p+=sleeve(b,n,'cloth',(.044,.042,.044,.054),.3,tintc=(.92,.88,.86)); p+=hand(b,n,'skin',.62,.3,tintc=(1.15,1.05,1.02))
     z=.862; s=1.12; H=[sph((0,.005,z+.12),.112,(1,1,1.02)),sph((0,-.03,z+.062),.082,(1.12,.92,.8)),sph((0,-.108,z+.083),.0165)]; H+=[sph((x*.05,-.066,z+.06),.036) for x in (-1,1)]+[sph((x*.112,.01,z+.09),.026,(.4,.8,1.2)) for x in (-1,1)]
@@ -120,17 +120,18 @@ def tuppence():
 
 def olm():
     b=hbones(1.86,.19,1.0,hat=.7); C=(.36,.18,.62); p=[]
-    p.append(B(robe([(.44,.02),(.40,.2),(.32,.55),(.235,.88),(.195,1.08),(.215,1.25),(.225,1.4),(.16,1.5),(.085,1.56)],folds=10,amt=.13,tintc=C,seed=4),'hips','spine','chest','hemF','hemB','hemL','hemR',p=3.4))
+    p.append(B(cutz(robe([(.32,.55),(.235,.88),(.195,1.08),(.215,1.25),(.225,1.4),(.16,1.5),(.085,1.56)],folds=10,amt=.06,tintc=C,seed=4),.93),'hips','spine','chest',p=3.4))
     for n in 'LR': p+=sleeve(b,n,'velvet',(.09,.085,.1,.17),tintc=C); p+=hand(b,n,'skin',1.15)
     p.append(B(tint(tube([(-.19,-.05,1.09),(0,-.17,1.05),(.19,-.05,1.09),(0,.17,1.1),(-.19,-.05,1.09)],[.02]*5,6,20,'brass',.2),(1,1,1)),'spine','hips')); p.append(B(tube([(.03,-.18,1.05),(.05,-.22,.9),(.05,-.26,.7)],[.018,.017,.02],6,6,'brass',.2),'hips','hemF'))
-    p.append(B(elder_head(1.6,1.08,1.1),'head')); p+=eyes(1.6,1.08,'eye_blue'); p+=beard(1.6,.62,.09,1.08,(1.05,1.05,1.12)); p+=hat(1.83,b,.42,.82,tintc=(.3,.16,.6),bandtint=(.95,.75,.3),tip=(.16,.2),seed=3); finish_char('olm',p,b)
+    p.append(B(elder_head(1.6,1.08,1.1),'head')); p+=eyes(1.6,1.08,'eye_blue'); p+=beard(1.6,.62,.09,1.08,(1.05,1.05,1.12)); p+=hat(1.83,b,.42,.82,tintc=(.3,.16,.6),bandtint=(.95,.75,.3),tip=(.16,.2),seed=3); p+=boots(b,tintc=(.3,.18,.4)); p+=legs(b,tintc=(.25,.18,.35)); finish_char('olm',p,b)
 def ledger():
     b=hbones(1.9,.18,1.05); C=(.3,.17,.12); p=[]
-    p.append(B(robe([(.38,.02),(.34,.3),(.26,.7),(.2,1.0),(.185,1.2),(.2,1.38),(.16,1.52),(.08,1.6)],folds=9,amt=.1,tintc=C,seed=7),'hips','spine','chest','hemF','hemB','hemL','hemR',p=3.4))
+    p.append(B(cutz(robe([(.26,.7),(.2,1.0),(.185,1.2),(.2,1.38),(.16,1.52),(.08,1.6)],folds=9,amt=.05,tintc=C,seed=7),.96),'hips','spine','chest',p=3.4))
     for n in 'LR': p+=sleeve(b,n,'velvet',(.08,.08,.1,.15),tintc=C); p+=hand(b,n,'skin',1.15,tintc=(.9,.9,1))
     p.append(B(elder_head(1.63,1.05,.8,.9),'head')); p+=eyes(1.63,1.05,'eye_dark'); 
     hood=blob([sph((0,.04,1.81),.155,(1,1.05,1.15)),caps((-.12,.03,1.63),(.12,.03,1.63),.1,.1),caps((0,.12,1.88),(0,.27,1.8),.1,.03)],.022,700,'velvet',.5); 
     bm=bmesh.new(); bm.from_mesh(hood.data); bmesh.ops.delete(bm,geom=[v for v in bm.verts if v.co.y<-.045 and 1.62<v.co.z<1.93 and abs(v.co.x)<.12],context='VERTS'); bm.to_mesh(hood.data); bm.free(); mod(hood,'SOLIDIFY',thickness=.02,offset=-1); p.append(B(tint(hood,C),'head','neck','chest'))
+    p+=boots(b,tintc=(.22,.14,.1)); p+=legs(b,tintc=(.2,.14,.12))
     # candles on the shoulders, wax run down, and quills
     for x,h in ((-.17,.12),(-.12,.07),(.15,.1),(.19,.05)): p.append(B(tube([(x,.02,1.47),(x,.02,1.5+h)],[.028,.022],8,3,'wax',.2),'chest')); p.append(B(prim('ico','eye_amber',(x,.02,1.53+h),(.018,.018,.04),sub=1),'chest'))
     for k in range(5): p.append(B(tint(tube([(.02*k-.04,-.13,1.62),(.04*k-.08,-.18,1.56),(.06*k-.12,-.2,1.44)],[.004,.014,.002],5,5,'hair',.1,.25),(1,.95,.85)),'head'))
@@ -150,7 +151,7 @@ def brack():
     p+=boots(b); finish_char('brack',p,b)
 def snuffer():
     b=hbones(2.45,.17,1.12,hem=.2,hemz=.08,extra=None); k=2.45/1.8; C=(.12,.12,.17); p=[]
-    p.append(B(robe([(.46,.03),(.42,.25),(.32,.75),(.235,1.2),(.2,1.45),(.215,1.68),(.24,1.9),(.17,2.0),(.07,2.08)],folds=11,amt=.15,tintc=C,seed=8,ts=.9),'hips','spine','chest','hemF','hemB','hemL','hemR',p=3.4))
+    p.append(B(cutz(robe([(.32,.75),(.235,1.2),(.2,1.45),(.215,1.68),(.24,1.9),(.17,2.0),(.07,2.08)],folds=11,amt=.08,tintc=C,seed=8,ts=.9),1.26),'hips','spine','chest',p=3.4))
     p.append(B(robe([(.34,1.55),(.33,1.66),(.275,1.86),(.18,1.99),(.08,2.09)],folds=6,amt=.12,start=.1,tintc=(.17,.16,.24),seed=2),'chest','clavL','clavR','armL','armR',p=3))
     for i in range(6): p.append(B(prim('sph','brass',(.02,-.235+.0*i-.012*(i<3),1.72-i*.11),(.034,.02,.034),ts=.1,seg=7),'chest' if i<3 else 'spine'))
     for n in 'LR': p+=sleeve(b,n,'velvet',(.075,.062,.058,.1),tintc=C); p+=hand(b,n,'cloth',1.45,.3,tintc=(1.05,1.05,1.1),thin=.8)
@@ -158,7 +159,7 @@ def snuffer():
     for zz,r in ((z+.03,.206),(z+.2,.168)): p.append(B(lathe([(r-.006,zz-.012),(r+.006,zz-.006),(r+.006,zz+.008),(r-.008,zz+.014)],22,'brass',.3),'head'))
     p.append(B(prim('sph','brass',(0,0,z+.7),(.07,.07,.07),ts=.1,seg=9),'head')); p.append(B(lathe([(.035,z+.72),(.045,z+.76),(.035,z+.8)],10,'brass',.2),'head')); p.append(B(prim('ico','eye_blue',(0,-.04,z+.05),(.1,.1,.05),sub=1),'head'))
     for i in range(5): a=-.9+i*.45; p.append(B(prim('box','eye_blue',(.182*math.sin(a),-.182*math.cos(a),z+.115),(.012,.012,.055),(0,0,a),ts=.1),'head'))
-    p+=[B(tube([(0,-.03,z-.1),(0,0,z+.08)],[.06,.055],8,3,'velvet',.3),'neck','head')]; tint(p[-1],(.1,.1,.14)); finish_char('snuffer',p,b,aod=.6)
+    p+=[B(tube([(0,-.03,z-.1),(0,0,z+.08)],[.06,.055],8,3,'velvet',.3),'neck','head')]; tint(p[-1],(.1,.1,.14)); p+=boots(b,s=1.25,tintc=(.12,.11,.14),L=1.2); p+=legs(b,r=.055,tintc=(.12,.12,.16)); finish_char('snuffer',p,b,aod=.6)
 def drip():
     b={'root':((0,0,0),(0,0,.1),None),'hips':((0,0,.06),(0,0,.2),'root'),'chest':((0,0,.2),(0,0,.42),'hips'),'head':((0,0,.42),(0,0,.66),'chest')}
     for s,n in ((1,'L'),(-1,'R')): b['arm'+n]=((s*.13,-.02,.36),(s*.24,-.06,.26),'chest'); b['fore'+n]=((s*.24,-.06,.26),(s*.28,-.16,.2),'arm'+n); b['foot'+n]=((s*.09,-.02,.1),(s*.1,-.12,.03),'hips')
@@ -211,7 +212,6 @@ def armour(name,extra=None,helm='key',h=1.95):
     k=h/1.8; b=hbones(h,.225,1.0,hem=.2,hemz=.45); z=lambda v:v*k; p=[]
     p.append(B(lathe([(.17,z(1.0)),(.19,z(1.05)),(.235,z(1.2)),(.265,z(1.33)),(.24,z(1.43)),(.13,z(1.49)),(.1,z(1.5))],20,'iron',.5,lambda a,t,r,zz:(r*math.sin(a),-r*.82*math.cos(a)*(1+.12*max(0,math.cos(a))**6),zz)),'chest','spine'))
     for i in range(3): zz=z(1.03)-i*.055; p.append(B(lathe([(.185+i*.022,zz-.06),(.198+i*.022,zz-.052),(.185+i*.012,zz+.02)],18,'iron',.4,lambda a,t,r,q:(r*math.sin(a),-r*.85*math.cos(a),q)),'hips'))
-    p.append(B(robe([(.27,z(.42)),(.25,z(.6)),(.215,z(.85)),(.18,z(1.0))],'velvet',22,.5,9,.12,tintc=(.4,.08,.12),seed=3),'hips','hemF','hemB','hemL','hemR'))
     for n,x in (('L',1),('R',-1)):
         A,F,H=b['arm'+n],b['fore'+n],b['hand'+n]; a0=V(A[0])
         for i in range(3): p.append(B(xf(lathe([(.125-i*.014,-.03),(.13-i*.014,-.018),(.105-i*.012,.04),(.05,.078),(0,.085)],14,'iron',.3),tuple(a0+V((x*(.03+i*.018),0,.015-i*.05))),(0,x*(.45+i*.12),0)),'clav'+n,'arm'+n,p=3))
@@ -231,7 +231,7 @@ def armour(name,extra=None,helm='key',h=1.95):
         p.append(B(tint(tube([(0,.03,Z+.38),(0,.08,Z+.52),(0,.2,Z+.56),(0,.33,Z+.42),(0,.36,Z+.25)],[.02,.055,.06,.045,.006],9,14,'hair',.25,.6),(.9,.12,.12)),'head'))
     ex={}
     if extra=='prov':
-        cp=lathe([(.55,.12),(.46,.5),(.34,1.0),(.27,z(1.38)),(.15,z(1.5))],20,'velvet',.7,lambda a,t,r,q:(r*math.sin(a)*(1+.1*(1-t)*math.sin(a*8)),-r*math.cos(a)*(1+.1*(1-t)*math.sin(a*8)),q),arc=(pi*.5,pi*1.5)); mod(cp,'SOLIDIFY',thickness=.015); ex['x_cape']=[B(tint(cp,(.5,.05,.08)),'chest','hemB','hemL','hemR','spine',p=3)]; cr=[]
+        cr=[]
         for i in range(9):
             a=-1.9+i*.475; x,y=.15*math.sin(a),-.16*math.cos(a); cr.append(B(tube([(x,y,Z+.3),(x*1.25,y*1.25,Z+.5+.08*math.cos(a))],[.011,.009],5,3,'brass',.1),'head')); q=V((x*1.27,y*1.27,Z+.53+.08*math.cos(a))); cr.append(B(xf(tube([(.032*math.cos(t),0,.032*math.sin(t)) for t in [j*2*pi/10 for j in range(11)]],[.008]*11,4,mat='brass',ts=.1,raw=True,cap=False),tuple(q),(0,0,a)),'head'))
         ex['x_crown']=cr
@@ -302,7 +302,6 @@ def bittern():
     finish_char('bittern',p,b,aod=1.4)
 def bellwether():
     b=hbones(4.6,.3,1.0,hem=.26,hemz=.05,extra={'clap':((0,0,3.35),(0,-.05,2.6),'chest'),'jaw':((0,-.1,4.1),(0,-.6,3.95),'head')}); k=4.6/1.8; p=[]; C=(.2,.1,.12)
-    p.append(B(robe([(1.05,.03),(1.0,.4),(.8,1.2),(.62,2.0),(.52,2.42)],folds=13,amt=.13,tintc=C,seed=3,ts=1.6,seg=34),'hips','hemF','hemB','hemL','hemR',p=3.2))
     # torso is a bell with a window broken in the front
     bl=lathe([(.72,2.32),(.75,2.38),(.69,2.5),(.6,2.85),(.53,3.25),(.42,3.55),(.24,3.72),(.1,3.76)],28,'brass',1.1); bm=bmesh.new(); bm.from_mesh(bl.data); bmesh.ops.delete(bm,geom=[f for f in bm.faces if f.calc_center_median().y<-.35 and 2.55<f.calc_center_median().z<3.45 and abs(f.calc_center_median().x)<.33],context='FACES'); bm.to_mesh(bl.data); bm.free(); mod(bl,'SOLIDIFY',thickness=.05,offset=-1); p.append(B(bl,'chest'))
     for z,r in ((2.46,.725),(3.3,.535)): p.append(B(lathe([(r-.01,z-.03),(r+.025,z),(r-.01,z+.03)],28,'brass',.6),'chest'))
@@ -323,11 +322,7 @@ def matron():
         s=1 if x>0 else -1; b[f'ex{i}a']=((s*.28,.0,z0),(x*1.35,-.35,z0+.05),'chest'); b[f'ex{i}b']=((x*1.35,-.35,z0+.05),(x*1.5,-1.0,z0-.15),f'ex{i}a'); b[f'ex{i}h']=((x*1.5,-1.0,z0-.15),(x*1.5,-1.35,z0-.2),f'ex{i}b')
     p.append(B(robe([(1.45,.02),(1.35,.35),(1.02,1.2),(.7,2.1),(.46,2.85),(.4,3.3),(.42,3.65),(.24,3.86),(.14,3.98)],folds=15,amt=.13,tintc=C,seed=2,ts=1.7,seg=44),'hips','spine','chest','hemF','hemB','hemL','hemR',p=3.2))
     p.append(B(robe([(.86,.06),(.7,.6),(.5,1.5),(.38,2.3),(.33,2.8)],'cloth',16,.9,5,.06,tintc=(.95,.92,.98),seed=1,flat=1.75),'hips','hemF','spine','hemL','hemR',p=3))
-    # the cope itself, lined with every child's blanket
-    def cm(a,t,r,z): w=1-t; f=1+.09*w*math.sin(a*11+1); return (r*math.sin(a)*f,-r*math.cos(a)*f+.05,z+.06*w*math.sin(a*4))
-    A=[(1.75,.03),(1.6,.5),(1.25,1.4),(.92,2.4),(.72,3.2),(.52,3.75),(.3,4.02)]; o1=lathe(A,40,'velvet',1.6,cm,arc=(pi*.27,pi*1.73)); o2=lathe([(r-.04,z) for r,z in A],40,'quilt',2.4,cm,arc=(pi*.27,pi*1.73)); tint(o1,(.16,.12,.36)); cb=('chest','hemB','hemL','hemR','spine','clavL','clavR'); p+=[B(o1,*cb,p=3),B(o2,*cb,p=3)]
-    for e in (0,1):
-        a=pi*(.27 if e==0 else 1.73); p.append(B(tube([cm(a,j/6,r,z) for j,(r,z) in enumerate(A)],[.05]*7,6,22,'brass',.5),*cb,p=3))
+    cl=lathe([(.60,3.52),(.52,3.75),(.3,4.02)],36,'velvet',1.6,lambda a,t,r,z:(r*math.sin(a),-r*math.cos(a)+.05,z),arc=(pi*.2,pi*1.8)); mod(cl,'SOLIDIFY',thickness=.04,offset=0); p.append(B(tint(cl,(.16,.12,.36)),'chest','clavL','clavR',p=3)); p.append(B(tube([(.62*math.sin(q),-.62*math.cos(q)+.05,3.5) for q in [pi*(.2+1.6*i/20) for i in range(21)]],[.04]*21,6,mat='brass',ts=.5,raw=True),'chest','clavL','clavR',p=3))
     for n in 'LR': p+=sleeve(b,n,'velvet',(.17,.14,.13,.24),1.2,tintc=C); p+=hand(b,n,'porcelain',2.5,.6,thin=.8)
     for i in range(4):
         a,c,d=b[f'ex{i}a'],b[f'ex{i}b'],b[f'ex{i}h']; p.append(B(tint(tube([a[0],a[1],c[1]],[.11,.085,.1],9,9,'velvet',1.0),C),f'ex{i}a',f'ex{i}b')); q=V(d[0]); dr=V((0,-1,-.15)).normalized(); p.append(B(prim('sph','porcelain',tuple(q+dr*.1),(.17,.26,.09),ts=.4,seg=9),f'ex{i}h'))
