@@ -76,7 +76,7 @@ function patch(m,p){
       #endif
       }
       void main() {`)
-    .replace('#include <opaque_fragment>',`outgoingLight=mix(outgoingLight,uFx.rgb,uFx.a);
+    .replace('#include <opaque_fragment>',`if(uFx.a>.001){ float fxl=dot(outgoingLight,vec3(.35,.5,.15)),fxr=pow(1.-saturate(abs(dot(normal,normalize(vViewPosition)))),1.8); outgoingLight=mix(outgoingLight,uFx.rgb*(.1+min(fxl,.9)*2.1+fxr*1.5),uFx.a); }
       #include <opaque_fragment>`)
     .replace('#include <tonemapping_fragment>',`gl_FragColor.rgb=himGrade(himFog(gl_FragColor.rgb,vWP,cameraPosition));`)
     .replace('#include <fog_fragment>','').replace('#include <colorspace_fragment>',ENC);
