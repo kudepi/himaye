@@ -16,7 +16,7 @@ import {KEEPS} from '../story.js';
 const V=new THREE.Vector3(),V2=new THREE.Vector3(),C0=new THREE.Color();
 Object.assign(g,{NPC,Pick,Enemy,Child,Shot,sfx,music,propMesh,audioState}); g.touch=()=>I.touch; g.A=A; g.after=(t,f)=>g.timers.push({t,f}); g.timers=[]; g.waits=[]; g.temps=[]; g.gates=[]; g.lamps=[]; g.breakables=[];
 g.buzz=ms=>{ try{ if(I.touch&&settings.shake)navigator.vibrate?.(ms); }catch{} };
-g.persist=()=>{ if(g.level?.id!=='night')writeSave(g.save); };
+g.persist=()=>{ /* the Long Night has a purse of its own and must never land on top of somebody's story */ if(g.level?.id!=='night'&&!g.save.loose)writeSave(g.save); };
 // ================================================================ boot
 g.init=(cv)=>{ const r=g.r=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance',stencil:false,preserveDrawingBuffer:g.keepBuf||false}); r.info.autoReset=false; r.shadowMap.type=THREE.PCFShadowMap; r.setClearColor(0x05040f); g.scene=new THREE.Scene(); g.camera=new THREE.PerspectiveCamera(58,1,.08,420); g.cam={yaw:0,pitch:.24,dist:5.4,x:0,y:2,z:0,idle:0,shot:null,fov:58,zoom:0}; g.post=new Post(r); g.hemi=new THREE.HemisphereLight(0x4a5cff,0x140a30,1.2); g.scene.add(g.hemi); g.moon=new THREE.DirectionalLight(0x8ea2ff,2); g.scene.add(g.moon,g.moon.target); g.aux=[0,1].map(()=>{const l=new THREE.PointLight(0xffa040,0,0,2);g.scene.add(l);return l;}); g.quality(settings.q); };
 const mobile=()=>matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
