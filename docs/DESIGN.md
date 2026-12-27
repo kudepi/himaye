@@ -38,18 +38,47 @@
 7. **Under the Hand** — the House. All flames. The nursery, and then **the rope**: seven children in kitchen helmets, hand in hand,
    each with a night-light on a string. Cope calls them by name and the lights go out one at a time; Tuppence says the name louder.
    At the gate they are allowed to say no, and do. Then Mother Cope. The snuffer over the sun. Hold on / Let go.
-Epilogue: Morning. Stinger for DLC: *Low Tide's other boat*.
-Extra: **The Long Night**, endless ward mode, unlocked by finishing.
+   Let go, and the sun comes up over the wall, and gutters, and goes out. "She's out. It's different." Mother Cope is **Marian**
+   from here on, and is taken in under the law like anybody else.
+
+**The second road.** The sun is a big lamp. A big lamp wants the same as a small one, only more of it, and Brother Ledger pins a list
+by the door. Each chapter has one errand, one way of playing that belongs to it, and one person who has been holding on to something.
+
+| | | errand | how it plays | who was holding on |
+|---|---|---|---|---|
+| 8 | The Last Night of the Fair | burner crown | cups, high striker, lamps, a race | the King of the Fair, who will not let the fair end |
+| 9 | The One That Got Away | oil | a boat, fishing, a lamp-fish you free instead of kill | the Perch brothers and their argument |
+| 10 | The Rest of the House | wick | grandmother's footsteps with a cat, a climb, a ball of wool | Widow Brack, "only a minute" for thirty years |
+| 11 | The Undercroft | a song (the last dawn chorus) | press on the beat; a boss made of feedback | the Abbot, who never let one sentence finish |
+| 12 | Inside the Glass | good glass | a side-scroller in squares; letters fall on you until GAME OVER says GO | the little man, who always fell in the hole |
+| 13 | A Very Tall Door | chain | hand moonlight along with mirrors; ghosts only show in it | Sir Dunmore, his father, and the Porter |
+| 14 | What the Well Kept | her name | no fight: stray lights that follow only if you do not run | Latch, who put down the sound of Penny saying it |
+| 15 | A Hundred and Thirteen | ladder | row, relight, dodge, then stop dodging | the other hand, which has been catching the children's lamps |
+| 16 | The Weather | draught | oil a vane, hold the ward up, let the wind take you | the Weather, told to hold still "a MOMENT" |
+| 17 | The Last Lamp | light it | everybody sets one part in; the Night; the last prompt in the game | the sun, **Marigold**, who could not answer for one |
+
+- The Night is not a villain. It is on shift, and nobody came to take over.
+- The two pennies on lamp one hundred and thirteen were "the fare home". Two pennies is tuppence.
+- "I couldn't answer for one of them." "Nor could I. You get up anyway." That is the whole game.
+
+Epilogue: Morning. "I leave it undone now. On purpose." After the credits something knocks on the fishing line: the DLC (the title
+menu has a *DLC, coming soon* page with three lamps on it that are not lit yet).
+Extra: **The Long Night**, endless ward mode, unlocked by turning the winch.
+
+## Where trouble is allowed
+Enemies stand in **watches** and nowhere else: a black bell on a post, a cold fire, a clearing you can see from a distance
+(`src/game/camp.js`). They do not leave it for long, a cleared one stays cleared, and corridors, villages, beaches and ways back
+are empty. Everything between watches is for walking, sitting, fishing and talking. Bosses are where the story puts them.
 
 ## Systems
 - HP pips, oil. Light combo (3), dodge, **ward** (dome, hold; first 0.25 s is a perfect ward), flame skill, call/stay, interact.
 - Tuppence: follows breadcrumbs, holds your coat, hides from threats, can be carried off by snuffers (rescue or fail), does small-person tasks.
 - Way-lamps: checkpoint, refill, spend tallow on 5 upgrades x3.
-- Keepsakes: 3 per chapter, 21 total. All of them changes the epilogue.
+- Keepsakes: about 3 per chapter, 50 in all. All of them changes the epilogue.
 - Pegs in the Late House: eight hats for Tuppence, more of them after every chapter (the lampshade is a loan from the quiet one). Portraits use them too.
 - The seven: Biscuit (colander), Moll (paper crown), George (bucket), Pip (teapot), Nan (flowerpot), Wick (a Snuffer's hat), and the quiet one (lampshade, blue light).
   They follow the exact steps the player took. `Rope` and `Kid` in `src/levels/set.js`.
-- The ledger: nineteen deeds, kept across new games. Pictures: the world stands still, the camera does not.
+- The ledger: thirty deeds, kept across new games. Pictures: the world stands still, the camera does not.
 - Nights setting (gentle, as they are, unkind). Losing the same fight again also softens it a little each time.
 
 ## Tech
@@ -59,6 +88,12 @@ Extra: **The Long Night**, endless ward mode, unlocked by finishing.
 - `src/game/cloth.js`: coats, capes and robes are cloth. `src/game/rig.js` `locomote`: feet are planted and the knees are solved.
 - `src/adapt.js`: smaller picture when a phone is slow, put back when that buys nothing. Shadows are redrawn every other frame on phones.
 - `src/files.js` + `src/sw.js`: fingerprinted files and an offline copy.
+- `src/game/ride.js` boats and gliding, `src/game/side.js` the two-dimensional world inside the Glass (own collision, pixel models
+  drawn from letters), `src/game/bosses2.js` everybody you meet after chapter seven.
+- `moonbeams`, `stray`, `follow`, `angle` (fishing), `sitdown`, `watch` and the other set-dressing words live in `src/levels/kit.js`.
+- Everything the Late House says, by visit: `src/levels/hubtext.js`.
+- Between chapters the bones, cloth, skies and one-off shapes go back to the graphics card (`Rig.free`, `g.clearDyn`). A body is many
+  meshes on one shared skeleton.
 - `src/levels/*.js` are self-contained chapter modules: theme + layout + stages. A new chapter = a new file in `src/levels/index.js`.
 - `?sim` hooks let a bot play the whole story headless (`tools/test`).
 
@@ -67,7 +102,8 @@ Extra: **The Long Night**, endless ward mode, unlocked by finishing.
 - Everything is a bit wet: bone, metal, mushroom skin and velvet all throw hard glints. Cloth reads as crushed velvet / marble noise.
 - Dark-fantasy creatures doing ordinary cosy things. Lava lamps, jewel-coloured bottles, sagging sofa, a glowing glass box everyone stares at.
 
-## The Late House (hub between chapters)
+## The Late House (hub between chapters, fourteen visits)
+From the fifth visit Marian peels potatoes by the fire and the big lamp is put together in the corner, one part a visit.
 A door that stands on its own wherever it is needed, light under it. Inside, Widow Brack's front room. Everyone you take in ends up on the sofa:
 Snib (goblin, giant jumper), Sir Dunmore (knight, will not take the helmet off), the Perch brothers (skeletons), Magister Olm (an actual wizard;
 people keep mistaking Latch for one), Brother Ledger. "The Glass" is the box they watch; it plays The Long Night.

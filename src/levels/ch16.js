@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {keep,latedoor,sitdown,onceInter} from './kit.js'; import {Cock} from '../game/bosses2.js'; import {Rig} from '../game/rig.js'; import {mat} from '../render/materials.js'; import {hyp,lerp,TAU,ss,damp,adamp,clamp,rand} from '../util.js';
 // CHAPTER SIXTEEN. Up. Somebody very large was told to hold still for a moment, and has been.
 const T={ size:178,res:2,seed:161,noTerrain:true,sky:'sky_storm',fog:0x6a5ab4,fogK:.0052,fogH:[-9,9,.7],fogLow:0xb0a4f0,rim:0xb8a8ff,skyS:0xc0b4ff,hemi:[0x9a8cff,0x5a4a9a,1.35],moonCol:0xe8e0ff,moonK:3.0,moonDir:[-.5,.62,.42],ground:['moss','moss','rock'],surf:'grass',fill:0xffd8c0,fillK:.24,grade:[1.13,1.1,.012,1.09],wind:.1,wild:{rise:0,amp:0,inner:0},
- water:{y:-13,ext:240,deep:0x5a4eb0,mid:0x8a7cdc,glint:0xf0e8ff,shore:0xb0a4f0,milk:.96,scale:.16,speed:.35,moon:0xffffff,moonK:.5,glintK:.35},flies:{n:120,cols:[0xffffff,0xd0c8ff],band:30,h:[-6,20],s:[.05,.12]} };
+ water:{y:-13,ext:240,lk:.08,deep:0x8a7ce0,mid:0xb6aaf6,glint:0xf4eeff,shore:0xb0a4f0,milk:.96,scale:.16,speed:.35,moon:0xffffff,moonK:.5,glintK:.35},flies:{n:120,cols:[0xffffff,0xd0c8ff],band:30,h:[-6,20],s:[.05,.12]} };
 // the rocks: x, z, height, how far you can walk
 const R=[[24,24,0,5.2],[44,36,3,5.2],[66,32,6.4,5.6],[84,48,9.2,5.2],[76,72,13,5.2],[96,90,17,6.0],[122,76,24,11.6]];
 const G=[168,140]; // where the Weather is sat

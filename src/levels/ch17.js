@@ -3,7 +3,7 @@ import {keep,lamp,onceInter,sitdown} from './kit.js'; import {Rig} from '../game
 // CHAPTER SEVENTEEN. The last lamp. Everybody carries something up.
 const X=75,Z=82,Y=9,ZR=100; // the lamp, and the ring behind it that somebody used to get up through
 const T={ size:150,res:1,seed:171,noTerrain:true,sky:'sky_ring',fog:0x1c0838,fogK:.0062,fogH:[-6,5,.6],fogLow:0x3a1260,rim:0xa050ff,skyS:0x8a50e0,hemi:[0x7a48d0,0x241030,1.25],moonCol:0xb48aff,moonK:2.3,moonDir:[-.42,.6,-.62],ground:['flag','flag','flag'],surf:'stone',fill:0xffa050,fillK:.3,grade:[1.18,1.24,.012,1.11],wild:{rise:0,amp:0,inner:0},
- water:{y:-16,ext:240,deep:0x080216,mid:0x2a0e5a,glint:0xb060ff,shore:0x3a1a6a,milk:.2,scale:.5,speed:.6,moon:0xc8a0ff,moonK:1.4,glintK:1},flies:{n:140,cols:[0xc080ff,0xffb060],band:20,h:[-4,16],s:[.04,.09]} };
+ water:{y:-16,ext:240,lk:.12,deep:0x080216,mid:0x2a0e5a,glint:0xb060ff,shore:0x3a1a6a,milk:.2,scale:.5,speed:.6,moon:0xc8a0ff,moonK:1.4,glintK:1},flies:{n:140,cols:[0xc080ff,0xffb060],band:20,h:[-4,16],s:[.04,.09]} };
 const LP=[[-1,34],[1,42],[-1,50],[1,58]],LA=[-2.0,-.68,.68,2.0].map(a=>a+Math.PI); // lamps up the stair, and the five that stand round the top
 const sy=z=>clamp((z-28)/(62-28))*Y;
 const top=(a,r)=>[X+Math.sin(a)*r,Z+Math.cos(a)*r];
