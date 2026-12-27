@@ -10,6 +10,8 @@ let decks=[],cur=null,want=null; const pos={}; const FRESH=/^(fight|boss|provost
 const deck=()=>decks.find(d=>!d.n&&!d.dead)||decks.filter(d=>d!==cur).sort((a,b)=>a.dead-b.dead)[0];
 const go=(n,fade)=>{ if(cur?.n===n)return; cur?.stop(fade); cur=null; if(!n)return; cur=deck(); cur.start(n,FRESH.test(n)?0:pos[n]||0,fade*.7); };
 const tend=()=>{ if(!ctx||document.hidden)return; const t=ctx.currentTime; for(const d of decks)if(d.dead&&t>d.dead){ d.dead=0; d.el.pause(); } const e=cur?.el; if(!e||!cur.n)return; if(cur.retry&&e.paused){ cur.retry=0; e.play().catch(()=>{ if(cur)cur.retry=1; }); } if(e.duration>8&&e.duration-e.currentTime<3.1){ const n=cur.n; cur.stop(2.9); pos[n]=0; cur=deck(); cur.start(n,0,1.6); } };
+/** where the needle is, for anybody who has to be on the beat */
+export const musicTime=n=>cur&&cur.n===n&&!cur.el.paused&&cur.el.currentTime>0?cur.el.currentTime:null;
 export function music(n,fade=2.5){ if(want===n)return; want=n; if(ctx&&!AU.silent)go(n,fade); }
 // ----
 export function unlock(){ if(AU.silent)return; if(!ctx){ const C=window.AudioContext||window.webkitAudioContext; if(!C)return; ctx=new C({latencyHint:'interactive'}); master=ctx.createGain(); const cp=ctx.createDynamicsCompressor(); cp.threshold.value=-12; cp.ratio.value=4; master.connect(cp); cp.connect(ctx.destination); mus=ctx.createGain(); sfxg=ctx.createGain(); amb=ctx.createGain(); mus.connect(master); sfxg.connect(master); amb.connect(master); setVol(); AU.ready=true; decks=[new Deck(),new Deck(),new Deck()]; setInterval(tend,400); if(want)go(want,.8); if(wantA)ambience(wantA,.5); } if(ctx.state==='suspended')ctx.resume(); if(cur?.n&&cur.el.paused)cur.el.play().catch(()=>{}); }

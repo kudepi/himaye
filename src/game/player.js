@@ -6,7 +6,7 @@ import {lavaMat} from '../render/materials.js';
 import {I} from '../ui/input.js';
 import {clamp,lerp,damp,adamp,angd,hyp,rand,TAU,ss} from '../util.js';
 import {sfx} from '../audio.js';
-import {settings} from '../save.js';
+import {settings} from '../save.js'; import {flyTick} from './ride.js';
 const V=new THREE.Vector3(),V2=new THREE.Vector3();
 const HIT=[{d:.46,h0:.13,h1:.27,dmg:12,rng:2.5,arc:1.35,push:2.2},{d:.44,h0:.11,h1:.25,dmg:12,rng:2.5,arc:1.35,push:2.2},{d:.62,h0:.24,h1:.36,dmg:22,rng:2.8,arc:1.0,push:5.5}];
 export class Lamp{ // hangs from a hand and swings
@@ -25,7 +25,7 @@ export class Player{
   get warding(){ return this.st==='ward'&&this.wardK>.35; }
   covers(x,z,m=0){ return this.warding&&hyp(x-this.x,z-this.z)<this.wardR+m; }
   target(R=5.2){ let b=null,bd=1e9; const f=this.wish??this.yaw; for(const e of g.targets()){ const d=hyp(e.x-this.x,e.z-this.z)-e.R; if(d>R)continue; const a=Math.abs(angd(f,Math.atan2(e.x-this.x,e.z-this.z))); const s=d+a*1.6; if(s<bd){bd=s;b=e;} } return b; }
-  update(dt){ const ctl=g.mode==='play'&&!g.lock&&this.st!=='down'&&this.st!=='script'; this.t+=dt; this.inv-=dt; this.lastHit+=dt; this.hitF=Math.max(0,this.hitF-dt*4); this.cd=(this.cd||0)-dt; let mx=0,mz=0; this.wish=null;
+  update(dt){ if(this.boat||this.fly){ this.t+=dt; this.inv-=dt; this.lastHit+=dt; this.hitF=Math.max(0,this.hitF-dt*4); if(this.fly)flyTick(this,dt); else this.boat.drive(dt,this); return; } const ctl=g.mode==='play'&&!g.lock&&this.st!=='down'&&this.st!=='script'; this.t+=dt; this.inv-=dt; this.lastHit+=dt; this.hitF=Math.max(0,this.hitF-dt*4); this.cd=(this.cd||0)-dt; let mx=0,mz=0; this.wish=null;
     if(ctl){ const c=Math.cos(g.cam.yaw),s=Math.sin(g.cam.yaw); mx=-(I.mx*c)-(I.my*s)*1; mz=I.mx*s-I.my*c; /* camera looks along (sin yaw, cos yaw) */ const l=hyp(mx,mz); if(l>.12)this.wish=Math.atan2(mx,mz); }
     if(this.auto&&!ctl){ const a=this.auto; const d=hyp(a.x-this.x,a.z-this.z); if(d<(a.r||.35)){ this.auto=null; a.ok?.(); } else { const F=a.F; let dx=(a.x-this.x)/d,dz=(a.z-this.z)/d; if(F&&d>2){ const f=g.world.flow(F,this.x,this.z); if(f){dx=f[0];dz=f[1];} } mx=dx*(a.sp||.62);mz=dz*(a.sp||.62); this.wish=Math.atan2(mx,mz); } }
     const mag=Math.min(1,hyp(mx,mz)); const H=I.hit;

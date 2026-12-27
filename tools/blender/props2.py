@@ -136,7 +136,7 @@ def bellpost(): # the Snuffers' watch. Where there is one of these there is trou
 @prop2(aod=1)
 def blackbell(): return [T(lathe([(.62,-1.16),(.6,-1.08),(.44,-.86),(.36,-.41),(.3,-.16),(.12,-.02),(0,0)],16,'iron',.8),.5,.5,.62),prim('sph','iron',(0,0,-1.16),(.16,.16,.2),seg=8,ts=.3)]
 @prop2(aod=.4)
-def potato(): return [rough(prim('sph','ochre',(0,0,0),(.095,.07,.06),seg=10,ts=.3),.012,9,3)]
+def potato(): return [rough(T(prim('sph','rock',(0,0,0),(.095,.07,.06),seg=10,ts=.3),1.15,.85,.5),.012,9,3)]
 @prop2(aod=0)
 def bobber(): return [lathe([(0,-.16),(.1,-.12),(.15,0),(.13,.08)],12,'porcelain',.4),lathe([(.13,.08),(.07,.17),(0,.19)],12,'capred',.4),tube([(0,0,.15),(0,0,.46)],[.018,.014],5,2,'beam',.3)]
 # ---------------- houses, the way they ought to be: narrow, bent, and mostly roof

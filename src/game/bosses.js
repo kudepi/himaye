@@ -7,7 +7,7 @@ import {clamp,lerp,damp,adamp,angd,hyp,rand,TAU,ss,pick} from '../util.js';
 import {sfx} from '../audio.js';
 const V=new THREE.Vector3();
 const MOONLIT={r:.92,g:.95,b:1.25};
-class Boss{
+export class Boss{
   constructor(rig,o){ Object.assign(this,{R:1,hp:100,name:'',t:0,st:'intro',yaw:0,vx:0,vz:0,sp:0,hitF:0,stun:0,frozen:0,ph:0,n:0,slowT:0},o); this.hp*=g.save.ng?1.4:1; this.hpM=this.hp; this.r=new Rig(rig,{scale:o.scale,ext:o.ext,cloth:o.cloth,stiff:9}); g.scene.add(this.r.obj); this.y=g.world.ground(this.x,this.z); g.boss=this; g.touched=0; this.home={x:this.x,z:this.z}; this.isBoss=true; }
   remove(){ g.scene.remove(this.r.obj); }
   go(s){ this.st=s;this.t=0;this.done=0; }
