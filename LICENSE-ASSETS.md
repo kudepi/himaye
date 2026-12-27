@@ -20,6 +20,17 @@ Pieces were trimmed and levelled for the game (`tools/audio/licensed.py`).
 | Mother Cope | Lost Time |
 | Fights | Clash Defiant, Death and Axes |
 | Bosses | Wretched Destroyer, Final Count, Grim Idol, Final Battle of the Dark Wizards |
+| The Late House, later | This House, Water Lily |
+| The Last Night of the Fair | Folk Round, One-eyed Maestro |
+| The One That Got Away | Southern Gothic, River of Io |
+| The Rest of the House | Enchanted Valley, Marty Gots a Plan, Fairytale Waltz |
+| The Undercroft | Crunk Knight, Ouroboros |
+| Inside the Glass | 8bit Dungeon Level, 8bit Dungeon Boss |
+| A Very Tall Door | The Pyre, Danse of Questionable Tuning, The Descent |
+| What the Well Kept | Virtutes Instrumenti, Evening Fall (Harp) |
+| A Hundred and Thirteen | Ascending the Vale, Virtutes Vocis |
+| The Weather | Thunderbird, Obliteration |
+| The Last Lamp | Lightless Dawn, Black Vortex, At Rest |
 | Morning, credits | Eternal Hope, Skye Cuillin |
 
 ## Sound effects

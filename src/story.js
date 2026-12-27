@@ -70,7 +70,7 @@ export const DEEDS={
   lit:['A lit road','Light forty lamps.',s=>s.lamps||0,40],
   edge:['Not today','Catch fifteen blows on the very edge of the ward.',s=>s.perf||0,15],
   sofa:['A full sofa','Everyone you could take in, taken in.',s=>s.strays.length,5],
-  pockets:['Somebody’s pockets','Find every keepsake.',s=>s.keeps.length,21],
+  pockets:['Somebody’s pockets','Find every keepsake.',s=>s.keeps.length,Object.keys(KEEPS).length],
   knees:['That tree’s got knees','See off the Bittern.'],
   flock:['The flock goes home','Stop the Bellwether ringing.'],
   nail:['Four clear nights','Take the key from the Provost.'],
@@ -85,6 +85,17 @@ export const DEEDS={
   cruel:['Unkind nights','Turn the winch on the hardest setting.'],
   long:['The Long Night','Last ten waves.',s=>s.best||0,10],
   photo:['Hold still','Take a picture.'],
+  crown:['It was about the crown','Win the thing with the teeth, fair and square, at the fair.'],
+  oil:['The one that got away','Get him back. Then let him go.'],
+  wick:['He leaned on me','Send Sergeant to sleep.'],
+  song:['Something slow','Let somebody finish what they were saying.'],
+  glass:['Go','Get to the end of the Glass.'],
+  nohole:['Not in the hole','Get to the end of the Glass without going down the hole once.'],
+  chain:['Quite comfortable','Bring a chair home to his father.'],
+  name:['Not as heavy as you left it','Say it into the well.'],
+  ladder:['The fare home','Count all hundred and thirteen.'],
+  draught:['A moment','Let the Weather breathe out.'],
+  sun:['Morning, Marigold','Light the last lamp.'],
   hats:['A hat for all weathers','Try on everything that has ever hung on the pegs.',s=>(s.hats||[]).length,7] };
 export const UPS=[ {id:'glass',name:'Thicker glass',desc:['Wider ward. Costs less oil to hold.']},{id:'arm',name:'A steadier arm',desc:['The pole hits harder.']},{id:'wick',name:'Longer wick',desc:['Flames burn hotter and hold longer.']},{id:'coat',name:'Mend the coat',desc:['You can take more of a beating.']},{id:'flask',name:'Bigger flask',desc:['Carry more oil.']} ];
 export const COST=[16,34,58];
