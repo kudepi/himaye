@@ -51,6 +51,9 @@ export const KEEPS={
   visor:['A letter, unopened','Addressed to the kitchens. “Has he eaten.” No question mark, no name. There are nine of them.'],
   glove:['A dancing glove','Left hand. It is still a little warm, which it has no business being.'],
   wax13:['A place card','DUNMORE, in good black ink. The table was laid with it every night. The ink has been gone over.'],
+  collar:['A collar','DOG, it says, on a little brass plate. Then, scratched underneath with a nail: GOOD.'],
+  boots:['A pair of bootlaces','No boots. Tied together in a bow, the way you do for somebody small.'],
+  halfsong:['Half a song','The bottom line of the music. There is a gap above it, ruled very neatly, where the other person goes.'],
   penny:['A penny','One side is a crown. The other side has been rubbed until it is only warm.'] };
 // On the pegs in the Late House: [id, name, what she says about it, from which chapter on]
 export const HATS=[['pan','The saucepan','It’s a helmet. I’ve told you.',0],['colander','The colander','It’s got holes in, so I can think.',1],['bucket','The bucket','I can hear the sea. No. That’s me.',3],['teapot','The teapot','Don’t tip me up. I’m full.',5],['cone','A Snuffer’s hat','He dropped it. He can come and ask for it.',5],['flowerpot','The flowerpot','It’s still alive, so I have to walk nicely.',9],['crown','The paper crown','You don’t have to bow. You can if you want to.',9],['shade','The lampshade','The quiet one lent it to me. She told me to mind the bobbles.',11]];
