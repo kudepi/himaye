@@ -260,11 +260,18 @@ def armour(name,extra=None,helm='key',h=1.95):
         kh=[prim('cyl','velvet',(0,-.176,Z+.215),(.062,.062,.03),(pi/2,0,0),.1,seg=12),prim('box','velvet',(0,-.18,Z+.145),(.03,.03,.1),(0,0,0),.1)]; [tint(o,(.01,.01,.02)) for o in kh]; p+=[B(o,'head') for o in kh]; p.append(B(prim('ico','eye_red',(0,-.187,Z+.215),(.026,.018,.026),sub=1),'head'))
         p.append(B(tube([(.045*math.cos(a),-.186,Z+.215+.045*math.sin(a)) for a in [i*2*pi/14 for i in range(15)]],[.007]*15,4,mat='brass',ts=.1,raw=True,cap=False),'head')); p.append(B(tube([(0,-.19,Z+.42),(0,-.1,Z+.475),(0,.08,Z+.46),(0,.17,Z+.3)],[.012,.02,.02,.008],6,10,'brass',.2),'head'))
     else:
-        p.append(B(lathe([(.11,Z-.02),(.15,Z+.0),(.16,Z+.1),(.158,Z+.2),(.135,Z+.31),(.08,Z+.38),(0,Z+.4)],20,'iron',.4,lambda a,t,r,q:(r*math.sin(a),-r*1.05*math.cos(a),q)),'head')); vis=lathe([(.1,Z+.03),(.162,Z+.07),(.2,Z+.15),(.168,Z+.225)],14,'iron',.4,lambda a,t,r,q:(r*math.sin(a),-r*math.cos(a)*1.12-.01,q),arc=(-1.35,1.35)); mod(vis,'SOLIDIFY',thickness=.012); p.append(B(vis,'head'))
-        for i in range(5): p.append(B(tint(prim('box','velvet',((i-2)*.042,-.212+abs(i-2)*.013,Z+.13),(.012,.03,.06),(0,0,0),.1),(.01,.01,.02)),'head'))
-        s=prim('box','velvet',(0,-.183,Z+.232),(.2,.05,.022),ts=.1); p.append(B(tint(s,(.01,.01,.02)),'head')); p+= [B(prim('ico','eye_amber',(x*.042,-.19,Z+.232),(.016,.02,.014),sub=1),'head') for x in (-1,1)]
+        p.append(B(lathe([(.11,Z-.02),(.15,Z+.0),(.16,Z+.1),(.158,Z+.2),(.135,Z+.31),(.08,Z+.38),(0,Z+.4)],20,'iron',.4,lambda a,t,r,q:(r*math.sin(a),-r*1.05*math.cos(a),q)),'head')); vis=lathe([(.1,Z+.03),(.162,Z+.07),(.2,Z+.15),(.168,Z+.225)],14,'iron',.4,lambda a,t,r,q:(r*math.sin(a),-r*math.cos(a)*1.12-.01,q),arc=(-1.35,1.35)); mod(vis,'SOLIDIFY',thickness=.012); VZ=[B(vis,'head')]
+        for i in range(5): VZ.append(B(tint(prim('box','velvet',((i-2)*.042,-.212+abs(i-2)*.013,Z+.13),(.012,.03,.06),(0,0,0),.1),(.01,.01,.02)),'head'))
+        s=prim('box','velvet',(0,-.183,Z+.232),(.2,.05,.022),ts=.1); VZ.append(B(tint(s,(.01,.01,.02)),'head')); VZ+= [B(prim('ico','eye_amber',(x*.042,-.19,Z+.232),(.016,.02,.014),sub=1),'head') for x in (-1,1)]
         p.append(B(tint(tube([(0,.03,Z+.38),(0,.08,Z+.52),(0,.2,Z+.56),(0,.33,Z+.42),(0,.36,Z+.25)],[.02,.055,.06,.045,.006],9,14,'hair',.25,.6),(.9,.12,.12)),'head'))
     ex={}
+    if helm!='key':
+        ex['x_visor']=VZ; F=[] # and what was behind it all this time
+        fc=blob([sph((0,-.062,Z+.165),.122,(1.0,1.0,1.22)),sph((0,-.165,Z+.045),.05,(1.3,.8,.8)),sph((0,-.19,Z+.15),.03,(1,1.1,1)),caps((0,-.172,Z+.2),(0,-.196,Z+.155),.017,.022),sph((-.062,-.128,Z+.125),.042),sph((.062,-.128,Z+.125),.042)],.009,1200,'skin',.3,2,noise_=.002,nf=20); F.append(tint(fc,(1.12,.96,.9)))
+        for x in(-1,1):
+            F+=[prim('sph','porcelain',(x*.046,-.158,Z+.2),(.021,.016,.017),ts=.1,seg=9),tint(prim('sph','velvet',(x*.044,-.172,Z+.199),(.009,.007,.01),ts=.1,seg=7),(.02,.02,.05)),tint(tube([(x*.018,-.176,Z+.236),(x*.05,-.176,Z+.25),(x*.09,-.14,Z+.234)],[.008,.012,.004],6,6,'hair',.1,.6),(.9,.84,.74)),tint(tube([(0,-.206,Z+.108),(x*.05,-.206,Z+.098),(x*.105,-.176,Z+.07),(x*.15,-.142,Z+.082),(x*.163,-.126,Z+.112)],[.02,.027,.021,.012,.004],8,10,'hair',.12,.55),(1.0,.92,.8))]
+        F.append(tube([(.158*math.sin(a),-.166*math.cos(a)-.004,Z+.17+.125*math.sin(q)) for a,q in [(1.0*math.cos(t),t) for t in [i*2*pi/22 for i in range(23)]]],[.013]*23,6,mat='iron',ts=.1,raw=True,cap=False))
+        up=lathe([(.1,Z+.03),(.162,Z+.07),(.2,Z+.15),(.168,Z+.225)],14,'iron',.4,lambda a,t,r,q:(r*math.sin(a),-r*math.cos(a)*1.12-.01,q),arc=(-1.35,1.35)); mod(up,'SOLIDIFY',thickness=.012); up=xf(up,(0,0,-(Z+.22))); up=xf(up,(0,.0,Z+.24),(-1.45,0,0)); F.append(up); ex['x_face']=[B(o,'head') for o in F]
     if extra=='prov':
         cr=[]
         for i in range(9):
