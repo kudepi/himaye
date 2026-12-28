@@ -32,6 +32,7 @@ Pieces were trimmed and levelled for the game (`tools/audio/licensed.py`).
 | The Weather | Thunderbird, Obliteration |
 | The Last Lamp | Lightless Dawn, Black Vortex, At Rest |
 | Morning, credits | Eternal Hope, Skye Cuillin |
+| The End of the Line | With the Sea, Aquarium (Saint-Saëns), Shadowlands 1 - Horizon, Malicious, Enchanted Journey |
 
 ## Sound effects
 Layered in `tools/audio/foley.py` from public domain (CC0) recordings on OpenGameArt:

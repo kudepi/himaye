@@ -146,6 +146,224 @@ def k_spare(): return [T(lathe([(.034,.0),(.04,.004),(.038,.05),(.03,.1),(.014,.
 def k_round(): return lean([T(box('paper',(0,0,.1),(.15,.006,.19),(0,.03,0),ts=.3,bv=0),1.35,1.15,.8)]+[T(prim('sph','glow_amber',(-.05+.1*((i*37)%11)/11,-.005,.17-i*.011),(.007,.004,.009),ts=.05,seg=6),1,1,1) for i in range(12)]+[T(tube([(-.05+.1*((i*37)%11)/11,-.0045,.17-i*.011) for i in range(12)],[.0016]*12,4,mat='velvet',ts=.05,raw=True),.2,.14,.1),scr(.02,.024,.05,-.006,(1.3,.25,.2))])
 @p4(**KS)
 def k_penny(): return lean([xf(q,(0,0,.066),(pi/2,0,0)) for q in [T(lathe([(.0,.01),(.045,.0105),(.05,.013),(.058,.012),(.06,.005),(.058,.0),(.0,.0)],26,'copper',.12),1.3,.8,.5)]]+[T(flat('copper',[(-.026,.052),(-.03,.088),(-.014,.072),(0,.094),(.014,.072),(.03,.088),(.026,.052)],-.013,.005),1.5,1.0,.6)],-.2)
+def label(x,y,z,rz=0): return [T(xf(box('paper',(0,0,0),(.07,.003,.036),(0,.2,0),ts=.1,bv=0),(x,y,z),(0,0,rz)),1.5,1.4,1.15),T(tube([(x-.035,y,z+.012),(x-.06,y+.01,z+.05)],[.0018]*2,4,2,'straw',.05),1.2,1.1,.8)]
+@p4(**KS)
+def k_plug(): return [T(lathe([(.0,.0),(.038,.0),(.05,.012),(.052,.03),(.04,.036),(.034,.044),(.0,.046)],20,'velvet',.08),.35,.33,.4),T(lathe([(.0,.046),(.014,.046),(.014,.054),(.0,.056)],12,'brass',.1),1,1,1)]+[T(tube([(.012*math.cos(k),.0,.065) if False else (.0+.05*t+.012*math.sin(t*60),.02*math.sin(t*9),.06+.09*math.sin(t*2.6)) for t in [i/40 for i in range(41)]],[.0042]*41,4,mat='brass',ts=.03,raw=True,mod=lambda a,t:1+.5*math.sin(t*150)),1,1,1)]+label(.075,-.03,.05,.4)
+@p4(**KS)
+def k_skate(): return [T(q,*c) for q,c in [(box('iron',(0,0,.056),(.056,.17,.008),ts=.1,bv=.002),(1.2,1.2,1.4)),(tube([(-.03,-.05,.06),(-.034,-.05,.085),(.034,-.05,.085),(.03,-.05,.06)],[.006]*4,5,12,'velvet',.05,.5),(1.3,.3,.2)),(tube([(-.03,.055,.06),(-.036,.055,.1),(.036,.055,.1),(.03,.055,.06)],[.006]*4,5,12,'velvet',.05,.5),(1.3,.3,.2)),(tube([(-.03,.082,.06),(-.028,.088,.1),(.028,.088,.1),(.03,.082,.06)],[.005]*4,5,12,'iron',.05,.5),(1.2,1.2,1.4))]]+[T(cyl('capred',(sx*.034,y,.024),(.046,.046,.02),(0,pi/2,0),ts=.1,seg=14),1.3,.8,.3) for sx in(-1,1) for y in(-.058,.058)]+[T(cyl('brass',(sx*.046,y,.024),(.016,.016,.006),(0,pi/2,0),ts=.1,seg=8),1,1,1) for sx in(-1,1) for y in(-.058,.058)]+label(.06,-.09,.03,.3)
+@p4(**KS)
+def k_cage(): 
+    n=14; o=[T(lathe([(.0,.0),(.072,.0),(.076,.006),(.074,.02),(.0,.02)],24,'brass',.1),1,.9,.7)]
+    for i in range(n):
+        a=i*2*pi/n
+        if i in(0,1): continue
+        o.append(T(tube([(.07*math.sin(a),-.07*math.cos(a),.018),(.07*math.sin(a),-.07*math.cos(a),.11),(.056*math.sin(a),-.056*math.cos(a),.15),(.02*math.sin(a),-.02*math.cos(a),.178),(0,0,.184)],[.0024]*5,4,12,'brass',.05),1.1,1,.8))
+    o+=[T(tube([(.071*math.sin(a),-.071*math.cos(a),z) for a in [i*pi/12 for i in range(3 if z==.07 else 0,25)]],[.0026]*len(range(3 if z==.07 else 0,25)),4,mat='brass',ts=.05,raw=True),1.1,1,.8) for z in(.07,.112)]+[T(tube([(.012*math.cos(a),0,.196+.012*math.sin(a)) for a in [i*pi/5 for i in range(11)]],[.0028]*11,4,18,'brass',.05),1,1,1),T(tube([(-.05,.0,.075),(.05,.0,.075)],[.003]*2,5,2,'planks',.05),1,.9,.7)]
+    return o+[T(tube([(.02,-.07,.022),(.075,-.105,.022),(.078,-.106,.1),(.022,-.072,.1),(.02,-.07,.022)],[.0028]*5,4,5,'brass',.05,raw=True),1.1,1,.8)]+label(-.06,-.075,.03,-.3)
+@p4(**KS)
+def k_tides(): return lean([T(box('paper',(0,0,.105),(.14,.006,.2),ts=.3,bv=.001),1.3,1.35,1.3),T(box('capblue',(0,-.0036,.188),(.14,.002,.028),ts=.3,bv=0),.4,.7,1.3)]+[scr(-.036,.165-i*.0135,.036,-.0045) for i in range(10)]+[scr(.03,.165-i*.0135,.05,-.0045,(1.1,.2,.16)) for i in range(10)]+[T(tube([(.06,-.004,.2),(.06,-.02,.21),(.06,.004,.215)],[.0024]*3,4,6,'straw',.05),1.2,1,.7)])
+@p4(aod=.2,cut=0)
+def dl_cush(): 
+    q=mod(box('quilt',(0,0,0),(.46,.42,.16),ts=.42,bv=.02),'SUBSURF',levels=3,subdivision_type='SIMPLE'); warp(q,lambda v:(v.x*(1-.12*(v.y/.21)**2),v.y*(1-.12*(v.x/.23)**2),v.z*max(.12,(1-(abs(v.x)/.235)**2.6)*(1-(abs(v.y)/.215)**2.6)))); return [T(q,1.2,.85,.9)]+[T(prim('sph','cloth',(sx*.205,sy*.185,0),(.05,.05,.05),ts=.05,seg=8),1.4,.4,.3) for sx in(-1,1) for sy in(-1,1)]
+@p4(aod=.1,cut=0)
+def dl_fish(): # it is quite small
+    b=tube([(0,0,.0),(0,0,-.03),(0,0,-.08),(0,0,-.13),(0,0,-.165)],[.008,.03,.034,.018,.007],12,14,'porcelain',.07,.62,up=(0,1,0)); f=lambda pts,w:T(tube(pts,w,4,6,'wing',.05,.16),1.5,1.0,.4)
+    return [T(b,1.5,1.25,.75),prim('sph','eye_dark',(.0,-.021,-.026),(.012,.006,.012),ts=.05,seg=8),prim('sph','eye_dark',(.0,.021,-.026),(.012,.006,.012),ts=.05,seg=8),f([(0,0,-.16),(.026,0,-.19),(.046,0,-.225)],[.006,.02,.004]),f([(0,0,-.16),(-.026,0,-.19),(-.046,0,-.225)],[.006,.02,.004]),f([(.03,0,-.05),(.058,0,-.085),(.044,0,-.12)],[.004,.016,.003]),tube([(0,0,.0),(0,0,.5)],[.0024,.002],4,2,'straw',.05)]
+# ================================================================ the end of the line: a town that went under all in one night
+def frame(w,d,h,z0=.5,belts=(.5,1),br=1,c=(.62,.5,.55)): # the timbers of a house, outside the plaster
+    o=[]
+    for sx in(-1,1):
+        for sy in(-1,1): o.append(box('beam',(sx*w/2,sy*d/2,z0+h/2),(.26,.26,h),(0,0,0),ts=.9))
+    for b in belts:
+        z=z0+h*b; o+=[box('beam',(0,s*(d/2+.02),z),(w+.24,.2,.22),ts=.9) for s in(-1,1)]+[box('beam',(s*(w/2+.02),0,z),(.2,d+.24,.22),ts=.9) for s in(-1,1)]
+    if br:
+        for sx in(-1,1):
+            for k in range(len(belts)): z=z0+h*(belts[k]-.25); o.append(box('beam',(sx*w*.36,-d/2-.03,z),(.13,.1,h*.5),(0,sx*.42,0),ts=.8))
+    return [T(q,*c) for q in o]
+def dwin(x,y,z,w=.75,h=1.05,rot=0): return archwin(x,y,z,w,h,rot,glow='eye_dark',fr='beam')
+def attic(w,d,z,seed,pairs=(0,1,2,3),rh=2.2): # a floor with the roof gone from over it
+    R.seed(seed); o=[box('planks',(0,0,z),(w+.6,d+.6,.18),ts=1.1),box('beam',(0,-d/2-.28,z-.02),(w+.7,.16,.26),ts=.9),box('beam',(0,d/2+.28,z-.02),(w+.7,.16,.26),ts=.9)]
+    n=5
+    for i in range(n):
+        x=-w/2+i*w/(n-1)
+        if i in pairs:
+            for s in(-1,1): t=ru(.62,1.0); o.append(tube([(x,s*(d/2+.25),z+.05),(x+ru(-.05,.05),s*(d/2+.25)*(1-t*.97),z+.05+rh*t)],[.085,.07],5,3,'beam',.8))
+        else: o.append(tube([(x,(d/2+.25)*(1 if i%2 else -1),z+.05),(x+ru(-.1,.1),(d/2+.25)*(1 if i%2 else -1)*.8,z+ru(.35,.7))],[.085,.05],5,3,'beam',.8))
+    if len(pairs)>2: o.append(tube([(-w/2+pairs[0]*w/(n-1)-.3,0,z+rh+.02),(0,.03,z+rh-.05),(-w/2+pairs[-1]*w/(n-1)+.2,0,z+rh+.05)],[.09,.08,.09],6,5,'beam',.8))
+    return o
+def moss_(o,x,y,z,n,sx,sy,seed): R.seed(seed); return o+[T(rough(prim('ico','moss',(x+ru(-sx,sx),y+ru(-sy,sy),z),(ru(.3,.8),ru(.3,.7),ru(.08,.2)),(0,0,ru(0,3)),.5,sub=2),.05,3,k),.5,1.1,.8) for k in range(n)]
+@p4(aod=1.4)
+def dl_house(): # tall, thin, and open to the sky
+    w,d,h=4.8,4.2,4.5; o=[T(box('wall',(0,0,.3),(w+.3,d+.3,.9),ts=1.8,bv=.04),.7,.95,1.0),T(box('plaster',(0,0,.7+h/2),(w,d,h),ts=1.8),.55,.72,.78)]+frame(w,d,h,.7,(.5,1))
+    for x in(-1.35,1.35): o+=dwin(x,-d/2-.02,3.4)
+    o+=archdoor(-1.2,-d/2-.02,.72,1.0,2.0,0,(.35,.55,.6))+dwin(1.3,-d/2-.02,1.3)+dwin(w/2+.02,0,3.3,rot=pi/2)+dwin(-w/2-.02,.2,1.5,rot=-pi/2)+dwin(0,d/2+.02,3.3,rot=pi)
+    o+=attic(w,d,5.32,3,(0,1,3,4))+[box('wall',(1.7,1.2,6.4),(.8,.8,2.4),ts=1.4,bv=.04),box('wall',(1.7,1.2,7.65),(1.0,1.0,.2),ts=1.4,bv=.03)]
+    return moss_(o,0,0,.75,5,w/2+.1,d/2+.1,4)+[T(box('quilt',(-1.4,.9,5.62),(1.0,1.9,.36),(0,0,.1),ts=.7,bv=.05),.7,.9,1.1),box('beam',(-1.4,1.95,5.85),(1.1,.1,.8),(0,0,.1),ts=.6)]
+@p4(aod=1.4)
+def dl_row(): # three front doors and a flat roof somebody used to hang washing on
+    w,d,h=8.6,4.4,4.9; o=[T(box('brick',(0,0,h/2),(w,d,h),ts=2.0,bv=.03),.62,.72,.82),T(box('wall',(0,0,.35),(w+.2,d+.2,.8),ts=1.8,bv=.03),.7,.95,1),T(box('wall',(0,-d/2-.1,h-.15),(w+.3,.3,.3),ts=1.4),.8,1,1.05),T(box('wall',(0,d/2+.1,h-.15),(w+.3,.3,.3),ts=1.4),.8,1,1.05)]
+    for i,x in enumerate((-2.9,0,2.9)): o+=archdoor(x-.55,-d/2-.02,.3,.95,2.0,0,((.6,.25,.25),(.25,.5,.6),(.5,.5,.25))[i],'wall')+dwin(x+.62,-d/2-.02,1.05,.7,1.0)+dwin(x-.55,-d/2-.02,3.0,.65,.95)+dwin(x+.62,-d/2-.02,3.0,.65,.95)
+    o+=[box('flag',(0,0,h+.02),(w+.1,d+.1,.14),ts=1.6)]+[box('beam',(s*(w/2-.3),y,h+1.0),(.1,.1,2.0),ts=.7) for s in(-1,1) for y in(-1.2,)]+[tube([(-w/2+.3,-1.2,h+1.85),(0,-1.25,h+1.5),(w/2-.3,-1.2,h+1.85)],[.018]*3,4,10,'straw',.3)]
+    R.seed(8)
+    for i,(x,c) in enumerate(((-2.7,(1.4,.4,.35)),(-1.5,(1.4,1.35,1.2)),(-.5,(.4,.6,1.4)),(1.0,(1.4,1.35,1.2)),(2.2,(1.3,1.0,.3)))): # it hangs upwards now
+        zz=h+1.52+abs(x)*.11; o.append(T(rough(box('cloth',(x,-1.24+ru(-.06,.06),zz+.42),(.72,.03,.86),(ru(-.18,.18),0,ru(-.05,.05)),ts=.4,bv=0),.03,2.4,i),*c))
+    for x in(-w/2+.8,w/2-.9): o+=[T(box('brick',(x,1.3,h+.8),(.9,.9,1.6),ts=1.4,bv=.03),.7,.7,.75),T(box('wall',(x,1.3,h+1.65),(1.1,1.1,.18),ts=1.2),.8,1,1.05),T(lathe([(.2,h+1.7),(.24,h+1.74),(.2,h+2.2),(.24,h+2.24),(.17,h+2.24),(.15,h+1.8)],14,'ochre',.5),1.1,.7,.55)]
+    return [q if i<999 else q for i,q in enumerate(moss_(o,0,-.2,.6,6,w/2,d/2+.1,6))]
+P4['dl_row'][0].__doc__=''
+@p4(aod=2,cut=2.2)
+def dl_tower(): # it stopped at ten to six
+    w=4.2; o=[T(box('wall',(0,0,4.6),(w,w,10.2),ts=2.4,bv=.05),.7,.95,1.02),T(box('wall',(0,0,.4),(w+.7,w+.7,1.6),ts=2.2,bv=.06),.65,.9,.95),T(box('wall',(0,0,9.75),(w+.5,w+.5,.4),ts=2,bv=.04),.8,1,1.05)]
+    o+=[box('flag',(0,0,9.28),(7.0,7.0,.24),ts=1.6,bv=.03)]+[tube([(s*2.0,t*2.0,8.0),(s*2.8,t*2.8,8.7),(s*3.3,t*3.3,9.15)],[.17,.15,.13],6,6,'beam',.8) for s in(-1,1) for t in(-1,1)]
+    for k in range(4):
+        a=k*pi/2
+        for i in range(8):
+            if k==0 and i in(3,4): continue
+            o.append(xf(tube([(-3.25+i*.93,-3.32,9.4),(-3.25+i*.93,-3.32,10.25)],[.045,.04],5,2,'iron',.4),(0,0,0),(0,0,a)))
+        o.append(xf(tube([(-3.35,-3.32,10.28),(-.6 if k==0 else 0,-3.32,10.26),(-.55 if k==0 else 3.35,-3.32,10.28)],[.05]*3,5,5,'iron',.4),(0,0,0),(0,0,a)))
+        if k==0: o.append(tube([(.55,-3.32,10.28),(3.35,-3.32,10.28)],[.05]*2,5,2,'iron',.4))
+        f=[lathe([(1.28,.0),(1.3,.1),(1.16,.16),(1.12,.08)],30,'brass',.6),T(lathe([(.0,.05),(1.14,.05)],30,'porcelain',.9),1.0,1.25,1.2)]+[box('eye_dark',(1.0*math.sin(q*pi/6),1.0*math.cos(q*pi/6),.075),(.05 if q%3 else .09,.2 if q%3 else .28,.02),(0,0,-q*pi/6),ts=.2,bv=0) for q in range(12)]
+        hr=(5+50/60)*pi/6; mn=50*pi/30; f+=[box('eye_dark',(.3*math.sin(hr),.3*math.cos(hr),.1),(.11,.72,.03),(0,0,-hr),ts=.2,bv=0),box('eye_dark',(.44*math.sin(mn),.44*math.cos(mn),.115),(.07,1.02,.03),(0,0,-mn),ts=.2,bv=0),prim('sph','brass',(0,0,.1),(.2,.2,.12),ts=.2,seg=10)]
+        o+=[xf(xf(q,(0,0,0),(pi/2,0,0)),(0,0,0),(0,0,0)) if False else xf(xf(q,(0,-w/2-.02,7.2),(pi/2,0,0)),(0,0,0),(0,0,a)) for q in f]
+        if k!=0: o+=[xf(q,(0,0,0),(0,0,a)) for q in slit(.5,1.5,frame=True)] if False else [xf(q,(0,0,0),(0,0,a)) for q in dwin(0,-w/2-.02,3.0,.7,1.5)]
+    o+=archdoor(0,-w/2-.36,.0,1.3,2.5,0,(.4,.3,.3),'wall')
+    for s in(-1,1):
+        for t in(-1,1): o.append(T(box('wall',(s*1.62,t*1.62,11.6),(.62,.62,3.6),ts=1.6,bv=.04),.75,1,1.05))
+    o+=[box('beam',(0,0,13.2),(3.3,.3,.32),ts=.9),T(box('wall',(0,0,13.55),(w+.4,w+.4,.36),ts=2,bv=.04),.8,1,1.05)]
+    return o+[T(q,.6,.85,.95) for q in hat(4.4,4.4,13.7,4.6,.35,(.25,.1),7,20,.36,.42,.05,'shingle',1.6)]
+@p4(aod=.9)
+def dl_bell(): # it was only ever meant to be rung
+    pr=[(1.42,.0),(1.5,.06),(1.46,.2),(1.3,.5),(1.18,1.1),(1.1,1.7),(.98,2.15),(.7,2.5),(.34,2.66),(.0,2.7)]; out=lathe(pr,40,'copper',1.1); inn=lathe([(1.36,.02),(1.22,.5),(1.1,1.1),(1.02,1.68),(.9,2.1),(.0,2.5)],36,'copper',1.1,face='in')
+    def door(q):
+        bm=bmesh.new(); bm.from_mesh(q.data); kill=[f for f in bm.faces if f.calc_center_median().y<-.25 and abs(f.calc_center_median().x)<.52 and .16<f.calc_center_median().z<1.92]; bmesh.ops.delete(bm,geom=kill,context='FACES'); bm.to_mesh(q.data); bm.free(); return q
+    for q in(out,inn): mod(q,'SUBSURF',levels=1,subdivision_type='SIMPLE')
+    o=[T(door(out),.95,.9,.85),T(door(inn),.5,.42,.4)]; o+=[T(lathe([(r,z),(r+.05,z+.02),(r+.05,z+.1),(r,z+.12)],40,'brass',.5),1,1,1) for r,z in((1.455,.12),(1.13,1.62),(.95,2.16))]
+    fr=[(sx*.54,-math.sqrt(max(.05,(1.36-.18*z)**2-.29))-.03,z) for sx,z in((-1,.14),(-1,.7),(-1,1.3),(-1,1.75))]+[(0,-1.13,1.96)]+[(sx*.54,-math.sqrt(max(.05,(1.36-.18*z)**2-.29))-.03,z) for sx,z in((1,1.75),(1,1.3),(1,.7),(1,.14))]; o.append(tube(fr,[.06]*len(fr),7,30,'brass',.4))
+    for a in(pi*.5,-pi*.5,pi*.8,-pi*.8): o+=[xf(xf(q,(0,0,0),(pi/2-.09,0,0)),(1.185*math.sin(a),-1.185*math.cos(a),1.25),(0,0,a)) for q in [lathe([(.2,-.02),(.27,.0),(.27,.06),(.21,.08),(.19,.03)],18,'brass',.3),T(lathe([(.0,.03),(.2,.03)],18,'glow_amber',.3),1,1,1)]]
+    o+=[tube([(.16*math.cos(a),0,2.86+.17*math.sin(a)) for a in [i*pi/8 for i in range(17)]],[.05]*17,7,28,'iron',.3),cyl('iron',(0,0,2.72),(.3,.3,.1),ts=.3,seg=14)]+[T(lathe([(.62,.44),(1.14,.44),(1.14,.5),(.62,.5)],28,'planks',.6,arc=(pi*.35,pi*1.65)),1,.9,.8)]
+    return o+[tube([(1.3*math.sin(a),-1.3*math.cos(a),.05),(1.42*math.sin(a),-1.42*math.cos(a),-.22)],[.08,.11],7,3,'iron',.3) for a in(.75,-.75,2.4,-2.4)]
+@p4(aod=.6)
+def dl_globe(): # for fish. There was never a wick in it
+    o=[lathe([(.34,0),(.36,.08),(.24,.16),(.14,.3),(.09,.6),(.075,1.4),(.075,2.2),(.13,2.34),(.2,2.42),(.24,2.5),(.0,2.5)],14,'iron',.6),T(lathe([(.18,2.5),(.42,2.72),(.5,3.05),(.42,3.38),(.18,3.6)],22,'jar',.6),1,1,1),lathe([(.2,3.58),(.22,3.62),(.1,3.72),(.04,3.86),(.0,3.9)],14,'brass',.4)]
+    return o+[tube([(.2*math.sin(a),.2*math.cos(a),2.5),(.5*math.sin(a),.5*math.cos(a),2.82),(.53*math.sin(a),.53*math.cos(a),3.06),(.46*math.sin(a),.46*math.cos(a),3.34),(.19*math.sin(a),.19*math.cos(a),3.62)],[.018]*5,5,12,'brass',.3) for a in [i*pi/3 for i in range(6)]]+[tube([(s*.09,0,2.0),(s*.36,0,2.06),(s*.4,0,1.96)],[.03,.025,.03],5,6,'iron',.3) for s in(-1,1)]
+@p4(aod=1.0,cut=0)
+def dl_kelp(): 
+    R.seed(12); o=[]
+    for k in range(5):
+        a=k*2*pi/5+ru(-.3,.3); L=ru(4.5,8.5); x,y=.35*math.sin(a),.35*math.cos(a); pts=[(x+ru(-.25,.25)*i+.18*i*math.sin(a),y+ru(-.25,.25)*i+.18*i*math.cos(a),-.2+L*i/5) for i in range(6)]; o.append(T(tube(pts,[.05,.045,.04,.03,.02,.008],5,16,'stem',.4),.5,1.0,.6)); c=catmull(pts,16)
+        for i in range(2,15): b=a+i*2.4; q=c[i]; l=ru(.7,1.25)*(1-.4*i/15); o.append(T(tube([q,q+V((math.sin(b)*l*.5,math.cos(b)*l*.5,l*.45)),q+V((math.sin(b)*l,math.cos(b)*l,l*.62))],[.02,.13,.01],4,5,'leaf',.5,.12,cap=False),.6,1.25,.7))
+    return o+[tube([(0,0,.05),(.5*math.sin(a),.5*math.cos(a),.03),(.8*math.sin(a),.8*math.cos(a),-.1)],[.07,.05,.02],5,5,'stem',.4) for a in [i*1.26 for i in range(5)]]
+@p4(aod=.5)
+def dl_anem(): 
+    R.seed(14); o=[lathe([(.34,-.05),(.36,.05),(.28,.22),(.3,.42),(.36,.5),(.0,.44)],16,'capred',.4)]
+    for i in range(20): a=i*2.4; r=.09+.018*i*.8; l=ru(.4,.75); x,y=r*math.sin(a),r*math.cos(a); e=(x*2.0+ru(-.08,.08),y*2.0+ru(-.08,.08),.46+l); o+=[T(tube([(x,y,.44),(x*1.35,y*1.35,.46+l*.6),e],[.034,.028,.02],5,6,'gill',.2),1.2,.9,1.3),prim('sph','glow_pink',e,(.066,.066,.066),ts=.1,seg=6)]
+    return o
+@p4(aod=.6)
+def dl_mirror(): # a dressing-table mirror, out of number nine
+    o=[box('beam',(0,0,.07),(1.1,.7,.14),ts=.7),lathe([(.16,.14),(.1,.25),(.07,.6),(.09,1.0),(.0,1.0)],12,'beam',.5)]+[tube([(0,0,.95),(s*.5,0,1.1),(s*.72,0,1.62)],[.06,.05,.045],6,8,'beam',.5) for s in(-1,1)]
+    return o+[lathe([(.6,-.03),(.72,-.02),(.74,.03),(.6,.06)],28,'brass',.5)] and o+[xf(q,(0,0,1.62),(pi/2,0,0)) for q in [lathe([(.58,-.05),(.72,-.04),(.74,.02),(.58,.05)],28,'brass',.5),T(lathe([(.0,.02),(.6,.02)],28,'glow_ice',.6),1,1,1),T(lathe([(.0,-.03),(.6,-.03)],28,'beam',.6,face='down'),.6,.6,.6)]]
+@p4(aod=.9)
+def dl_post(): # they moored whole ships to these
+    o=[T(lathe([(.62,-.3),(.6,.3),(.5,.9),(.46,1.5),(.48,2.1),(.62,2.35),(.72,2.5),(.7,2.7),(.4,2.85),(.0,2.88)],20,'beam',1.1),.95,.95,1),lathe([(.5,1.55),(.56,1.6),(.56,1.78),(.5,1.83)],20,'iron',.5),lathe([(.53,.62),(.59,.67),(.58,.85),(.53,.9)],20,'iron',.5)]
+    return o+[tube([(-.58,-.02,1.7),(-.86,-.02,1.62),(-.92,-.02,1.35),(-.74,-.02,1.14),(-.58,-.02,1.3)],[.045]*5,6,12,'iron',.3)]+[T(rough(prim('ico','moss',(.62*math.sin(a),.62*math.cos(a),.1),(.5,.5,.3),ts=.4,sub=2),.06,3,int(a*9)),.5,1.1,.8) for a in(.4,2.2,4.1)]
+@p4(aod=.4,cut=0)
+def dl_knot1(): return knot(41,16,.035)
+@p4(aod=.4,cut=0)
+def dl_knot2(): return knot(42,15,.045)
+@p4(aod=.4,cut=0)
+def dl_knot3(): return knot(43,13,.055)
+def knot(seed,n,w): # a ball of every line anybody ever cast. radius one
+    R.seed(seed); o=[]
+    for i in range(n):
+        e=Euler((ru(0,6.3),ru(0,6.3),ru(0,6.3))).to_matrix(); r=ru(.8,1.02); k=R.choice((2,3)); a0=ru(.08,.2); m,c=R.choice((('straw',(1.1,.85,.5)),('straw',(.7,.8,.7)),('cloth',(.9,.25,.2)),('straw',(1.3,1.15,.8)),('cloth',(.3,.45,.8)),('bark',(.9,.8,.7)))); L=36
+        o.append(T(tube([tuple(e@V((r*math.cos(a),r*math.sin(a),a0*math.sin(a*k+i))).normalized()*(r+.05*math.sin(a*5+i))) for a in [j*2*pi/L for j in range(L+1)]],[w*ru(.7,1.3)]*(L+1),5,mat=m,ts=.18,raw=True,cap=False),*c))
+    for i in range(3): # ends that have come out
+        e=Euler((ru(0,6.3),ru(0,6.3),ru(0,6.3))).to_matrix(); o.append(T(tube([tuple(e@V(p)) for p in((0,0,.9),(.1,0,1.2),(.35,.1,1.35),(.5,.0,1.2),(.56,-.1,1.42))],[w,w,w*.9,w*.8,w*.4],5,14,'straw',.18),1.2,1,.6))
+    return o
+@p4(aod=.4)
+def dl_hook(): return [tube([(0,0,2.5),(0,0,1.0),(.06,0,.45),(.36,0,.14),(.72,0,.2),(.92,0,.52),(.9,0,.95)],[.075,.085,.095,.1,.095,.075,.012],8,28,'iron',.4),tube([(.86,0,.86),(.72,0,.68),(.66,0,.52)],[.05,.04,.008],6,6,'iron',.3),tube([(.19*math.cos(a),0,2.66+.19*math.sin(a)) for a in [i*pi/7 for i in range(15)]],[.06]*15,6,22,'iron',.3)]
+@p4(aod=1.8,cut=2.4)
+def dl_wreck(): # the Second Thoughts, out of Yester. Bow along -Y
+    L,B=11.5,3.3; n,m=18,12; vs=[];uv=[];fs=[]
+    H=lambda t:1.0-.0*t; 
+    for j in range(n+1):
+        t=j/n*2-1; y=t*L; b=B*(1-abs(min(0,t+.15)/.85)**2.4)*(1-.42*max(0,(t-.45)/.55)**2) if t<1 else B*.58; b=max(.05,b); sh=3.6+1.5*abs(t)**2.2+(.6 if t>.5 else 0); kz=-.2+max(0,(-t-.55)/.45)**2*2.6
+        for i in range(m+1): a=i/m; q=math.sin(a*pi/2)**.62; x=b*q; z=kz+(sh-kz)*(1-math.cos(a*pi/2))**.85; vs.append((x,y,z)); uv.append((y/2.2,a*2.6))
+    for j in range(n):
+        for i in range(m):
+            t=(j+.5)/n*2-1
+            if 6<j<10 and 3<i<8: continue # what sank her
+            a=j*(m+1)+i; fs.append((a,a+1,a+m+2,a+m+1))
+    s1=mk('hull',vs,fs,'planks',uv); mod(s1,'SOLIDIFY',thickness=.14,offset=-1); s2=xf(dup(s1),(0,0,0),(0,0,0),(-1,1,1)); o=[T(s1,.62,.72,.78),T(s2,.62,.72,.78)]
+    for t in(-.72,-.4,-.1,.2,.5,.8): y=t*L; b=B*(1-abs(min(0,t+.15)/.85)**2.4)*(1-.42*max(0,(t-.45)/.55)**2); o.append(box('beam',(0,y,2.9),(b*1.8,.24,.26),ts=.9))
+    dk=[]; W=lambda y:max(.2,B*(1-abs(min(0,y/L+.15)/.85)**2.4)*(1-.42*max(0,(y/L-.45)/.55)**2))*.93
+    ys=[-9.5+i*1.25 for i in range(16)]; vv=[];ff=[];uu=[]
+    for y in ys:
+        for x in(-1,0,1): vv.append((x*W(y),y,3.25)); uu.append((x*W(y)/1.4,y/1.4))
+    for j in range(len(ys)-1):
+        for i in range(2): a=j*3+i; ff.append((a,a+1,a+4,a+3))
+    d=mk('deck',vv,ff,'planks',uu); mod(d,'SOLIDIFY',thickness=.16,offset=0); o.append(d)
+    o+=[T(box('planks',(0,8.0,4.6),(4.4,4.6,2.7),ts=1.4,bv=.04),.7,.78,.82),box('planks',(0,8.0,6.02),(4.9,5.2,.18),ts=1.3)]+dwin(-1.2,5.68,3.7,.8,1.2)+dwin(1.2,5.68,3.7,.8,1.2)+archdoor(0,5.68,3.3,.95,2.0,0,(.5,.3,.25),'beam')
+    for i in range(3): o+=[xf(q,(0,0,0)) for q in archwin(-1.35+i*1.35,10.34,3.9,.9,1.3,pi,glow='eye_dark',fr='brass')]
+    for s in(-1,1): o+=[tube([(s*2.35,5.5,6.15),(s*2.35,5.5,7.0)],[.05,.05],5,2,'beam',.4),tube([(s*2.35,10.5,6.15),(s*2.35,10.5,7.0)],[.05,.05],5,2,'beam',.4),tube([(s*2.35,5.5,7.0),(s*2.38,8,6.95),(s*2.35,10.5,7.0)],[.05]*3,5,6,'beam',.4)]
+    o.append(tube([(-2.35,10.5,7.0),(0,10.55,7.0),(2.35,10.5,7.0)],[.05]*3,5,6,'beam',.4))
+    # rail, bits of it
+    for s in(-1,1):
+        R.seed(20+s); 
+        for j,y in enumerate(ys[1:-4]):
+            if R.random()<.3: continue
+            x=s*W(y)*1.02; o.append(tube([(x,y,3.3),(x*1.03,y,4.15)],[.05,.045],5,2,'beam',.4))
+    # bowsprit, and whoever is holding it
+    o+=[tube([(0,-10.2,4.9),(0,-12.5,6.1),(0,-15.2,7.6)],[.2,.16,.08],8,8,'beam',.8),T(blob([caps((0,-11.0,3.6),(0,-11.7,4.9),.3,.26),sph((0,-11.95,5.35),.27),caps((-.3,-11.5,4.5),(-.2,-12.3,5.2),.1,.08),caps((.3,-11.5,4.5),(.2,-12.3,5.2),.1,.08)],.05,600,'planks',.6),1.1,1.0,.75),prim('sph','glow_amber',(0,-12.45,5.3),(.24,.24,.3),ts=.2,seg=10)]
+    # one mast standing, one not
+    o+=[tube([(0,-1.0,2.6),(.1,-1.0,9),(.25,-1.05,15.8)],[.3,.25,.16],9,8,'beam',1.0),tube([(-3.6,-1.1,10.6),(.12,-1.0,10.9),(3.7,-.9,10.5)],[.1,.15,.1],7,8,'beam',.8),lathe([(.0,14.5),(.95,14.5),(1.12,14.62),(1.12,14.7),(.0,14.7)],16,'planks',.8)]+[tube([(1.1*math.sin(a),-1.05+1.1*math.cos(a),14.7),(1.16*math.sin(a),-1.05+1.16*math.cos(a),15.35)],[.03,.03],4,2,'beam',.3) for a in [i*pi/5 for i in range(10)]]+[tube([(1.16*math.sin(a),-1.05+1.16*math.cos(a),15.36) for a in [i*pi/10 for i in range(21)]],[.035]*21,5,mat='beam',ts=.3,raw=True)]
+    o=[xf(q,(0,0,0)) if False else q for q in o]
+    o+=[tube([(0,3.6,2.6),(.1,3.6,5.4)],[.32,.27],9,4,'beam',1.0),tube([(.1,3.7,5.3),(2.6,4.6,4.6),(6.4,5.8,1.2)],[.27,.24,.17],8,8,'beam',1.0)]
+    for s in(-1,1): o+=[tube([(s*3.0,-1.4,3.4),(s*1.4,-1.1,9.4),(s*.35,-1.05,14.6)],[.028]*3,4,8,'straw',.3),tube([(s*3.0,.6,3.4),(s*1.3,-.4,9.4),(s*.3,-1.0,14.6)],[.028]*3,4,8,'straw',.3)]
+    return o
+@p4(aod=.9)
+def dl_lamproom(): # a lamp with a room round it
+    n=8; o=[T(lathe([(1.95,-.4),(1.9,.2),(1.72,.4),(1.66,1.3),(1.74,1.42),(1.74,1.52),(.0,1.52)],n*3,'wall',1.6,lambda a,t,r,z:(r*(math.cos(pi/n)/math.cos(((a+pi/n)%(2*pi/n))-pi/n)),z)),.75,1,1.05)]
+    P_=[(1.6*math.sin((i+.5)*2*pi/n),-1.6*math.cos((i+.5)*2*pi/n)) for i in range(n)]
+    for i in range(n):
+        x,y=P_[i]; x2,y2=P_[(i+1)%n]; o.append(box('iron',(x,y,2.75),(.1,.1,2.5),(0,0,(i+.5)*2*pi/n),ts=.5))
+        if i!=n-1:
+            for z in(2.35,3.1): o.append(tube([(x,y,z),(x2,y2,z)],[.03,.03],4,2,'iron',.3))
+    o+=[lathe([(1.78,3.95),(1.86,4.0),(1.84,4.12),(1.5,4.5),(1.0,4.9),(.45,5.2),(.3,5.3),(.3,5.5),(.36,5.55),(.2,5.75),(.0,5.95)],n*3,'copper',1.0),lathe([(1.7,3.96),(.0,4.4)],24,'copper',1.0,face='down')]
+    o+=[cyl('brass',(0,0,1.75),(.5,.5,.46),ts=.4,seg=14),lathe([(.16,1.98),(.2,2.02),(.14,2.1),(.1,2.3),(.0,2.32)],12,'brass',.3)]+[xf(q,(0,-2.1,0),(0,0,0)) for q in [box('wall',(0,0,.35),(1.3,.7,.7),ts=1.2,bv=.04),box('wall',(0,-.55,.12),(1.5,.6,.35),ts=1.2,bv=.04)]]
+    return o
+@p4(aod=.7)
+def dl_tray(): return [T(box('planks',(0,0,.62),(1.2,.7,.05),ts=.8),1,.9,.85)]+[box('beam',(sx*.5,sy*.27,.3),(.07,.07,.6),ts=.4) for sx in(-1,1) for sy in(-1,1)]+[T(lathe([(.0,.65),(.16,.65),(.21,.72),(.2,.84),(.1,.9),(.04,.92),(.0,.95)],18,'porcelain',.3),1,1.1,1.4),tube([(.19,0,.74),(.3,0,.8),(.34,0,.88)],[.03,.022,.02],6,6,'porcelain',.2),T(xf(lathe([(.0,.0),(.09,.0),(.12,.09)],14,'porcelain',.2),(-.36,-.08,.65)),1,1.1,1.4),T(xf(box('paper',(0,0,.012),(.24,.18,.02),ts=.3,bv=0),(.38,-.16,.645),(0,0,.3)),1.3,1.2,1)]
+# Margaret. All of the fish are called Margaret. This one is not a fish, but nobody has liked to say
+def wh_(pts,rs,c=(.42,.62,.8),bc=(1.1,1.35,1.45),n=30,seg=26,b0=.0):
+    o=tube(pts,rs,seg,n,'toad',1.9,1.0,up=(0,0,1)); warp(o,lambda v:(v.x,v.y,v.z*(.86 if v.z<0 else .9))); rough(o,.035,.8,3)
+    q=tube([(x,y,z-.16-.05*r) for (x,y,z),r in zip(pts,rs)],[r*.955 for r in rs],seg*2,n,'porcelain',2.4,1.0,up=(0,0,1)); warp(q,lambda v:(v.x,v.y,v.z*.86-(.05*(1+math.cos(v.x*13)) if v.z<0 else 0))); return [T(o,*c),T(q,*bc)]
+@p4(aod=1.4,cut=0)
+def dl_whale1():
+    P=[(0,-9.5,.05),(0,-9.0,.05),(0,-7.6,.05),(0,-5.2,.05),(0,-2.2,.05),(0,1.2,.1),(0,4.3,.2)]; r=[.35,1.35,2.25,2.75,2.8,2.4,1.72]; o=wh_(P,r)
+    for s in(-1,1):
+        o+=[T(tube([(s*.55,-9.36,-.35),(s*1.45,-8.7,-.62),(s*2.13,-7.4,-.75),(s*2.55,-6.0,-.55),(s*2.68,-5.2,-.1)],[.05,.07,.075,.06,.02],6,22,'velvet',.4),.12,.14,.2), T(prim('sph','toad',(s*2.6,-4.75,.38),(.5,.62,.56),ts=.4,seg=14),.34,.5,.66),prim('sph','eye_dark',(s*2.76,-4.78,.38),(.26,.36,.34),ts=.4,seg=12),prim('sph','glow_amber',(s*2.865,-4.83,.44),(.07,.12,.12),ts=.4,seg=8),T(tube([(s*2.78,-5.12,.5),(s*2.86,-4.8,.66),(s*2.77,-4.42,.52)],[.05,.075,.04],6,10,'toad',.3),.3,.46,.62)]
+    R.seed(4)
+    for i in range(46): # forty years of not moving much
+        a=ru(-1.25,1.25); y=ru(-8.4,2.6); rr=[(yy,rr_) for (_,yy,_),rr_ in zip(P,r)]; k=next(j for j in range(len(rr)-1) if rr[j+1][0]>=y); f=(y-rr[k][0])/(rr[k+1][0]-rr[k][0]); R0=rr[k][1]+(rr[k+1][1]-rr[k][1])*f; sz=ru(.07,.2)
+        o.append(T(xf(xf(lathe([(sz,0),(sz*.86,sz*.55),(sz*.5,sz*.95),(sz*.34,sz*.9),(sz*.2,sz*.5)],8,'bone',.3),(0,0,0),(0,a,0)),(R0*.985*math.sin(a),y,R0*.985*math.cos(a)*.9+.05)),1.0,1.1,1.05))
+    for i in range(9): # and a bit of a garden
+        a=ru(-.7,.7); y=ru(-6.6,2.4); x=2.5*math.sin(a); z=2.5*math.cos(a)*.9; L=ru(.8,1.9); o.append(T(tube([(x,y,z),(x*1.05,y+.3,z+L*.45),(x*1.02+ru(-.3,.3),y+.9,z+L*.8),(x+ru(-.4,.4),y+1.6,z+L)],[.05,.09,.08,.01],5,10,'leaf',.4,.3),.6,1.3,.7))
+    return o
+@p4(aod=1.2,cut=0)
+def dl_whale2(): 
+    o=wh_([(0,-.7,.0),(0,.2,.0),(0,2.4,-.02),(0,5.0,.0),(0,7.4,.05),(0,8.7,.06)],[1.76,1.7,1.32,.82,.46,.36],n=22); return o+[T(tube([(0,1.0,1.2),(0,1.7,1.75),(0,2.7,2.02),(0,3.1,1.7),(0,3.3,1.05)],[.5,.5,.32,.3,.36],8,16,'toad',.9,.24,up=(1,0,0)),.36,.55,.72)]
+@p4(aod=1.0,cut=0)
+def dl_whale3(): # somebody has tied a light on the end, so that nobody runs into her
+    o=[T(tube([(0,-.4,0),(s*.8,.5,.0),(s*2.0,1.3,.02),(s*3.4,2.6,.06),(s*4.1,3.9,.1)],[.5,1.0,1.02,.66,.06],10,22,'toad',1.6,.15,up=(0,0,1)),.4,.6,.78) for s in(-1,1)]+[T(tube([(.44*math.cos(a),-.35+.1*math.sin(a),.36*math.sin(a)) for a in [i*pi/8 for i in range(17)]],[.045]*17,5,30,'straw',.2),1.3,1.0,.5)]
+    return o+[T(tube([(0,-.36,.38),(0,-.1,.62),(0,.12,.86)],[.03,.03,.02],5,8,'straw',.2),1.3,1.0,.5)]+[xf(q,(0,.14,.3),(.3,0,0),1.35) for q in lantern(.0,1.35,'glow_red')]
+@p4(aod=1.0,cut=0)
+def dl_whalef(): return [T(tube([(-.5,-.1,.1),(.5,.0,.0),(2.2,.8,-.4),(4.2,2.3,-.8),(5.5,4.1,-.9)],[.7,.95,1.02,.72,.08],10,24,'toad',1.6,.17,up=(0,0,1)),.4,.6,.78)]
+@p4(aod=.2,cut=0)
+def dl_bow(): # she was told she looked nice in it
+    o=[]
+    for s in(-1,1): 
+        o+=[T(tube([(s*.05,0,0),(s*.32,-.05,.2),(s*.62,-.03,.24),(s*.7,0,.0),(s*.6,.03,-.2),(s*.3,.05,-.14),(s*.05,0,0)],[.05,.13,.17,.15,.15,.12,.05],8,30,'velvet',.3,.36,up=(0,1,0)),2.4,.5,.9),T(tube([(s*.04,-.02,-.02),(s*.2,-.06,-.34),(s*.34,-.02,-.62),(s*.3,-.08,-.86)],[.05,.1,.13,.15],7,14,'velvet',.3,.2,up=(0,1,0)),2.1,.42,.8)]
+    return o+[T(prim('sph','velvet',(0,-.03,0),(.24,.24,.26),ts=.2,seg=12),2.6,.55,1.0)]
 if __name__=='__main__':
     import traceback,fnmatch
     names=[n for n in P4 if not sys.argv[1:] or any(fnmatch.fnmatch(n,a) for a in sys.argv[1:])]

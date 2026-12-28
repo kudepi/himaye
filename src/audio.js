@@ -1,6 +1,6 @@
 // Tiny mixer. Music streams from file on two or three decks that hand over to each other; effects and places are short decoded buffers.
 import {TAKES} from './variants.js'; import {at as file} from './files.js';
-let ctx=null,master,mus,sfxg,amb; const buf={},pend={}; export const AU={vol:{music:.7,sfx:.9},listener:{x:0,z:0,yaw:0},ready:false,silent:false};
+let ctx=null,master,mus,sfxg,amb,wet,wetV=0; const buf={},pend={}; export const AU={vol:{music:.7,sfx:.9},listener:{x:0,z:0,yaw:0},ready:false,silent:false};
 const url=n=>file(`assets/audio/${n}.mp3`),SIL='data:audio/wav;base64,UklGRjQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YRAAAAAAAAAAAAAAAAAAAAAAAAAA';
 // ---- music decks
 class Deck{ constructor(){ const e=this.el=new Audio(); e.preload='auto'; e.setAttribute('playsinline',''); this.g=ctx.createGain(); this.g.gain.value=0; ctx.createMediaElementSource(e).connect(this.g); this.g.connect(mus); this.n=null; this.until=0; e.src=SIL; e.play().catch(()=>{}); }
@@ -14,9 +14,9 @@ const tend=()=>{ if(!ctx||document.hidden)return; const t=ctx.currentTime; for(c
 export const musicTime=n=>cur&&cur.n===n&&!cur.el.paused&&cur.el.currentTime>0?cur.el.currentTime:null;
 export function music(n,fade=2.5){ if(want===n)return; want=n; if(ctx&&!AU.silent)go(n,fade); }
 // ----
-export function unlock(){ if(AU.silent)return; if(!ctx){ const C=window.AudioContext||window.webkitAudioContext; if(!C)return; ctx=new C({latencyHint:'interactive'}); master=ctx.createGain(); const cp=ctx.createDynamicsCompressor(); cp.threshold.value=-12; cp.ratio.value=4; master.connect(cp); cp.connect(ctx.destination); mus=ctx.createGain(); sfxg=ctx.createGain(); amb=ctx.createGain(); mus.connect(master); sfxg.connect(master); amb.connect(master); setVol(); AU.ready=true; decks=[new Deck(),new Deck(),new Deck()]; setInterval(tend,400); if(want)go(want,.8); if(wantA)ambience(wantA,.5); } if(ctx.state==='suspended')ctx.resume(); if(cur?.n&&cur.el.paused)cur.el.play().catch(()=>{}); }
+export function unlock(){ if(AU.silent)return; if(!ctx){ const C=window.AudioContext||window.webkitAudioContext; if(!C)return; ctx=new C({latencyHint:'interactive'}); master=ctx.createGain(); const cp=ctx.createDynamicsCompressor(); cp.threshold.value=-12; cp.ratio.value=4; master.connect(cp); cp.connect(ctx.destination); mus=ctx.createGain(); sfxg=ctx.createGain(); amb=ctx.createGain(); mus.connect(master); /* under water everything but the music comes through a wall of it */ wet=ctx.createBiquadFilter(); wet.type='lowpass'; wet.Q.value=.6; wet.frequency.value=wetV?620:20000; sfxg.connect(wet); amb.connect(wet); wet.connect(master); setVol(); AU.ready=true; decks=[new Deck(),new Deck(),new Deck()]; setInterval(tend,400); if(want)go(want,.8); if(wantA)ambience(wantA,.5); } if(ctx.state==='suspended')ctx.resume(); if(cur?.n&&cur.el.paused)cur.el.play().catch(()=>{}); }
 export function setVol(){ if(!ctx)return; const t=ctx.currentTime; mus.gain.setTargetAtTime(AU.vol.music*.8*duckv,t,.12); sfxg.gain.setTargetAtTime(AU.vol.sfx,t,.05); amb.gain.setTargetAtTime(AU.vol.sfx*.55,t,.1); }
-let duckv=1; export function duck(v){ if(duckv!==v){ duckv=v; setVol(); } }
+AU.muffle=v=>{ wetV=v; if(wet)wet.frequency.setTargetAtTime(v?620+1500*(1-v):20000,ctx.currentTime,.25); }; let duckv=1; export function duck(v){ if(duckv!==v){ duckv=v; setVol(); } }
 async function load(n){ if(buf[n])return buf[n]; if(pend[n])return pend[n]; return pend[n]=fetch(url(n)).then(r=>{ if(!r.ok)throw 0; return r.arrayBuffer(); }).then(a=>ctx.decodeAudioData(a)).then(b=>(delete pend[n],buf[n]=b)).catch(()=>(delete pend[n],null)); }
 export const preload=ns=>ctx&&ns.forEach(load);
 let wantA=null,ch=null;

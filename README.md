@@ -55,6 +55,24 @@ a ladder, and a draught.
 16. **The Weather** · up
 17. **The Last Lamp**
 
+## New roads
+
+They open from the main menu, each with a save of its own, and nobody has to finish the story first.
+
+**The End of the Line.** Something is knocking on the Perch brothers' fishing line: three, and two. That is how lamplighters ask whether
+anybody is there. Tuppence sits in a church bell and holds the rope; Latch goes down it, to the village that went under the night the
+giant knelt. Under water a ward is only a bubble, and a bubble goes up: float over the roofs, light the lamps, tell the ones that are
+lamps from the ones that have teeth, ask some fish for help, and find an end to the Tangle, which is every line anybody ever cast and
+never pulled in. Four things to find, six pages of somebody's log, a hat.
+
+| | |
+|:---:|:---:|
+| ![A drowned village square with lit windows, a market stall and a church bell with a door in it](docs/img/yester.jpg)<br>*Yester* | ![A whale passing over the rooftops](docs/img/margaret.jpg)<br>*That's Margaret* |
+| ![A carousel still turning on the sea bed](docs/img/roundabout.jpg)<br>*Nobody told it either* | ![A very large lamp fish with a bow on its head, looking over the rail of a wreck at Latch](docs/img/harbourlight.jpg)<br>*That's Margaret as well* |
+| ![Latch kneeling in front of a small ball of old rope with eyes](docs/img/tangle.jpg)<br>*It is holding his sleeve* | ![A woman in an old diving dress next to a lit lamp room](docs/img/plumb.jpg)<br>*Miss Plumb, on shift* |
+
+Three more are not lit yet.
+
 ## Controls
 
 It asks once what you are playing on, and you can change your mind under the menu.
@@ -85,7 +103,7 @@ npm run dev        # builds and serves on http://localhost:8080
 - `src/render` the shader, sky, water, light, particles
 - `tools/blender` every model, as Blender scripts (`npm run models`, needs `pip install bpy`)
 - `tools/textures.py`, `tools/audio` every texture, and how the recorded music and sounds were cut for the game (credits in `LICENSE-ASSETS.md`)
-- `tools/test` a bot that plays the whole story: `npm run play 0 31` (and takes pictures of it: `stills.mjs`)
+- `tools/test` a bot that plays the whole story: `npm run play 0 37` (and takes pictures of it: `stills.mjs`)
 - `src/lang` every sentence in Turkish, next to the English one. `node tools/test/lang.mjs` finds the ones that are missing
 - `tools/test/finger.mjs` plays a chapter with one simulated finger
 - `docs/DESIGN.md` the world, the people, the rules

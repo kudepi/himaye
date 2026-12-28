@@ -8,7 +8,7 @@ export const WHO={
   snib:{name:'Snib',model:'snib',h:1.03,d:1.05,v:1.45,col:'#a5e07a'}, dunmore:{name:'Sir Dunmore',model:'dunmore',ext:['x_scarf'],h:1.86,d:1.3,v:.62,col:'#c8d2ee'},
   olm:{name:'Magister Olm',model:'olm',h:1.82,d:1.5,v:.8,col:'#c8a2ff'}, ledger:{name:'Brother Ledger',model:'ledger',h:1.8,d:1.2,v:.9,col:'#ffcf9a'},
   provost:{name:'The Provost',model:'proctor',ext:['x_crown'],h:1.95,d:1.5,v:.45,col:'#ff9a7a'}, cope:{name:'Mother Cope',model:'matron',h:4.35,d:2.7,v:.68,col:'#d6c6ff'},
-  marian:{name:'Marian',model:'matron',h:4.35,d:2.7,v:.8,col:'#d6c6ff'}, king:{name:'The King of the Fair',model:'redcap',ext:['x_burner','x_cape'],h:1.06,d:1.35,v:1.2,col:'#ffd36a'}, redcap:{name:'A redcap',model:'redcap',h:.98,d:1.2,v:1.35,col:'#ff9a7a'}, barker:{name:'The barker',model:'redcap',h:.98,d:1.2,v:1.5,tint:0xffe0b0,col:'#ffc07a'}, gourd:{name:'Lord Gourd',v:.5,col:'#ffa040'}, abbot:{name:'The Abbot',model:'abbot',h:1.95,d:1.7,v:.9,col:'#ff9ad0'}, bouncer:{name:'The man on the door',model:'skel',ext:['x_scarf'],h:1.68,d:1.15,v:.55,col:'#cfd8ff'}, mrbrack:{name:'Somebody very large',v:.32,col:'#e8c39a'}, lil:{name:'The little man',px:1,v:1.9,col:'#8dffb0'}, peg:{name:'A woman with washing',model:'skel',ext:['x_strawhat','x_jumper'],h:1.68,d:1.15,v:1.05,col:'#ffe0a8'}, night:{name:'The Night',v:.24,col:'#b09aff'}, porter:{name:'The Porter',model:'proctor',ext:['x_crown'],h:1.98,d:1.5,v:.3,col:'#ffb46a'}, lord:{name:'The old lord',model:'dunmore',ext:['x_face','x_jumper'],tint:0x9adfff,h:1.86,d:1.4,v:.55,col:'#a8f0ff'}, hart:{name:'The keeper of the well',model:'hart',h:2.4,d:1.9,v:.42,col:'#9ad0ff'}, penny:{name:'Penny',v:1.85,col:'#ffe9a8'}, voice:{name:'Something in the stone',v:.8,col:'#a8c8ff'}, weather:{name:'The Weather',model:'olm',tint:0xb8c8ff,h:1.82,d:1.9,v:.3,col:'#c9d2ff'}, sun:{name:'Marigold',model:'sunface',h:.35,d:6.2,v:.62,col:'#ffc24a'},
+  marian:{name:'Marian',model:'matron',h:4.35,d:2.7,v:.8,col:'#d6c6ff'}, king:{name:'The King of the Fair',model:'redcap',ext:['x_burner','x_cape'],h:1.06,d:1.35,v:1.2,col:'#ffd36a'}, redcap:{name:'A redcap',model:'redcap',h:.98,d:1.2,v:1.35,col:'#ff9a7a'}, barker:{name:'The barker',model:'redcap',h:.98,d:1.2,v:1.5,tint:0xffe0b0,col:'#ffc07a'}, gourd:{name:'Lord Gourd',v:.5,col:'#ffa040'}, abbot:{name:'The Abbot',model:'abbot',h:1.95,d:1.7,v:.9,col:'#ff9ad0'}, bouncer:{name:'The man on the door',model:'skel',ext:['x_scarf'],h:1.68,d:1.15,v:.55,col:'#cfd8ff'}, mrbrack:{name:'Somebody very large',v:.32,col:'#e8c39a'}, plumb:{name:'Miss Plumb',model:'plumb',h:1.72,d:1.35,v:.92,col:'#ffcf8a'}, lil:{name:'The little man',px:1,v:1.9,col:'#8dffb0'}, peg:{name:'A woman with washing',model:'skel',ext:['x_strawhat','x_jumper'],h:1.68,d:1.15,v:1.05,col:'#ffe0a8'}, night:{name:'The Night',v:.24,col:'#b09aff'}, porter:{name:'The Porter',model:'proctor',ext:['x_crown'],h:1.98,d:1.5,v:.3,col:'#ffb46a'}, lord:{name:'The old lord',model:'dunmore',ext:['x_face','x_jumper'],tint:0x9adfff,h:1.86,d:1.4,v:.55,col:'#a8f0ff'}, hart:{name:'The keeper of the well',model:'hart',h:2.4,d:1.9,v:.42,col:'#9ad0ff'}, penny:{name:'Penny',v:1.85,col:'#ffe9a8'}, voice:{name:'Something in the stone',v:.8,col:'#a8c8ff'}, weather:{name:'The Weather',model:'olm',tint:0xb8c8ff,h:1.82,d:1.9,v:.3,col:'#c9d2ff'}, sun:{name:'Marigold',model:'sunface',h:.35,d:6.2,v:.62,col:'#ffc24a'},
   door:{name:'The Door',v:.4,col:'#d8b48a'}, note:{name:'',v:0,col:'#e9dcc0'}, kids:{name:'Somebody small',v:1.9,col:'#ffd9b0'}, seven:{name:'All seven',v:1.9,col:'#ffd9b0'},
   ...Object.fromEntries([['Biscuit','colander',0xffd0d0,'#ffc9c0'],['Moll','crown',0xd0e0ff,'#c9dcff'],['George','bucket',0xe8ffd0,'#d9f5b8'],['Pip','teapot',0xfff0c0,'#fff0c0'],['Nan','flowerpot',0xffd8f0,'#ffcdee'],['Wick','cone',0xd8f4ff,'#c8f0ff'],['quiet','shade',0xf4e8ff,'#e9d9ff']].map(([k,h,tint,col],i)=>[k,{name:k==='quiet'?'The quiet one':k,model:'tuppence',ext:['x_'+h],tint,h:.95,d:.98,v:1.55+i*.09,col}])) };
 // Three things in every chapter that somebody small left behind.
@@ -63,6 +63,13 @@ export const KEEPS={
   spare:['A spare mantle','Every lamplighter carries one. He has had this one eleven years and never told anybody what size it was.'],
   round:['The round','A bit of card with every lamp in Morrow on it, in order. The last line is new. It says: “Her.”'],
   penny:['A penny','One side is a crown. The other side has been rubbed until it is only warm.'] };
+/** and what is lying about on the side roads: [what, words, which road] */
+export const EXTRAS={
+  plug:['A bath plug','With a label on it, in careful capitals: MRS ARDLEY, NO. 4. TO BE COLLECTED. Somebody had tried it in the harbour first.','line'],
+  skate:['One roller skate','The label says: THE OTHER ONE GOT AWAY. You can see the marks, where it went down the hill.','line'],
+  cage:['A birdcage','The door is open. The label says: CAME BACK FOR IT TWICE, IN THE BOAT. IT IS ALL RIGHT, HE IS WITH HER.','line'],
+  tides:['A tide table','For the wrong year. She has gone on filling it in. HIGH. HIGH. HIGH. HIGH.','line'] };
+export const KEEP=id=>KEEPS[id]||EXTRAS[id];
 // What somebody says when you take one of them down off the shelf.
 export const SHELF={
   mitten:[['Tuppence','It fits. It fits the snail better.']], slate:[['brack','She went up the hill.']], tooth:[['snib','It’s not mine. Mine are all in. Look.'],['snib','…That one’s only resting.']],
@@ -81,7 +88,8 @@ export const SHELF={
   boots:[['Latch','You tie them together so neither of them gets lost on its own.']], halfsong:[['marian','I know the top line.'],['Latch','I know you do.']], fare:[['Tuppence','Can we keep it for coming BACK?']],
   comb:[['marian','Sit still.'],['Tuppence','I AM sitting— ow.']], peg:[['brack','I know how he feels.']], feather:[['Tuppence','You let go of it and it has a think.']],
   moment:[['olm','Do not shake it. That is somebody’s afternoon.']], crust:[['Tuppence','I was going to eat them. I was only looking at them first.']], spare:[['Tuppence','What size is it?'],['Latch','Yours.']],
-  round:[['ledger','That is not how one writes up a round.'],['Latch','It’s how you do that one.']], penny:[['marian','Don’t spend it.'],['Latch','No.']] };
+  round:[['ledger','That is not how one writes up a round.'],['Latch','It’s how you do that one.']], penny:[['marian','Don’t spend it.'],['Latch','No.']],
+  plug:[['Tuppence','Did it work?'],['Latch','Not the once.']], skate:[['Tuppence','Which way did it go?'],['Latch','Down.']], cage:[['snib','What sort of bird was it?'],['Latch','A lucky one.']], tides:[['eldperch','That’s right, that is. That’s dead right.']] };
 // On the pegs in the Late House: [id, name, what she says about it, from which chapter on]
 export const HATS=[['pan','The saucepan','It’s a helmet. I’ve told you.',0],['colander','The colander','It’s got holes in, so I can think.',1],['bucket','The bucket','I can hear the sea. No. That’s me.',3],['teapot','The teapot','Don’t tip me up. I’m full.',5],['cone','A Snuffer’s hat','He dropped it. He can come and ask for it.',5],['flowerpot','The flowerpot','It’s still alive, so I have to walk nicely.',9],['crown','The paper crown','You don’t have to bow. You can if you want to.',9],['shade','The lampshade','The quiet one lent it to me. She told me to mind the bobbles.',11],/* these have to be earned: 99 means nobody just gives it to you */['nightcap','The nightcap','It’s for people who are up.',99],['beacon','The lighthouse','Ships can see me. I’ve had two already.',99],['moon','The moon','I’m only minding it.',99],['kitten','The kitten','Don’t look at it. It thinks it’s hiding.',99],['diver','The top of a diver','It still smells of the bottom.',99],['guard','The guard’s cap','Tickets, please. …I’ve always wanted to say that.',99],['bobble','The woolly hat','Somebody knitted it. You can tell. It’s got a mistake in, for luck.',99],['topper','The top hat','I can’t see. But everybody can see ME.',99]];
 // The ledger: [title, what it was, progress, how many]
@@ -89,7 +97,7 @@ export const DEEDS={
   lit:['A lit road','Light forty lamps.',s=>s.lamps||0,40],
   edge:['Not today','Catch fifteen blows on the very edge of the ward.',s=>s.perf||0,15],
   sofa:['A full sofa','Everyone you could take in, taken in.',s=>s.strays.length,5],
-  pockets:['Somebody’s pockets','Find every keepsake.',s=>s.keeps.length,Object.keys(KEEPS).length],
+  pockets:['Somebody’s pockets','Find every keepsake.',s=>s.keeps.filter(k=>KEEPS[k]).length,Object.keys(KEEPS).length],
   knees:['That tree’s got knees','See off the Bittern.'],
   flock:['The flock goes home','Stop the Bellwether ringing.'],
   nail:['Four clear nights','Take the key from the Provost.'],
@@ -105,6 +113,11 @@ export const DEEDS={
   round1:['Home before anybody noticed','Finish a nightly round.'],
   round4:['Not a thing left undone','All four lamps on one round.'],
   round7:['A week of evenings','Seven rounds, seven nights running.'],
+  yester:['You can go back','Find whoever is knocking.'],
+  untie:['An end to it','Untie the Tangle. All of it.'],
+  held:['Never once','Cross Yester without being wound back up.'],
+  light:['Not a harbour light','Get across the harbour without being bitten.'],
+  line:['The end of the line','See what was on it.'],
   long:['The Long Night','Last ten waves.',s=>s.best||0,10],
   photo:['Hold still','Take a picture.'],
   crown:['It was about the crown','Win the thing with the teeth, fair and square, at the fair.'],

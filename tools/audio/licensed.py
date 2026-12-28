@@ -1,4 +1,4 @@
-"""Cuts the licensed music for the game. Every piece is by Kevin MacLeod (incompetech.com), CC BY 4.0. Source mp3s go in the folder given as argument."""
+"""Cuts the licensed music for the game. Kevin MacLeod (incompetech.com) unless a fifth field says otherwise, all CC BY 4.0. Source mp3s go in the folder given as argument."""
 import subprocess,sys,json,os
 SRC=sys.argv[1]; OUT=os.path.join(os.path.dirname(__file__),'../../assets/music')
 T={ # cue: (piece, from, to, loudness)
@@ -9,11 +9,12 @@ T={ # cue: (piece, from, to, loudness)
  'nursery':('Come Play with Me',0,130,-20),'cope':('Lost Time',0,214,-20),'morning':('Eternal Hope',74,283,-19),'credits':('Skye Cuillin',0,185,-19),'hollow':('Hidden Past',0,184,-19.5),'waltz':('Frost Waltz',0,130,-20),'chase':('Darkling',0,160,-15.5),
  'hub5':('This House',0,176,-20),'hub6':('Water Lily',0,144,-20),'fair':('Folk Round',0,183,-19),'gourd':('One-eyed Maestro',0,117,-16),'pond':('Southern Gothic',0,147,-20),'fish':('River of Io',0,176,-16.5),'house':('Enchanted Valley',0,190,-20.5),'cat':('Marty Gots a Plan',0,168,-17.5),'waltz2':('Fairytale Waltz',0,99,-20.5),
  'crypt':('Crunk Knight',0,178,-17),'howl':('Ouroboros',0,161,-15.5),'glass':('8bit Dungeon Level',0,176,-19),'glassboss':('8bit Dungeon Boss',0,172,-17),'tall':('The Pyre',0,186,-20),'ball':('Danse of Questionable Tuning',0,126,-20),'porter':('The Descent',0,176,-16),'wood':('Virtutes Instrumenti',0,186,-20.5),'well':('Evening Fall (Harp)',0,145,-21),
- 'river':('Ascending the Vale',0,186,-20),'palm':('Virtutes Vocis',0,186,-20),'weather':('Thunderbird',0,186,-19.5),'cock':('Obliteration',0,149,-15.5),'last':('Lightless Dawn',0,190,-20),'stand':('Black Vortex',0,169,-15.5),'rest':('At Rest',0,206,-20)}
+ 'river':('Ascending the Vale',0,186,-20),'palm':('Virtutes Vocis',0,186,-20),'weather':('Thunderbird',0,186,-19.5),'cock':('Obliteration',0,149,-15.5),'last':('Lightless Dawn',0,190,-20),'stand':('Black Vortex',0,169,-15.5),'rest':('At Rest',0,206,-20),
+ 'dock':('With the Sea',0,162,-21),'yester':('Aquarium',0,143,-20),'deep':('Shadowlands 1 - Horizon',0,218,-20.5),'tangle':('Malicious',0,205,-16),'lightdown':('Enchanted Journey',0,200,-20)}
 OLD='title undercap soak nave lowtide carried hand hub1 hub2 hub3 hub4 fight fight2 boss1 boss2 provost boss3 nursery cope morning credits hollow waltz chase'.split()
 for cue in (sys.argv[2:] or T):
-    n,a,b,l=T[cue]; f=os.path.join(SRC,n.replace(' ','_')+'.mp3'); cut=['-ss',str(a),'-t',str(b-a),'-i',f]
+    n,a,b,l,*who=T[cue]; who=who[0] if who else 'Kevin MacLeod (incompetech.com)'; f=os.path.join(SRC,n.replace(' ','_')+'.mp3'); cut=['-ss',str(a),'-t',str(b-a),'-i',f]
     j=subprocess.run(['ffmpeg','-hide_banner',*cut,'-af',f'loudnorm=I={l}:TP=-1.5:LRA=14:print_format=json','-f','null','-'],capture_output=True,text=True).stderr; m=json.loads(j[j.rindex('{'):j.rindex('}')+1])
     gain=min(l-float(m['input_i']),-1.0-float(m['input_tp'])+3.0); af=f'volume={gain:.2f}dB,alimiter=limit=0.89:level=disabled,afade=t=in:d={.05 if a==0 else 1.5},afade=t=out:st={b-a-2.5}:d=2.5'
-    subprocess.run(['ffmpeg','-v','error','-y',*cut,'-af',af,'-ar','44100','-ac','2','-c:a','libmp3lame','-abr','1','-b:a','112k' if cue in OLD else '96k','-map_metadata','-1','-metadata',f'title={n}','-metadata','artist=Kevin MacLeod (incompetech.com)','-metadata','copyright=CC BY 4.0',os.path.join(OUT,cue+'.mp3')],check=True)
+    subprocess.run(['ffmpeg','-v','error','-y',*cut,'-af',af,'-ar','44100','-ac','2','-c:a','libmp3lame','-abr','1','-b:a','112k' if cue in OLD else '96k','-map_metadata','-1','-metadata',f'title={n}','-metadata',f'artist={who}','-metadata','copyright=CC BY 4.0',os.path.join(OUT,cue+'.mp3')],check=True)
     print(cue,n,'%.0fs'%(b-a),'in %s LUFS gain %.1f'%(m['input_i'],gain),os.path.getsize(os.path.join(OUT,cue+'.mp3'))//1024,'KB',flush=True)

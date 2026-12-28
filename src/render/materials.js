@@ -3,7 +3,7 @@ import * as THREE from 'three';
 export const U = {
   uTime:{value:0}, uFogCol:{value:new THREE.Color(0x0a0830)}, uFogK:{value:0.02}, uFogH:{value:new THREE.Vector3(-1,6,0)}, // y0, falloff, amount
   uFogLow:{value:new THREE.Color(0x2030a0)}, uRim:{value:new THREE.Color(0x3a4cff)}, uSkyS:{value:new THREE.Color(0x6a7cff)}, uGrade:{value:new THREE.Vector4(1.18,1.22,.012,1)}, // contrast,sat,black,exposure
-  uFill:{value:new THREE.Color(0x202848)}, uWind:{value:1}, uLampP:{value:new THREE.Vector3()}, uFade:{value:0}
+  uFill:{value:new THREE.Color(0x202848)}, uWind:{value:1}, uCaus:{value:new THREE.Vector4(0,.3,1,0)}, uCausC:{value:new THREE.Color(0x9ff0ff)}, uLampP:{value:new THREE.Vector3()}, uFade:{value:0}
 };
 export const ENC=`gl_FragColor.rgb=mix(gl_FragColor.rgb*12.92,1.055*pow(max(gl_FragColor.rgb,vec3(0.)),vec3(.41666))-.055,step(vec3(.0031308),gl_FragColor.rgb));`;
 export const FOG_PARS=`uniform vec3 uFogCol,uFogLow,uFogH;uniform float uFogK;uniform vec4 uGrade;
@@ -42,7 +42,7 @@ function patch(m,p){
 #define uRimA pa.y
 #define uSkySp pa.w
 #define uEm pb.y
-`:'uniform float uTime,uBump,uRimA,uEm,uSkySp;'}uniform vec3 uRim,uSkyS,uFill;uniform vec4 uFx;float hgt=0.,bF=1.;vec2 dH=vec2(0.);${baked?'varying vec3 vBk;':''}
+`:'uniform float uTime,uBump,uRimA,uEm,uSkySp;'}uniform vec3 uRim,uSkyS,uFill,uCausC;uniform vec4 uFx,uCaus;float hgt=0.,bF=1.;vec2 dH=vec2(0.);${baked?'varying vec3 vBk;':''}
       ${lightmap?'uniform sampler2D uLM;uniform vec4 uLMr;':''}${splat?'varying vec4 vSpl;uniform sampler2D uT1,uT2;uniform vec3 uTs;':''}
       ${FOG_PARS}
       vec3 bumpN(vec3 p,vec3 n,vec2 dh,float fd){vec3 sx=dFdx(p),sy=dFdy(p);vec3 r1=cross(sy,n),r2=cross(n,sx);float det=dot(sx,r1)*fd;vec3 g=sign(det)*(dh.x*r1+dh.y*r2);return normalize(abs(det)*n-g);}`)
@@ -67,7 +67,8 @@ function patch(m,p){
       float ss=pow(max(dot(R,up),0.),5.)*h2;reflectedLight.directSpecular+=uSkyS*ss*uSkySp*specularStrength*(.35+.65*vColorA());
       reflectedLight.directSpecular+=bk*pow(1.-nv,2.)*h2*.45*uSkySp;
       reflectedLight.indirectDiffuse+=uRim*pow(1.-nv,2.6)*uRimA*(.35+.65*hgt)*(.3+.7*vColorA())*(.25+diffuseColor.rgb);}
-      totalEmissiveRadiance+=diffuseColor.rgb*uEm;`)
+      totalEmissiveRadiance+=diffuseColor.rgb*uEm;
+      if(uCaus.x>.001){ /* the net of light on the bottom of a swimming bath */ vec2 cq=mod((vWP.xz+vWP.y*vec2(.35,.21))*uCaus.y,6.28318)-250.;vec2 ci=cq;float cc=1.;for(int n=0;n<3;n++){float ct=uTime*uCaus.z*(1.-(3.5/float(n+1)));ci=cq+vec2(cos(ct-ci.x)+sin(ct+ci.y),sin(ct-ci.y)+cos(ct+ci.x));cc+=1./length(vec2(cq.x/(sin(ci.x+ct)*200.),cq.y/(cos(ci.y+ct)*200.)));}cc=1.17-pow(cc/3.,1.4);float ck=min(1.6,pow(abs(cc),8.));float cu=dot(normal,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz));reflectedLight.directDiffuse+=diffuseColor.rgb*uCausC*ck*uCaus.x*max(0.,cu*.72+.28)*(.35+.65*vColorA())*smoothstep(uCaus.w-14.,uCaus.w+6.,vWP.y);}`)
     .replace('void main() {',`float vColorA(){
       #ifdef USE_COLOR
       return clamp(max(vColor.r,max(vColor.g,vColor.b)),0.,1.);

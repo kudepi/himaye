@@ -146,6 +146,14 @@ amb('sea',lambda:mix(bed(40,L(w+'loop_water_03',.8,.6,lo=3000,ch=2)),bed(40,L(w+
 amb('hearth',lambda:mix(bed(30,L('fire/fire',.9,1,ch=2)),bed(30,L('wind2/w2',.10,.6,lo=400,ch=2))))
 amb('birds',lambda:mix(bed(30,L('birds/birds',.6,1,ch=2)),bed(30,L('wind2/w2',.2,.9,lo=1200,ch=2))))
 amb('storm',lambda:mix(bed(34,L('wind1/w1',1,.9,ch=2)),bed(34,L('wind3/w3',.7,.7,ch=2)),room(spot(34,[(s2+'thunder_01',8,.4,.8,.4),(s2+'thunder_01',23,.3,.6,-.5)]),.5,3)))
+# ---- under the sea
+def glide(p,pts,g=1.,d=6,lo=0):
+    """a held note, bent. pts: [(seconds, speed)]"""
+    x=ld(p)[:,0]; n=int(d*SR); t=np.arange(n)/SR; r=np.interp(t,[a for a,_ in pts],[b for _,b in pts]); r=signal.sosfiltfilt(signal.butter(2,3,'low',fs=SR,output='sos'),r); i=np.cumsum(r); k0,k1=int(.5*SR),int(1.7*SR); i=np.where(i<k1,i,k0+np.abs((i-k0)%(2*(k1-k0))-(k1-k0))); y=np.interp(i,np.arange(len(x)),x); e=np.minimum(1,t/.5)*np.minimum(1,(d-t)/1.4); y=(y*e*g)[:,None]; return lp(y,lo) if lo else y
+def song(a,k=1.): return room(mix(glide('inst/choir_aahs__D4',[(t,r*.86*k) for t,r in a],.8,6.2,1300),glide('inst/cello__D3',[(t,r*k) for t,r in a],.55,6.2,900),glide('inst/cello__D2',[(t+.1,r*.98*k) for t,r in a],.6,6.2,500)),.34,3.4,1500)
+V('whale',lambda:song([(0,.72),(.9,.8),(2.1,1.5),(3.0,1.42),(4.6,.8),(6.2,.62)]),lambda:song([(0,1.3),(1.3,.82),(2.6,.78),(4.2,1.28),(5.2,1.62),(6.2,1.5)],.92),level=.2)
+V('bubbles',*[(lambda q:lambda:room(mix(*[L(w+f'bubble_0{1+(i+q)%3}',.8-.1*i,(.8+.17*((i*3+q)%4)),.0+i*.13+.05*((i+q)%2)) for i in range(5)]),.2,.8,3000))(q) for q in range(3)],level=.13)
+amb('under',lambda:mix(bed(38,L('wind3/w3',.8,.45,lo=300,ch=2)),bed(38,L(w+'loop_water_03',.55,.45,lo=520,ch=2)),bed(38,L(w+'loop_bubbles_1',.10,.7,lo=1500,ch=2)),room(spot(38,[(w+f'bubble_0{1+i%3}',1.2+i*2.7+(i*7%5)*.3,.3,.7+.12*(i%4),(-1)**i*.7) for i in range(13)]+[(k+'creak1',9,.16,.42,-.6),(k+'creak3',21,.14,.38,.5),(k+'creak2',32,.12,.4,.1)]),1.0,3.0,2200)))
 if __name__=='__main__':
     only=sys.argv[2:]; var={}
     for n,(vs,lv) in FX.items():

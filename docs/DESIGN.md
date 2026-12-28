@@ -61,9 +61,23 @@ by the door. Each chapter has one errand, one way of playing that belongs to it,
 - The two pennies on lamp one hundred and thirteen were "the fare home". Two pennies is tuppence.
 - "I couldn't answer for one of them." "Nor could I. You get up anyway." That is the whole game.
 
-Epilogue: Morning. "I leave it undone now. On purpose." After the credits something knocks on the fishing line: the DLC (the title
-menu has a *DLC, coming soon* page with three lamps on it that are not lit yet).
+Epilogue: Morning. "I leave it undone now. On purpose." After the credits something knocks on the fishing line: the first of the new
+roads (the title menu has a *New roads* page with four lamps on it, and one of them is lit).
 Extra: **The Long Night**, endless ward mode, unlocked by turning the winch.
+
+**The End of the Line** (new road 1, `src/levels/line.js`, words in `linetext.js`). Three and two on the fishing line means *is anybody
+there*. Yester was the next village along; when the Night knelt down, the water had to go somewhere, and everybody was said to have got
+out. Miss Plumb did not. She has kept one lamp lit under the sea and written the log for a relief who never came.
+
+| part | where | how it plays |
+|---|---|---|
+| Something on the Line | the brothers' dock, first thing | knock back on the line; a bell goes down |
+| Yester | the drowned village: roofs, clock, school, a roundabout | the ward is a bubble, and a bubble goes up; lamps make rooms of air |
+| The Tangle | the harbour: the mast, the mirrors, a lamp that is not a lamp | fish for lamps, light round corners, then the Tangle: untie it, do not kill it |
+| The End of the Line | up again | what is on the end of it is quite small |
+
+- Margaret is the fish. She is not the harbour light. She would like to be.
+- Nobody drowns. If there is nothing under him, Tuppence has got the other end.
 
 ## Where trouble is allowed
 Enemies stand in **watches** and nowhere else: a black bell on a post, a cold fire, a clearing you can see from a distance
@@ -86,6 +100,8 @@ are empty. Everything between watches is for walking, sitting, fishing and talki
   Music is by Kevin MacLeod, effects are recordings; `tools/audio` cuts both to size (credits in `LICENSE-ASSETS.md`).
 - `src/render/fx.js` `Post`: the brush. The picture's own edges decide where every stroke goes (structure tensor, then line integrals).
 - `src/game/cloth.js`: coats, capes and robes are cloth. `src/game/rig.js` `locomote`: feet are planted and the knees are solved.
+- `src/game/dive.js`: floating, sinking and standing on roofs under water, the hose, shoals, false lamps, the whale; `steer` finds the way for the
+  board mode and the test bot. `src/game/tangle.js`: the knot. `src/levels/roadkit.js`: what every new road needs (log pages, knocking, the way home).
 - `src/adapt.js`: smaller picture when a phone is slow, put back when that buys nothing. Shadows are redrawn every other frame on phones.
 - `src/files.js` + `src/sw.js`: fingerprinted files and an offline copy.
 - `src/game/ride.js` boats and gliding, `src/game/side.js` the two-dimensional world inside the Glass (own collision, pixel models

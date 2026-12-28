@@ -12,6 +12,7 @@ const H={
  creep:['Push the stick gently to creep','Hold X to creep','Push the stick gently to creep','She goes on tiptoe by herself in here. Touch where she should go'],
  steer:['Left thumb to steer. Slow is fine','W A S D to steer. Slow is fine','Left stick to steer. Slow is fine','Touch the water. The boat goes there'],
  float:['HOLD the dome to rise','HOLD right click to rise','HOLD {ward} to rise','Touch Latch to rise. Touch him again to sink'],
+ swim:['HOLD the dome and you float up. Let go and you sink','HOLD right click and you float up. Let go and you sink','HOLD {ward} and you float up. Let go and you sink','Touch where you want to go, roofs as well. He floats there by himself'],
  lean:['Left thumb to lean','A and D to lean','Left stick to lean','Touch the side you want to go to'],
  beam:['Drag anywhere to turn the light','Move the mouse to turn the light','Right stick to turn the light','Touch where the light should go'],
  throw:['Tap the pole to throw','Left click to throw','{attack} to throw','Touch what you want to hit'],

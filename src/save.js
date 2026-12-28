@@ -7,6 +7,8 @@ const key=o=>o?`himaye.${o}.v1`:K; export const loadSave=slot=>fix(get(key(slot)
 const both=(a,b)=>[...new Set([...(a||[]),...(b||[])])];
 /** start (or go on with) a side road: what he owns and what he knows comes along */
 export const sideSave=(slot,ch)=>{ const m=loadSave()||fresh(),o=loadSave(slot),n={...fresh(),...(o||{slot,ch,st:0}),slot}; for(const k in n.up)n.up[k]=Math.max(n.up[k],m.up[k]); n.flames=[0,1,2,3]; n.strays=both(m.strays,['snib','perch','dunmore','ledger','olm']); n.keeps=both(m.keeps,n.keeps); n.deeds=both(m.deeds,n.deeds); n.hats=both(m.hats,n.hats); n.hat=o?n.hat:m.hat; n.flags={...n.flags,face:1}; if(!o)n.tallow=Math.max(12,m.tallow); return n; };
+/** somebody who took a side road first: what he brought home from it is his in a new story too. own: which keepsakes belong to the side roads */
+export const brought=(n,own)=>{ for(const q of ['line','train','snow','stage']){ const k=loadSave(q); if(!k)continue; n.deeds=both(n.deeds,k.deeds); n.hats=both(n.hats,k.hats); n.keeps=both(n.keeps,k.keeps.filter(own)); } return n; };
 /** what was found on a side road belongs to the main story as well */
 export const shareBack=s=>{ const m=loadSave()||null; if(!m)return; m.keeps=both(m.keeps,s.keeps); m.deeds=both(m.deeds,s.deeds); m.hats=both(m.hats,s.hats); writeSave(m); };
 export const getBox=(k,d)=>get('himaye.'+k+'.v1')||d, setBox=(k,v)=>set('himaye.'+k+'.v1',v);
