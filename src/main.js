@@ -4,7 +4,8 @@ import {I,initInput,pollInput,endInput} from './ui/input.js'; import {boardTick}
 import {loadSave,fresh,wipe,writeSave,settings,sideSave,shareBack,brought} from './save.js'; import {EXTRAS} from './story.js'; import {offline} from './files.js'; import {setLang,setWhere,guess,tr,missing,fill} from './lang.js';
 const q=new URLSearchParams(location.search); g.sim=q.has('sim'); if(q.has('shot'))g.keepBuf=true; AU.silent=g.sim; CL.on=!g.sim;
 const cv=document.getElementById('cv'); g.save=loadSave()||fresh(); let last=0; const adapt=adapter(g); setWhere(()=>{ const k=g.level?.id; return k&&/^hub/.test(k)?'hub':k; });
-g.init(cv); g.ui.init(); g.ui.apply(); addEventListener('resize',()=>g.resize()); addEventListener('orientationchange',()=>setTimeout(()=>g.resize(),250));
+try{ g.init(cv); }catch(e){ /* no WebGL: say so, instead of trimming the wick for ever */ const b=document.getElementById('boot'); if(b){ b.classList.add('no'); b.firstElementChild.textContent=b.dataset[guess()]; } throw e; }
+g.ui.init(); g.ui.apply(); addEventListener('resize',()=>g.resize()); addEventListener('orientationchange',()=>setTimeout(()=>g.resize(),250));
 initInput(cv,{wantLock:()=>g.mode==='play'&&!g.lock,onUnlock:()=>{ if(g.mode==='play'&&!g.lock&&!g.ui.ask&&!I.touch&&!I.pad&&!I.board)g.pause(true); },onScheme:()=>{ g.ui._pr=null; },onPad:(on,p)=>{ if(g.mode==='boot')return; g.ui.toast(on?'A gamepad. Good':'The gamepad has gone',2.4); if(!on&&g.mode==='play'&&!g.sim)g.pause(true); }});
 for(const e of ['pointerdown','keydown','touchend'])addEventListener(e,()=>unlock(),{passive:true});
 document.addEventListener('visibilitychange',()=>{ suspend(document.hidden); if(document.hidden){ if(g.mode==='play'&&!g.sim)g.pause(true); g.persist(); } });
