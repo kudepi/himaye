@@ -9,12 +9,17 @@ Foundling House and into an oil barrel, and there is an old law about that: whoe
 
 The law is called *himaye*.
 
-A third-person adventure that runs in the browser, on a computer or a phone. Seventeen chapters, a dozen bosses (not all of
+A third-person adventure that runs in the browser: on a computer, a phone, with a gamepad, or on the big board on a classroom
+wall. All of it is in English and in Turkish. Seventeen chapters, a dozen bosses (not all of
 them want a fight), a sofa for everyone you take in on the way, and an endless mode for afterwards. It is a quiet game: trouble
 keeps to its own places, there are benches, and most evenings nothing is chasing you.
 
 It saves by itself, at every lamp you light. Once it has been opened it also plays without a connection (the music needs one).
-There is a ledger of thirty small deeds, fifty keepsakes, eight hats for her to wear, and a camera in the pause menu.
+There is a ledger of small deeds, fifty keepsakes that end up on a shelf, a peg for every hat she could be wearing, and a
+camera in the pause menu.
+
+And there is **tonight's round**: a small neighbourhood with fourteen lamps in it, somewhere else every night, and the same one for
+everybody. It takes about four minutes. Do it seven nights running and somebody puts a new hat on the pegs.
 
 ## Pictures
 
@@ -52,18 +57,21 @@ a ladder, and a draught.
 
 ## Controls
 
-| | Computer | Phone |
-|---|---|---|
-| Walk / run | WASD, Shift | Left thumb, push further to run |
-| Look | Mouse | Right thumb |
-| Hit | Left click | Pole |
-| Ward (hold) | Right click | Dome |
-| Roll | Space | Arrow |
-| Flame / change flame | F / Q | Flame / small button |
-| Tell Tuppence to stay or come | C | Hand |
-| Everything else | E | Tap the prompt |
+It asks once what you are playing on, and you can change your mind under the menu.
 
-Gamepads work too.
+| | Computer | Phone | Gamepad (Xbox / PlayStation) | Big board |
+|---|---|---|---|---|
+| Walk / run | WASD, Shift | Left thumb, push further to run | Left stick, push it all the way | Touch the ground. Twice to run |
+| Look | Mouse | Right thumb | Right stick | A sweep of the hand |
+| Hit | Left click | Pole | X or RT / □ or R2 | Touch whoever it is |
+| Ward (hold) | Right click | Dome | LT / L2 | Touch Latch: once for up, once for down |
+| Roll | Space | Arrow | A / ✕ | Arrow |
+| Flame / change flame | F / Q | Flame / small button | RB, LB / R1, L1 | Flame / small button |
+| Tell Tuppence to stay or come | C | Hand | B / ○ | |
+| Everything else | E | Tap the prompt | Y / △ | Touch the thing itself |
+
+On the big board everything is one finger, one touch at a time, and the few buttons there are come along with your hand, so nobody
+has to stand with their arms out.
 
 ## Working on it
 
@@ -78,6 +86,8 @@ npm run dev        # builds and serves on http://localhost:8080
 - `tools/blender` every model, as Blender scripts (`npm run models`, needs `pip install bpy`)
 - `tools/textures.py`, `tools/audio` every texture, and how the recorded music and sounds were cut for the game (credits in `LICENSE-ASSETS.md`)
 - `tools/test` a bot that plays the whole story: `npm run play 0 31` (and takes pictures of it: `stills.mjs`)
+- `src/lang` every sentence in Turkish, next to the English one. `node tools/test/lang.mjs` finds the ones that are missing
+- `tools/test/finger.mjs` plays a chapter with one simulated finger
 - `docs/DESIGN.md` the world, the people, the rules
 
 Pushing to `main` publishes the site.

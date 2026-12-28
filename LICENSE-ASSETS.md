@@ -41,7 +41,7 @@ isaiah658 (Ambient Bird Sounds), PagDev (Fireplace Sound Loop), Swamp Environmen
 Bells, harp, music box and choir notes: FluidR3 GM by Frank Wen, rendered by Benjamin Gleitzman (midi-js-soundfonts), CC BY 3.0.
 
 ## Fonts
-IM Fell English, IM Fell English SC (Igino Marini) and Pirata One (Rodrigo Fuenzalida, Nicolas Massi), SIL Open Font License 1.1.
+IM Fell English, IM Fell English SC (Igino Marini) and Pirata One (Rodrigo Fuenzalida, Nicolas Massi), SIL Open Font License 1.1. The files ending in `-tr` hold the Turkish letters (ğ ş ı İ and their capitals) made for this game from the same fonts, under the same licence.
 
 ## Code
 three.js: MIT. meshoptimizer: MIT.

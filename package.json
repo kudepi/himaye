@@ -27,6 +27,8 @@
     "@fontsource/metamorphous": "^6.0.0",
     "@fontsource/pirata-one": "^6.0.0",
     "@gltf-transform/cli": "^4.5.1",
+    "acorn": "^8.19.2",
+    "acorn-walk": "^8.3.5",
     "playwright-core": "^1.66.1"
   }
 }

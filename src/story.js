@@ -63,8 +63,27 @@ export const KEEPS={
   spare:['A spare mantle','Every lamplighter carries one. He has had this one eleven years and never told anybody what size it was.'],
   round:['The round','A bit of card with every lamp in Morrow on it, in order. The last line is new. It says: “Her.”'],
   penny:['A penny','One side is a crown. The other side has been rubbed until it is only warm.'] };
+// What somebody says when you take one of them down off the shelf.
+export const SHELF={
+  mitten:[['Tuppence','It fits. It fits the snail better.']], slate:[['brack','She went up the hill.']], tooth:[['snib','It’s not mine. Mine are all in. Look.'],['snib','…That one’s only resting.']],
+  reedboat:[['yngperch','He’s the captain. You can tell by the way he’s not doing anything.']], whistle:[['Tuppence','It’s a very GOOD note.']], hook:[['eldperch','Mine.'],['yngperch','Mine.']],
+  hymnal:[['ledger','He cut out number one hundred and four. It was a very dull hymn. I think he chose well.']], button:[['snib','I’ll look after that.'],['Latch','It’s looked after.']], list:[['Tuppence','Who’s Me?'],['Latch','Whoever was holding the pencil.']],
+  cup:[['dunmore','I have had a bath in something not much larger.']], tally:[['Tuppence','She’s one short.'],['Latch','I know.']], boot:[['marian','That’s my bow.'],['marian','…Put it back straight.']],
+  shell:[['Tuppence','It says mind the step. There isn’t a st— ow.']], kite:[['olm','The other end is perfectly all right. I had a letter from it.']], lens:[['olm','I have been seeing the other half of everything for years. We ought to compare.']],
+  thimble:[['snib','That’s a good bucket.']], crumbs:[['brack','Whoever swept them up meant well. It’s how most things happen.']], drawing:[['Latch','She’s got the lamp right.']],
+  key:[['marian','I tried every door. It wasn’t that sort of locked.']], blanket:[['marian','She did the last corner by herself. You can see where she got cross with it.']], token:[['snib','I’m tall enough NOW.'],['Tuppence','Stand up, then.'],['snib','I am stood up.']],
+  coconut:[['dunmore','I have gone into battle in worse.']], fish2:[['yngperch','He’s doing very well. He’s got a pond.']], fly:[['eldperch','That’s my cardigan.'],['yngperch','Then it’s caught something.']],
+  licence:[['eldperch','We’re not legal.'],['yngperch','We’re not anything.']], egg:[['brack','Don’t.'],['snib','I wasn’t.']], needle:[['Latch','I’ll finish it. As soon as I know what it was.']],
+  ticket:[['brack','I wore the green.']], sugar:[['Latch','There’s a tooth missing out of that bite. Same place as yours.'],['Tuppence','…That was the HORSE.']], earplug:[['Tuppence','It’s an earplug.'],['ledger','I beg your pardon?']],
+  setlist:[['ledger','They did play something slow, in the end. I stood quite near it.']], ear:[['ledger','That was me. On Thursdays.']], score:[['snib','What do you spend it on?'],['olm','One doesn’t. One merely has it.']],
+  heart:[['Tuppence','It’s still going. Put it near the fire.']], door8:[['Tuppence','I looked. There’s another one behind that. And then there’s a cupboard.']], visor:[['dunmore','Nine of them. Nobody said.'],['brack','He’s eaten NOW.']],
+  glove:[['dunmore','I should know that hand. No. It will come to me.']], wax13:[['dunmore','They kept my place.'],['dunmore','I was only ever in the hall.']], collar:[['snib','Who’s Good?'],['Latch','Everybody was, to him.']],
+  boots:[['Latch','You tie them together so neither of them gets lost on its own.']], halfsong:[['marian','I know the top line.'],['Latch','I know you do.']], fare:[['Tuppence','Can we keep it for coming BACK?']],
+  comb:[['marian','Sit still.'],['Tuppence','I AM sitting— ow.']], peg:[['brack','I know how he feels.']], feather:[['Tuppence','You let go of it and it has a think.']],
+  moment:[['olm','Do not shake it. That is somebody’s afternoon.']], crust:[['Tuppence','I was going to eat them. I was only looking at them first.']], spare:[['Tuppence','What size is it?'],['Latch','Yours.']],
+  round:[['ledger','That is not how one writes up a round.'],['Latch','It’s how you do that one.']], penny:[['marian','Don’t spend it.'],['Latch','No.']] };
 // On the pegs in the Late House: [id, name, what she says about it, from which chapter on]
-export const HATS=[['pan','The saucepan','It’s a helmet. I’ve told you.',0],['colander','The colander','It’s got holes in, so I can think.',1],['bucket','The bucket','I can hear the sea. No. That’s me.',3],['teapot','The teapot','Don’t tip me up. I’m full.',5],['cone','A Snuffer’s hat','He dropped it. He can come and ask for it.',5],['flowerpot','The flowerpot','It’s still alive, so I have to walk nicely.',9],['crown','The paper crown','You don’t have to bow. You can if you want to.',9],['shade','The lampshade','The quiet one lent it to me. She told me to mind the bobbles.',11]];
+export const HATS=[['pan','The saucepan','It’s a helmet. I’ve told you.',0],['colander','The colander','It’s got holes in, so I can think.',1],['bucket','The bucket','I can hear the sea. No. That’s me.',3],['teapot','The teapot','Don’t tip me up. I’m full.',5],['cone','A Snuffer’s hat','He dropped it. He can come and ask for it.',5],['flowerpot','The flowerpot','It’s still alive, so I have to walk nicely.',9],['crown','The paper crown','You don’t have to bow. You can if you want to.',9],['shade','The lampshade','The quiet one lent it to me. She told me to mind the bobbles.',11],/* these have to be earned: 99 means nobody just gives it to you */['nightcap','The nightcap','It’s for people who are up.',99],['beacon','The lighthouse','Ships can see me. I’ve had two already.',99],['moon','The moon','I’m only minding it.',99],['kitten','The kitten','Don’t look at it. It thinks it’s hiding.',99],['diver','The top of a diver','It still smells of the bottom.',99],['guard','The guard’s cap','Tickets, please. …I’ve always wanted to say that.',99],['bobble','The woolly hat','Somebody knitted it. You can tell. It’s got a mistake in, for luck.',99],['topper','The top hat','I can’t see. But everybody can see ME.',99]];
 // The ledger: [title, what it was, progress, how many]
 export const DEEDS={
   lit:['A lit road','Light forty lamps.',s=>s.lamps||0,40],
@@ -83,6 +102,9 @@ export const DEEDS={
   shut:['Hold on','Do not turn the winch.'],
   whole:['The lamp never went out','Go from the first lamp to the winch without falling once.'],
   cruel:['Unkind nights','Turn the winch on the hardest setting.'],
+  round1:['Home before anybody noticed','Finish a nightly round.'],
+  round4:['Not a thing left undone','All four lamps on one round.'],
+  round7:['A week of evenings','Seven rounds, seven nights running.'],
   long:['The Long Night','Last ten waves.',s=>s.best||0,10],
   photo:['Hold still','Take a picture.'],
   crown:['It was about the crown','Win the thing with the teeth, fair and square, at the fair.'],
@@ -96,7 +118,7 @@ export const DEEDS={
   ladder:['The fare home','Count all hundred and thirteen.'],
   draught:['A moment','Let the Weather breathe out.'],
   sun:['Morning, Marigold','Light the last lamp.'],
-  hats:['A hat for all weathers','Try on everything that has ever hung on the pegs.',s=>(s.hats||[]).length,7] };
+  hats:['A hat for all weathers','Try on everything that has ever hung on the pegs.',s=>(s.hats||[]).filter(h=>(HATS.find(q=>q[0]===h)||[0,0,0,99])[3]<99).length,7] };
 export const UPS=[ {id:'glass',name:'Thicker glass',desc:['Wider ward. Costs less oil to hold.']},{id:'arm',name:'A steadier arm',desc:['The pole hits harder.']},{id:'wick',name:'Longer wick',desc:['Flames burn hotter and hold longer.']},{id:'coat',name:'Mend the coat',desc:['You can take more of a beating.']},{id:'flask',name:'Bigger flask',desc:['Carry more oil.']} ];
 export const COST=[16,34,58];
 export const TIPS=['Raise the ward just as the blow lands. It hurts them more than it helps you, which is saying something.','Snuffers want her, not you. Hit the one that has her and he will drop her.','A lamp you light stays lit. Fight near it and your oil comes back.','Proctors are all front. Get round the back, or make them miss.','Drips are only cold. They are still going to burn you.','She will stand behind you if you let her. Let her.','Three hits. The third one means it.','Rime first, then the pole. Frozen things break.','Tallow buys nothing in the dark. Spend it at a waylamp.','If you cannot see it and it is breathing, use the violet.'];

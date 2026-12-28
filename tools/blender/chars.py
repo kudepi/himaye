@@ -90,6 +90,11 @@ def latch():
     h=elder_head(1.545,1.08,1.35); p.append(B(h,'head')); p+=eyes(1.545,1.08); p+=beard(1.545,.24,.055,1.08,(.86,.86,.95))
     p+=hat(1.765,b,.37,.66,tintc=(.15,.17,.22),bandtint=(.62,.14,.1),seed=1); p+=boots(b); p+=legs(b); finish_char('latch',p,b)
 
+def split_(o,f):
+    a=dup(o); b=o
+    for q,keep in ((a,True),(b,False)):
+        bm=bmesh.new(); bm.from_mesh(q.data); bmesh.ops.delete(bm,geom=[x for x in bm.faces if f(x.calc_center_median())!=keep],context='FACES'); bm.to_mesh(q.data); bm.free()
+    return a,b
 def tuppence():
     b=hbones(1.04,.185,.95,hem=.2,hemz=.3,extra={'braid1':((0,.12,.86),(0,.17,.74),'head'),'braid2':((0,.17,.74),(0,.18,.58),'braid1'),'capeB':((0,.1,.8),(0,.2,.36),'chest')}); p=[]
     p.append(B(cutz(robe([(.165,.5),(.13,.64),(.125,.74),(.11,.81),(.055,.86)],'cloth',22,.35,7,.05,tintc=(.92,.88,.86),seed=1,noise_=.004),.57),'hips','spine','chest',p=3.4))
@@ -147,6 +152,47 @@ def tuppence():
     X['x_shade']=sh
     # a snuffer's cone. He was not using it
     X['x_cone']=[B(lathe([(.132,zz-.012),(.15,zz-.014),(.154,zz-.006),(.142,zz+.004),(.112,zz+.1),(.066,zz+.24),(.026,zz+.345),(.0,zz+.352)],22,'brass',.3),'head'),B(lathe([(.1445,zz+.01),(.15,zz+.013),(.1465,zz+.03),(.14,zz+.03)],22,'copper',.3),'head'),B(tube([(-.0,.0,zz+.35),(-.03,0,zz+.385),(0,0,zz+.42),(.03,0,zz+.385),(0,0,zz+.35)],[.006]*5,6,14,'brass',.1),'head')]
+    # a nightcap, for people who are up
+    nc=[B(tint(tube([(0,.004,zz-.012),(0,.006,zz+.05),(.004,.012,zz+.125),(.03,.035,zz+.19),(.085,.07,zz+.2),(.15,.095,zz+.13),(.178,.1,zz+.02),(.18,.1,zz-.05)],[.141,.138,.118,.086,.066,.05,.036,.022],16,22,'cloth',.24,mod=lambda a,t:1+.05*math.sin(t*46+a)*(1-t*.4)),(.62,.78,1.7)),'head')]
+    nc.append(B(tint(lathe([(.138,zz-.02),(.152,zz-.022),(.157,zz-.002),(.152,zz+.018),(.138,zz+.022)],22,'hair',.07,lambda a,t,r,q:(r*(1+.03*math.sin(a*13)),q)),(1.7,1.65,1.6)),'head')); nc.append(B(tint(rough(prim('ico','hair',(.181,.1,zz-.085),(.078,.078,.078),ts=.08,sub=2),.009,30,2),(1.7,1.65,1.6)),'head')); X['x_nightcap']=nc
+    # a lighthouse. It is a small one
+    lh=[B(tint(lathe([(.138,zz-.014),(.146,zz-.012),(.144,zz+.012),(.126,zz+.014),(.112,zz+.07)],20,'rock',.2),(1.0,1.0,1.15)),'head')]
+    for k in range(5): z0=zz+.055+k*.052; r0=.108-k*.0095; lh.append(B(tint(lathe([(r0,z0),(r0-.0095,z0+.052)],20,'plaster',.4),(1.5,.24,.18) if k%2==0 else (1.5,1.45,1.4)),'head'))
+    lh+=[B(lathe([(.055,zz+.314),(.092,zz+.312),(.094,zz+.322),(.05,zz+.324)],18,'iron',.2),'head'),B(prim('cyl','glow_amber',(0,0,zz+.352),(.078,.078,.056),(0,0,0),.1,seg=10),'head'),B(tint(lathe([(.062,zz+.378),(.058,zz+.386),(.024,zz+.42),(.008,zz+.432),(.0,zz+.45)],14,'copper',.2),(1.2,.4,.3)),'head')]
+    for k in range(8): a=k*pi/4; lh.append(B(tube([(.041*math.sin(a),.041*math.cos(a),zz+.322),(.041*math.sin(a),.041*math.cos(a),zz+.382)],[.004,.004],4,2,'iron',.1),'head')); lh.append(B(tube([(.088*math.sin(a),.088*math.cos(a),zz+.32),(.088*math.sin(a),.088*math.cos(a),zz+.352)],[.003,.003],4,2,'iron',.1),'head'))
+    lh.append(B(tube([(.088*math.sin(k*pi/8),.088*math.cos(k*pi/8),zz+.352) for k in range(17)],[.0034]*17,4,32,'iron',.1),'head')); lh+=[B(prim('box','eye_dark',(0,-.108+.0095*2,zz+.17),(.02,.012,.03),(0,0,0),.1),'head'),B(tint(prim('box','planks',(.0,-.117,zz+.05),(.04,.02,.062),(0,0,0),.1),(.3,.5,1.1)),'head')]; X['x_beacon']=lh
+    # the moon, on a band. She says she is minding it
+    n=26; vs=[];fs=[]
+    for y,sg in ((-.017,0),(.017,1)):
+        for k in range(n+1): a=-pi*.72+k*pi*1.44/n; vs.append((.135*math.sin(a)*1.0-.012,y*(1-.0*k),.135*-math.cos(a)))
+        for k in range(n+1): a=-pi*.72+k*pi*1.44/n; vs.append((.118*math.sin(a)*.93-.012,y,-.118*math.cos(a)*.86+.036*(1)))
+    m1=n+1
+    for k in range(n):
+        fs+=[(k,k+1,m1+k+1,m1+k),(2*m1+k+1,2*m1+k,3*m1+k,3*m1+k+1),(k+1,k,2*m1+k,2*m1+k+1),(m1+k,m1+k+1,3*m1+k+1,3*m1+k)]
+    mo=mk('moon',vs,fs,'glow_moon',smooth=False); fixn(mo); boxuv(mo,.2); mo=xf(mo,(0,.0,0),(0,-pi/2-.35,0)); X['x_moon']=[B(xf(mo,(0,.006,zz+.262)),'head'),B(tint(lathe([(.128,zz+.01),(.1335,zz+.012),(.1335,zz+.034),(.128,zz+.036)],22,'velvet',.2),(.35,.3,1.2)),'head'),B(tube([(0,.006,zz+.1),(0,.006,zz+.15)],[.007,.006],6,3,'brass',.1),'head'),B(tint(lathe([(.126,zz+.02),(.11,zz+.075),(.06,zz+.112),(.0,zz+.12)],20,'velvet',.3),(.22,.2,.75)),'head')]+[B(prim('ico','glow_moon',(sx,-.133+abs(sx)*.42,zz+zq),(q,q*.4,q),(0,pi/4,0),.1,sub=0),'head') for sx,zq,q in ((.062,.066,.02),(-.05,.08,.016),(.004,.058,.013))]
+    # a kitten. It was there when she woke up
+    kc=(1.5,1.42,1.3); kd=(.62,.6,.66); kb=blob([sph((.0,.03,zz+.128),.088,(1.22,1.05,.62)),sph((.058,-.052,zz+.122),.05,(1.1,1,.92)),caps((-.05,-.03,zz+.11),(.02,-.09,zz+.102),.024,.02),caps((.062,-.05,zz+.15),(.044,-.05,zz+.178),.02,.006),caps((.088,-.046,zz+.148),(.1,-.04,zz+.176),.02,.006)],.0085,900,'hair',.16,2,noise_=.002)
+    sp=lambda q:math.sin(q.x*70+q.y*22)>.42 and q.z>zz+.12; ka,kk=split_(kb,sp); X['x_kitten']=[B(tint(ka,kd),'head'),B(tint(kk,kc),'head'),B(tint(tube([(-.085,.05,zz+.115),(-.118,-.0,zz+.1),(-.09,-.075,zz+.092),(-.02,-.108,zz+.09),(.04,-.112,zz+.092)],[.02,.02,.019,.017,.01],8,16,'hair',.12),kd),'head'),B(tint(prim('sph','skin',(.066,-.103,zz+.117),(.013,.009,.009),ts=.1,seg=6),(1.4,.6,.6)),'head')]+[B(tint(tube([(.066+sx*.013,-.1,zz+.133),(.066+sx*.022,-.101,zz+.129),(.066+sx*.031,-.094,zz+.133)],[.0018]*3,4,6,'hair',.1),(.12,.08,.1)),'head') for sx in (-1,1)]
+    # the top of a diving helmet
+    dv=[B(lathe([(.14,zz-.012),(.158,zz-.012),(.16,zz-.002),(.15,zz+.008),(.148,zz+.05),(.138,zz+.1),(.105,zz+.15),(.055,zz+.174),(.0,zz+.18)],26,'copper',.3),'head'),B(tint(lathe([(.136,zz-.01),(.134,zz+.05),(.0,zz+.15)],18,'copper',.3,face='in'),(.35,.3,.3)),'head')]+[B(prim('sph','brass',(.157*math.sin(k*pi/6),-.157*math.cos(k*pi/6),zz-.005),(.016,.016,.016),ts=.1,seg=6),'head') for k in range(12)]
+    for a in (0,pi*.5,-pi*.5): c,si=math.cos(a),math.sin(a); q=lathe([(.03,0),(.05,.004),(.052,.02),(.042,.026),(.036,.018)],16,'brass',.1); dv.append(B(xf(xf(q,(0,0,.128),(pi*.36,0,0)) if False else xf(q,(0,0,0),(pi/2-.35,0,0)),(.136*si,-.136*c,zz+.078),(0,0,a)),'head')); g_=prim('sph','glow_ice',(0,0,0),(.074,.03,.074),(0,0,0),.1,seg=12); dv.append(B(xf(xf(g_,(0,0,0),(-.35,0,0)),(.137*si,-.137*c,zz+.08),(0,0,a)),'head'))
+    dv+=[B(tube([(0,.0,zz+.175),(0,.0,zz+.215)],[.016,.013],8,3,'brass',.1),'head'),B(prim('cyl','brass',(0,0,zz+.218),(.05,.05,.01),(0,0,0),.1,seg=8),'head'),B(tint(tube([(.03,.12,zz+.12),(.06,.185,zz+.12),(.08,.22,zz+.02),(.07,.21,zz-.1),(.06,.2,zz-.2)],[.017,.0155,.0155,.0155,.014],7,20,'velvet',.1,mod=lambda a,t:1+.1*math.sin(t*120)),(.5,.16,.12)),'head')]; X['x_diver']=dv
+    # a railway cap
+    rc=[B(tint(lathe([(.128,zz-.006),(.134,zz-.004),(.133,zz+.045),(.14,zz+.075),(.152,zz+.098),(.146,zz+.108),(.0,zz+.116)],26,'velvet',.3,lambda a,t,r,q:(r,q+.022*math.cos(a)*min(1,max(0,(q-zz-.03)/.05)))),(.26,.36,.95)),'head'),B(tint(lathe([(.1345,zz+.004),(.1385,zz+.006),(.1385,zz+.036),(.1345,zz+.038)],26,'cloth',.2),(1.3,.18,.14)),'head'),B(tube([(.137*math.sin(a),-.137*math.cos(a),zz+.043-.004*math.cos(a*2)) for a in [-1.5+i*.25 for i in range(13)]],[.006]*13,5,26,'brass',.1),'head')]
+    vz=[];vf=[];uvz=[]
+    for i in range(15):
+        a=-1.0+i*2.0/14
+        for j,(r,dz) in enumerate(((.131,.006),(.165,-.004),(.197,-.026))): k=1-.32*(abs(a)/1.0)**2; rr=.131+(r-.131)*k; vz.append((rr*math.sin(a),-rr*math.cos(a),zz+dz)); uvz.append((i*.05,j*.05))
+    for i in range(14):
+        for j in range(2): q=i*3+j; vf.append((q,q+3,q+4,q+1))
+    vv=mk('peak',vz,vf,'velvet',uvz); mod(vv,'SOLIDIFY',thickness=.008,offset=0); rc+=[B(tint(vv,(.1,.1,.14)),'head'),B(prim('sph','brass',(0,-.147,zz+.066),(.05,.014,.04),(-.25,0,0),.1,seg=12),'head'),B(tint(prim('box','glow_amber',(0,-.154,zz+.067),(.012,.008,.02),(-.25,0,0),.1),(1,1,1)),'head')]+[B(prim('sph','brass',(sx*.134,-.04,zz+.028),(.02,.02,.02),ts=.1,seg=8),'head') for sx in (-1,1)]; X['x_guard']=rc
+    # somebody knitted this
+    wb=[B(tint(lathe([(.126,zz+.018),(.1385,zz+.022),(.141,zz+.07),(.128,zz+.118),(.09,zz+.158),(.04,zz+.178),(.0,zz+.182)],36,'cloth',.13,lambda a,t,r,q:(r*(1+.026*math.sin(a*18)),q)),(1.35,.2,.17)),'head'),B(tint(lathe([(.128,zz-.03),(.15,zz-.032),(.156,zz-.004),(.152,zz+.03),(.136,zz+.034)],36,'cloth',.1,lambda a,t,r,q:(r*(1+.034*math.sin(a*18)),q)),(1.6,1.5,1.35)),'head'),B(tint(lathe([(.1425,zz+.058),(.1455,zz+.064),(.1425,zz+.086),(.1385,zz+.09)],36,'cloth',.1,lambda a,t,r,q:(r*(1+.026*math.sin(a*18)),q)),(1.6,1.5,1.35)),'head'),B(tint(rough(prim('ico','hair',(0,.004,zz+.215),(.11,.11,.1),ts=.1,sub=3),.012,34,5),(1.7,1.6,1.45)),'head')]
+    for sx in (-1,1): wb+=[B(tint(tube([(sx*.139,.005,zz-.02),(sx*.137,-.0,z+.07),(sx*.118,-.02,z+.02)],[.042,.036,.014],8,8,'cloth',.1,.42),(1.35,.2,.17)),'head'),B(tint(tube([(sx*.119,-.02,z+.026),(sx*.122,-.05,z-.07),(sx*.105,-.085,z-.15)],[.007,.0065,.006],5,10,'cloth',.05),(1.6,1.5,1.35)),'head'),B(tint(rough(prim('ico','hair',(sx*.104,-.087,z-.165),(.036,.036,.036),ts=.08,sub=2),.004,40,sx+2),(1.7,1.6,1.45)),'head')]
+    X['x_bobble']=wb
+    # a top hat with an opinion
+    th=[B(tint(lathe([(.122,zz-.006),(.15,zz+.0),(.2,zz+.006),(.214,zz+.018),(.21,zz+.022),(.15,zz+.012),(.127,zz+.014)],30,'velvet',.3,lambda a,t,r,q:(r,q+.03*abs(math.sin(a))*max(0,(r-.13)/.08))),(.17,.15,.26)),'head'),B(tint(lathe([(.127,zz+.01),(.122,zz+.05),(.116,zz+.13),(.119,zz+.21),(.131,zz+.258),(.124,zz+.266),(.0,zz+.262)],28,'velvet',.3,lambda a,t,r,q:(r*math.sin(a)+.05*max(0,(q-zz)/.26)**2,-r*math.cos(a),q+.012*math.sin(a*2)*t)),(.17,.15,.26)),'head'),B(tint(lathe([(.1265,zz+.016),(.131,zz+.018),(.127,zz+.062),(.1225,zz+.064)],28,'cloth',.2,lambda a,t,r,q:(r*math.sin(a)+.05*max(0,(q-zz)/.26)**2,-r*math.cos(a),q)),(1.3,.16,.22)),'head')]
+    th+=[B(tint(tube([(.118,-.05,zz+.04),(.142,-.06,zz+.13),(.165,-.045,zz+.21),(.215,-.01,zz+.245)],[.006,.03,.034,.004],6,14,'hair',.1,.25),(1.6,1.5,1.7)),'head'),B(prim('sph','brass',(.121,-.056,zz+.042),(.03,.03,.03),ts=.1,seg=8),'head'),B(tint(prim('box','paper',(-.08,-.1,zz+.075),(.062,.004,.044),(.0,.12,-.66),.1),(1.3,1.25,1.1)),'head')]; X['x_topper']=th
     # one boot too big, one sock
     for n,sx in (('L',1),('R',-1)): p.append(B(tint(tube([b['leg'+n][0],b['leg'+n][1],V(b['shin'+n][1])],[.042,.034,.028],7,6,'skin',.2),(1.15,1.05,1.02)),'leg'+n,'shin'+n))
     f=V(b['footR'][0]); bt=blob([caps((f.x,f.y,.17),(f.x,f.y+.01,.05),.05,.046),caps((f.x,f.y+.02,.035),(f.x,f.y-.12,.04),.044,.052)],.014,260,'velvet',.25); p.append(B(tint(bt,(.36,.2,.12)),'shinR','footR'))

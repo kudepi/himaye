@@ -17,7 +17,7 @@ const DEF={ // tex, shininess, specular strength, bump, rim, extra
   carpet:[8,.08,.9,.3],tapestry:[8,.1,.8,.3],stained:[60,.6,.3,.3]
 };
 const EMIS={capblue:.5,gill:.28,stained:.9}; const ARR=Object.keys(DEF);
-const EYES={eye_amber:0xffb02e,eye_orange:0xff8a1e,eye_blue:0x5cb8ff,eye_red:0xff2a1a,eye_violet:0xb060ff,eye_green:0x5cff7a,eye_white:0xf4efe6,eye_dark:0x05040a,glow_amber:0xffa83a,glow_violet:0xa050ff,glow_blue:0x3a7cff,glow_green:0x54ff70,glow_red:0xff3018,glow_pink:0xff4fa8,win_amber:0xffa030,win_red:0xff3a14};
+const EYES={eye_amber:0xffb02e,eye_orange:0xff8a1e,eye_blue:0x5cb8ff,eye_red:0xff2a1a,eye_violet:0xb060ff,eye_green:0x5cff7a,eye_white:0xf4efe6,eye_dark:0x05040a,glow_amber:0xffa83a,glow_violet:0xa050ff,glow_blue:0x3a7cff,glow_green:0x54ff70,glow_red:0xff3018,glow_pink:0xff4fa8,win_amber:0xffa030,win_red:0xff3a14,glow_moon:0xe2eaff,glow_ice:0x8fdcff,glow_sun:0xffd25a,glow_white:0xfff2d8};
 let TEX={}; export function setTextures(t){TEX=t;}
 export const tex=n=>TEX[n];
 function patch(m,p){

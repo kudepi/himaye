@@ -14,6 +14,8 @@ export async function loadCore(onp=()=>{}){ let n=0; const all=[MeshoptSimplifie
     loadGLB('assets/models/props.glb').then(g=>{ for(const c of [...g.scene.children]) registerProp(c); }),
     loadGLB('assets/models/chars.glb').then(g=>{ for(const c of [...g.scene.children]) A.chars[c.name]=c; })];
   all.forEach(p=>p.then(()=>onp(++n/all.length))); await Promise.all(all); setTextures(A.tex); }
+/** models that only one place needs: fetched when somebody goes there */
+const packs={}; export const loadPack=n=>packs[n]||(packs[n]=loadGLB(`assets/models/${n}.glb`).then(q=>{ for(const c of [...q.scene.children]){ let sk=0; c.traverse(m=>{ if(m.isSkinnedMesh)sk=1; }); if(sk)A.chars[c.name]=c; else registerProp(c); } }).catch(e=>{ delete packs[n]; throw e; }));
 export function registerProp(node){ const parts=[]; node.updateMatrixWorld(true); node.traverse(m=>{ if(m.isMesh){ let g=m.geometry; g=dequant(g,m.matrixWorld); parts.push({mat:m.material.name.split('.')[0],geo:g}); } }); A.props[node.name]=parts; }
 function dequant(g,M){ const o=new THREE.BufferGeometry(); for(const [k,n] of [['position',3],['normal',3],['uv',2],['color',4]]){ const a=g.attributes[k]; if(!a){ if(k==='color'){const f=new Float32Array(g.attributes.position.count*4).fill(1); o.setAttribute(k,new THREE.BufferAttribute(f,4));} continue;} const f=new Float32Array(a.count*n); for(let i=0;i<a.count;i++)for(let j=0;j<n;j++)f[i*n+j]=j<a.itemSize?a.getComponent(i,j):1; o.setAttribute(k,new THREE.BufferAttribute(f,n)); } o.setIndex(new THREE.BufferAttribute(new Uint32Array(g.index.array),1)); o.applyMatrix4(M); return o; }
 /** movable copy of a prop with dynamic lighting */

@@ -1,5 +1,6 @@
-import {build} from 'esbuild'; import fs from 'fs'; import path from 'path'; import {createHash} from 'crypto';
+import {build} from 'esbuild'; import fs from 'fs'; import path from 'path'; import {createHash} from 'crypto'; import {pack} from './lang.mjs';
 const dev=process.argv.includes('--dev'),out='dist'; if(!dev)fs.rmSync(out,{recursive:true,force:true}); fs.mkdirSync(out,{recursive:true});
+pack();
 // a fingerprint for every file in assets/
 const files={}; const walk=d=>{ for(const f of fs.readdirSync(d,{withFileTypes:true})){ const p=d+'/'+f.name; if(f.isDirectory())walk(p); else files[p]=createHash('sha1').update(fs.readFileSync(p)).digest('hex').slice(0,8); } }; walk('assets');
 const at=p=>files[p]?`${p}?h=${files[p]}`:p, stamp=s=>s.replace(/assets\/[\w./-]+\.\w+/g,at);
