@@ -79,6 +79,26 @@ out. Miss Plumb did not. She has kept one lamp lit under the sea and written the
 - Margaret is the fish. She is not the harbour light. She would like to be.
 - Nobody drowns. If there is nothing under him, Tuppence has got the other end.
 
+**The Last Train** (new road 2: `train.js`, `sleeping.js`, `mail.js`, `roof.js`, `engine.js`, `atlast.js`; what is shared is in
+`src/game/rail.js`, the Teeth and the fire in `src/game/bosses3.js`). It runs once, on the last night of the year. On board it is one
+minute to twelve and has been for a long time: the driver got down to look at something and told the fire to keep her going till he was
+back. The fire thinks that stopping is the same as going out. Nobody has got off since.
+
+| part | where | how it plays |
+|---|---|---|
+| Request Stop | a platform in the garden the Late House has not got | show a light |
+| Third Class | three carriages, wood going past the windows | light the gas; stand among the cases when the Inspector comes; what slides down a train on a hill |
+| The Sleeping Car | one bed, with weather | buttons to bounce on, sheep to send over a stile, a snore to walk into, the Teeth, the fortieth wink |
+| The Mail | everything written down and not sent | letters come to the flame they were written by; the ward keeps the draught off them |
+| Over the Top | the roof, a tunnel, the sea for a minute | keep off the side with the signal, get down for bridges, run |
+| The Engine | the tender and the firebox | shut four dampers and the fire gets smaller and more frightened; then hold the ward over it while she stops |
+| At Last | the terminus | light the lamps and the people who were waiting can be seen; one label, read out |
+
+- You do not put a fire out at night. You cover it. That is the oldest meaning of the ward (*couvre-feu*; in Turkish *küllemek*).
+- The back of the boy's label is blank. Latch reads it out anyway, and the Inspector reads it after him and says the same.
+- `LEFT LUGGAGE` is *EMANET* in Turkish: something you have been trusted with.
+- Tuppence's letter comes in March.
+
 ## Where trouble is allowed
 Enemies stand in **watches** and nowhere else: a black bell on a post, a cold fire, a clearing you can see from a distance
 (`src/game/camp.js`). They do not leave it for long, a cleared one stays cleared, and corridors, villages, beaches and ways back
@@ -92,7 +112,7 @@ are empty. Everything between watches is for walking, sitting, fishing and talki
 - Pegs in the Late House: eight hats for Tuppence, more of them after every chapter (the lampshade is a loan from the quiet one). Portraits use them too.
 - The seven: Biscuit (colander), Moll (paper crown), George (bucket), Pip (teapot), Nan (flowerpot), Wick (a Snuffer's hat), and the quiet one (lampshade, blue light).
   They follow the exact steps the player took. `Rope` and `Kid` in `src/levels/set.js`.
-- The ledger: thirty deeds, kept across new games. Pictures: the world stands still, the camera does not.
+- The ledger: small deeds, kept across new games. Pictures: the world stands still, the camera does not.
 - Nights setting (gentle, as they are, unkind). Losing the same fight again also softens it a little each time.
 
 ## Tech

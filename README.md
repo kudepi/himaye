@@ -15,7 +15,7 @@ them want a fight), a sofa for everyone you take in on the way, and an endless m
 keeps to its own places, there are benches, and most evenings nothing is chasing you.
 
 It saves by itself, at every lamp you light. Once it has been opened it also plays without a connection (the music needs one).
-There is a ledger of small deeds, fifty keepsakes that end up on a shelf, a peg for every hat she could be wearing, and a
+There is a ledger of small deeds, more than fifty keepsakes that end up on a shelf, a peg for every hat she could be wearing, and a
 camera in the pause menu.
 
 And there is **tonight's round**: a small neighbourhood with fourteen lamps in it, somewhere else every night, and the same one for
@@ -71,7 +71,19 @@ never pulled in. Four things to find, six pages of somebody's log, a hat.
 | ![A carousel still turning on the sea bed](docs/img/roundabout.jpg)<br>*Nobody told it either* | ![A very large lamp fish with a bow on its head, looking over the rail of a wreck at Latch](docs/img/harbourlight.jpg)<br>*That's Margaret as well* |
 | ![Latch kneeling in front of a small ball of old rope with eyes](docs/img/tangle.jpg)<br>*It is holding his sleeve* | ![A woman in an old diving dress next to a lit lamp room](docs/img/plumb.jpg)<br>*Miss Plumb, on shift* |
 
-Three more are not lit yet.
+**The Last Train.** It is the last night of the year, everybody in the Late House has fallen asleep waiting for it, and there is a station
+in the garden. The fare is two pennies. Tuppence *is* two pennies, so Latch has to travel as luggage. On board it is always one minute
+to twelve: forty-one passengers asleep, lamps going out from the back, an Inspector who cannot see luggage as long as it keeps still, a
+gentleman whose bed you could keep sheep on, letters nobody ever sent, a roof with a sign that says not to, a fire that thinks it will go
+out if it stops, and a boy with a label that says TO BE MET. Seven stations, four things to find, a hat.
+
+| | |
+|:---:|:---:|
+| ![A lit train standing at a small platform in a wood of giant mushrooms, under a full moon](docs/img/station.jpg)<br>*Request Stop* | ![A bed as big as a hillside, with sheep on the quilt and an enormous man asleep at the top of it](docs/img/bed.jpg)<br>*He booked all the beds* |
+| ![Violet letters flying round Latch like moths between walls of pigeonholes](docs/img/mail.jpg)<br>*They come to the light they were written by* | ![A train running along the sea under a very large moon](docs/img/sea.jpg)<br>*It is only for a minute* |
+| ![A tall man with a red signal lamp for a head standing on the roof of a train, and a low bridge coming up behind him](docs/img/roof.jpg)<br>*Inspectors do not duck* | ![Fireworks over the glass roof of a station, and a clock at twelve](docs/img/atlast.jpg)<br>*At Last* |
+
+Two more are not lit yet.
 
 ## Controls
 
@@ -88,8 +100,8 @@ It asks once what you are playing on, and you can change your mind under the men
 | Tell Tuppence to stay or come | C | Hand | B / ○ | |
 | Everything else | E | Tap the prompt | Y / △ | Touch the thing itself |
 
-On the big board everything is one finger, one touch at a time, and the few buttons there are come along with your hand, so nobody
-has to stand with their arms out.
+On the big board everything is one finger, one touch at a time. The few buttons there are sit in the bottom corner on the side you
+choose, small and faint while nothing is happening.
 
 ## Working on it
 
@@ -103,7 +115,7 @@ npm run dev        # builds and serves on http://localhost:8080
 - `src/render` the shader, sky, water, light, particles
 - `tools/blender` every model, as Blender scripts (`npm run models`, needs `pip install bpy`)
 - `tools/textures.py`, `tools/audio` every texture, and how the recorded music and sounds were cut for the game (credits in `LICENSE-ASSETS.md`)
-- `tools/test` a bot that plays the whole story: `npm run play 0 37` (and takes pictures of it: `stills.mjs`)
+- `tools/test` a bot that plays the whole story: `npm run play 0 44` (and takes pictures of it: `stills.mjs`)
 - `src/lang` every sentence in Turkish, next to the English one. `node tools/test/lang.mjs` finds the ones that are missing
 - `tools/test/finger.mjs` plays a chapter with one simulated finger
 - `docs/DESIGN.md` the world, the people, the rules

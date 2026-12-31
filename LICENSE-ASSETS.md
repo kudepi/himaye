@@ -33,12 +33,15 @@ Pieces were trimmed and levelled for the game (`tools/audio/licensed.py`).
 | The Last Lamp | Lightless Dawn, Black Vortex, At Rest |
 | Morning, credits | Eternal Hope, Skye Cuillin |
 | The End of the Line | With the Sea, Aquarium (Saint-Saëns), Shadowlands 1 - Horizon, Malicious, Enchanted Journey |
+| The Last Train | The Path of the Goblin King, Sheep May Safely Graze (BWV 208, Bach), Scheming Weasel, Dreamy Flashback, Iron Horse (Distressed), Industrial Revolution, Dreams Become Real |
 
 ## Sound effects
 Layered in `tools/audio/foley.py` from public domain (CC0) recordings on OpenGameArt:
 rubberduck (100 CC0 SFX, 100 CC0 SFX #2, 80 CC0 RPG SFX, 100 CC0 metal and wood SFX, 40 CC0 water / splash / slime SFX, 30 CC0 SFX loops),
 artisticdude (RPG Sound Pack), Kenney (50 RPG sound effects), StarNinjas (20 Sword Sound Effects), kdd (Different steps),
 isaiah658 (Ambient Bird Sounds), PagDev (Fireplace Sound Loop), Swamp Environment Audio, wind1.
+The Last Train: steam whistle (ulf), steam boiler loop, steam release sounds (XilliX), steamboat engine (aryansihan2004), sheep,
+80 CC0 creature SFX #1 and #2 (rubberduck), book flips (StarNinjas).
 Bells, harp, music box and choir notes: FluidR3 GM by Frank Wen, rendered by Benjamin Gleitzman (midi-js-soundfonts), CC BY 3.0.
 
 ## Fonts

@@ -154,6 +154,33 @@ def song(a,k=1.): return room(mix(glide('inst/choir_aahs__D4',[(t,r*.86*k) for t
 V('whale',lambda:song([(0,.72),(.9,.8),(2.1,1.5),(3.0,1.42),(4.6,.8),(6.2,.62)]),lambda:song([(0,1.3),(1.3,.82),(2.6,.78),(4.2,1.28),(5.2,1.62),(6.2,1.5)],.92),level=.2)
 V('bubbles',*[(lambda q:lambda:room(mix(*[L(w+f'bubble_0{1+(i+q)%3}',.8-.1*i,(.8+.17*((i*3+q)%4)),.0+i*.13+.05*((i+q)%2)) for i in range(5)]),.2,.8,3000))(q) for q in range(3)],level=.13)
 amb('under',lambda:mix(bed(38,L('wind3/w3',.8,.45,lo=300,ch=2)),bed(38,L(w+'loop_water_03',.55,.45,lo=520,ch=2)),bed(38,L(w+'loop_bubbles_1',.10,.7,lo=1500,ch=2)),room(spot(38,[(w+f'bubble_0{1+i%3}',1.2+i*2.7+(i*7%5)*.3,.3,.7+.12*(i%4),(-1)**i*.7) for i in range(13)]+[(k+'creak1',9,.16,.42,-.6),(k+'creak3',21,.14,.38,.5),(k+'creak2',32,.12,.4,.1)]),1.0,3.0,2200)))
+# ---- the last train: whistle, boiler, hisses, engine, sheep, sleepers and pages, all CC0 (see LICENSE-ASSETS.md)
+t='train/'; hs='hiss/steam hisses - Marker #'
+def joint(at,g=1.,pan=0.,r=1.): return [(m+'metal_hit_02',at,.30*g,.52*r,pan),(m+'wood_hit_03',at,.34*g,.5*r,pan),(m+'metal_hit_02',at+.17,.24*g,.5*r,pan),(m+'wood_hit_05',at+.17,.3*g,.48*r,pan)]
+def rails(d,per,g=1.,r=1.): return [q for i in range(int(d/per)) for q in joint(i*per+.02*(i*7%3),g*(.85+.15*(i%2)),(-1)**i*.18,r)]
+amb('train',lambda:mix(bed(36,L(t+'generator_loop',.5,.55,lo=420,ch=2)),bed(36,L('loops/rolling',.35,.6,lo=700,ch=2)),lp(room(spot(36,rails(36,1.5)),.35,1.1,1800),1500),room(spot(36,[(k+'creak1',3,.10,.6,-.5),(k+'creak3',11,.09,.55,.5),(k+'creak2',19,.10,.6,-.2),(k+'creak1',28,.08,.5,.6),(s+'glass_01',14.6,.05,.8,.3),(s+'glass_02',30.2,.05,.7,-.4)]),.5,1.4,2600)))
+amb('roof',lambda:mix(bed(36,L('wind1/w1',.95,1.0,ch=2)),bed(36,L('wind3/w3',.55,.8,ch=2)),bed(36,L(t+'steamboat_engine',.5,1.15,lo=1500,ch=2)),room(spot(36,rails(36,1.1,.8)),.3,.9,2400)))
+amb('engine',lambda:mix(bed(36,L('fire/fire',.9,.62,lo=2600,ch=2)),bed(36,L(t+'generator_loop',.6,.7,lo=900,ch=2)),bed(36,L(t+'steamboat_engine',.75,.72,lo=1200,ch=2)),room(spot(36,rails(36,1.8,.5,.8)+[(hs+'2',9,.12,.8,.6),(hs+'4',26,.12,.7,-.6)]),.5,1.8,2200)))
+V('toot',lambda:room(mix(L(t+'steam_whistle',1,.8),L(t+'steamwhistle_0',.6,.62,.05)),.5,3.4,3600),level=.2)
+V('toot_far',lambda:room(lp(mix(L(t+'steam_whistle',1,.72),L(t+'steamwhistle_0',.5,.56,.1)),1500),1.2,4.4,1600),level=.1)
+V('steam',*[(lambda i:lambda:room(L(hs+str(i),1,.9,d=2.2,fade=.7),.2,1.0,5200))(i) for i in (1,3,5)],level=.15)
+V('chuff',*[(lambda r0:lambda:mix(L(hs+'2',1,.7*r0,d=.42,fade=.3,lo=2600),L(s+'slam_04',.35,.5*r0,lo=500)))(r0) for r0 in (1.,.92,1.06)],level=.17)
+V('brake',lambda:room(mix(L(m+'metal_sheet_02',.5,.4,d=2.6,fade=1.2,lo=5200),L('loops/saw',.28,.42,d=3.2,fade=1.6,hi=700,lo=4200),L(hs+'4',.7,.8,.5,d=2.6,fade=1)),.4,2.0,4200),level=.17)
+V('punch',lambda:mix(L(m+'metal_close_01',.9,1.5,d=.3),L(s+'paper_02',.5,1.3,.02,d=.25)),level=.14)
+V('baa',lambda:room(L(t+'sheep_baa',1,.92),.12,.8),lambda:room(L(t+'sheep_baa',1,1.16),.12,.8),lambda:room(L(t+'sheep_baa',1,.78),.12,.8),level=.13)
+V('honk',lambda:room(mix(L('cre1/cute_05',1,.52),L(t+'sheep_baa',.5,1.7,.02,d=.3)),.12,.7),level=.14)
+V('snore_in',lambda:room(L('cre1/snore',1,.36,lo=1500),.3,1.8,1500),level=.17)
+V('snore_out',lambda:room(mix(L('cre2/snore_02',1,.4,lo=1300),L(s2+'air_01',.7,.45,.1)),.3,1.8,1700),level=.17)
+V('teeth',*[(lambda q:lambda:mix(*[L(f'{r}wood_0{1+(i+q)%5}',.8-.06*i,1.9+.12*((i+q)%3),i*.075,d=.1) for i in range(6)]))(q) for q in range(3)],level=.14)
+V('gnash',lambda:mix(L(m+'wood_hit_01',1,.8,d=.3),L(r+'item_stone_02',.8,.7),L(s+'dishes_02',.4,.8,.03,d=.4)),level=.2)
+V('boing',lambda:room(mix(L(s+'spring_03',.7,.6),L(k+'cloth2',.8,.6),L(s2+'air_03',.3,.8)),.12,.7),lambda:room(mix(L(s+'spring_05',.7,.62),L(k+'cloth4',.8,.6)),.12,.7),level=.15)
+V('letter',*[(lambda i:lambda:mix(L(f'flips/book_flip.{i}',1,1.25,d=.5),L(s+'paper_03',.3,1.4,.05,d=.3)))(i) for i in (1,4,7)],level=.12)
+V('post',lambda:mix(L(s+'paper_01',.8,1.2,d=.3),L(m+'metal_slam_01',.35,1.5,.12,d=.4)),level=.14)
+V('signal',lambda:room(mix(L(m+'metal_hit_04',.8,.7),L(r+'chain_02',.5,.8,.05),L(m+'metal_sheet_05',.4,.6,.02,d=.6)),.35,1.6),level=.17)
+V('smut',*[(lambda i:lambda:mix(L(f'cre1/cute_0{i}',.8,1.35,d=.5),L(r+'spell_fire_02',.25,1.7,d=.3)))(i) for i in (1,3,6)],level=.1)
+V('coal',lambda:mix(L(r+'stones_01',1,.9),L(r+'stones_03',.6,.7,.12)),lambda:mix(L(r+'stones_02',1,.85),L(r+'stones_04',.5,.7,.1)),level=.14)
+V('tick',lambda:mix(L(k+'metalClick',.9,1.1,d=.12),L(r+'item_wood_01',.4,1.7,d=.1)),level=.07)
+V('rocket',lambda:room(mix(L(s2+'air_02',.5,1.8,d=.8,fade=.3),L(s+'explosion',.8,.95,.95,lo=2600),L(r+'spell_fire_06',.35,1.5,1.05)),.6,3.0,3000),level=.15)
 if __name__=='__main__':
     only=sys.argv[2:]; var={}
     for n,(vs,lv) in FX.items():
