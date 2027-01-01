@@ -168,6 +168,77 @@ def shingle():
     j=0; cx=(xw*cols)%cols; ci=cx.astype(int)%cols; L=(yy%1)*rows; f=np.minimum(cx%1,1-cx%1); 
     n1=noise(173,1.8,sx=1,sy=3); h=h*.8+.2*u(n1); rgb=ramp(contrast(.45*c+.55*u(n1),1.4),[(0,(16,14,26)),(.5,(56,50,72)),(.85,(104,94,116)),(1,(168,156,176))])
     return shade(rgb,h.astype(np.float32),8,spec=.3,ao=2.0),h.astype(np.float32)
+
+# ---------- snow. Eleven winters of it
+def dunes(seed,sx,sy,w=16): a=noise(seed,2.6,sx=sx,sy=sy); return warp(a,noise(seed+1,2.4)*w,noise(seed+2,2.4)*w)
+@tex
+def snow(): # lying as it fell, with the wind's comb marks in it and a crust that catches the light
+    a=dunes(701,1.0,2.6,22); rip=(1-np.abs(np.clip(a,-2,2))/2)**1.6; b=u(noise(705,2.0)); g=u(noise(706,.55)); pit=ss(1.25,2.3,noise(709,1.1)); h=.5*rip+.42*b+.05*g-.12*pit; h=blur(h.astype(np.float32),1.3); h=((h-h.min())/(h.max()-h.min())).astype(np.float32)
+    c=ramp(np.clip(.25+.62*h+.13*u(a),0,1),[(0,(158,172,222)),(.35,(194,207,241)),(.65,(222,232,251)),(1,(251,253,255))]); r=rng(708); sp=(r.random((N,N))>.9982).astype(np.float32); sp=np.clip(cv2.GaussianBlur(sp,(0,0),.7)*3.2,0,1)
+    return np.clip(shade(c,h,4.0,amb=.74,diff=.4,spec=.14,p=24,ao=.9)+sp[...,None]*.45,0,1),np.clip(h*.9+sp*.25,0,1).astype(np.float32)
+@tex
+def snowpath(): # and what is left of it after people have been to the shop and back
+    a=u(noise(721,2.1)); g=u(noise(722,.8)); h=(.5+.26*a+.07*g).astype(np.float32); r=rng(723); dirt=u(noise(724,2.0)); T=np.zeros((N,N),np.float32)
+    for k in range(17):
+        x,y=r.random(2)*N; an=r.uniform(-28,28)+(180 if r.random()<.5 else 0); q=np.radians(an); L=r.uniform(24,29); z=float(r.uniform(.4,.85))
+        m=np.zeros((N,N),np.uint8)
+        for ox in(-N,0,N):
+            for oy in(-N,0,N):
+                X,Y=x+ox,y+oy
+                if not(-60<X<N+60 and -60<Y<N+60): continue
+                f=lambda u_,v_:(int(X+np.cos(q)*u_+np.sin(q)*v_),int(Y+np.sin(q)*u_-np.cos(q)*v_))
+                cv2.ellipse(m,f(0,L*.38),(int(L*.44),int(L*.72)),an,0,360,255,-1,cv2.LINE_AA); cv2.ellipse(m,f(0,-L*.78),(int(L*.36),int(L*.36)),an,0,360,255,-1,cv2.LINE_AA)
+                for t in(-.12,.08,.28,.48,.68,.88): cv2.line(m,f(-L*.3,L*t),f(L*.3,L*t),150,2,cv2.LINE_AA)
+        mf=blur(m.astype(np.float32)/255,1.4); rim=np.clip(blur(mf,5.5)-mf,0,1); h=h*(1-.5*mf*z)+rim*.3*z; T=np.maximum(T,mf*z)
+    h=(h-h.min())/(h.max()-h.min()); c=ramp(np.clip(.16+.8*h+.08*g,0,1),[(0,(98,106,164)),(.35,(142,154,208)),(.7,(192,204,238)),(1,(240,245,255))]); k=(ss(.55,.95,dirt)*.42)[...,None]; c=c*(1-k)+c*col(214,176,150)*k
+    return shade(c,h.astype(np.float32),5.2,amb=.68,diff=.46,spec=.24,p=24,ao=1.3),h.astype(np.float32)
+@tex
+def ice(): # you can see some way in
+    a=noise(741,2.4); b=noise(742,1.9); f=u(warp(a,b*20,a*20)); cr=np.zeros((N,N),np.float32)
+    for s,w,k in((743,.03,1.),(746,.02,.7),(749,.013,.5)): d1,d2,_=worley(s,{743:4,746:7,749:12}[s],jit=1.0); e=warp(d2-d1,noise(s+1,2.2)*7,noise(s+2,2.2)*7); cr=np.maximum(cr,(1-ss(0,w*2.4,e))*k)
+    r=rng(752); bub=np.zeros((N,N),np.float32)
+    for k in range(260):
+        x,y=(r.random(2)*N).astype(int); R=int(r.integers(1,5)); 
+        for ox in(-N,0,N):
+            for oy in(-N,0,N): cv2.circle(bub,(int(x+ox),int(y+oy)),R,float(r.uniform(.3,.9)),1 if R>2 else -1,cv2.LINE_AA)
+    h=np.clip(.45+.22*u(b)+.45*cr+.1*bub,0,1); c=ramp(contrast(.75*f+.25*u(b),1.5),[(0,(12,30,92)),(.4,(34,84,168)),(.75,(98,164,226)),(1,(190,228,250))]); c=c+(cr*.62)[...,None]*col(214,238,255)+(bub*.3)[...,None]*col(200,230,255)
+    return shade(np.clip(c,0,1),h.astype(np.float32),5,amb=.62,diff=.45,spec=.75,p=34),h.astype(np.float32)
+@tex
+def fort(): # big dressed blocks, black with cold, with the frost standing in every joint
+    n=N; yy,xx=np.mgrid[0:n,0:n]/n; yy=(yy+noise(761,2.4)*.0035)%1; xx=(xx+noise(762,2.4)*.0035)%1; R=[0,.22,.40,.62,.80,1.0]; row=np.digitize(yy,R)-1; row=np.clip(row,0,4); r=rng(763); Y0=np.array(R)[row]; Y1=np.array(R)[np.clip(row+1,0,5)]; cols=np.array([3,2,3,2,3])[row]; off=np.array([.1,.6,.35,.05,.7])[row]; cx=(xx*cols+off)%cols
+    fx=np.minimum(cx%1,1-cx%1)/cols; fy=np.minimum(yy-Y0,Y1-yy); e=np.minimum(fx,fy).astype(np.float32); idn=r.random((5,4))[row,cx.astype(int)%4].astype(np.float32); m=ss(.002,.02,e); bev=ss(.0,.045,e); n1=noise(764,2.0); n2=noise(765,1.2); ch=ss(1.15,1.8,noise(766,1.5))
+    h=(m*(.42+.16*idn+.2*bev)+.2*u(n1)*m+.05*u(n2)-.2*ch*m).astype(np.float32); c=ramp(contrast(.5*idn+.4*u(n1)+.1*u(n2),1.35),[(0,(22,24,50)),(.45,(56,60,104)),(.8,(96,102,152)),(1,(160,168,208))])*(.3+.7*m)[...,None]
+    fr=np.clip((1-ss(.004,.03,e+noise(767,1.8)*.005))*ss(-1.0,.5,noise(768,2.0)),0,1); fr=np.maximum(fr,.55*ss(1.0,2.0,noise(769,1.9))); h=np.clip(h+.3*fr,0,1).astype(np.float32); c=c*(1-fr)[...,None]+col(178,204,244)*fr[...,None]
+    return shade(c,h,8,spec=.36,p=16),h
+@tex
+def knit(): # stocking stitch
+    g=26; yy,xx=np.mgrid[0:N,0:N]/N; X=xx*g; Y=yy*g*1.12; Y=yy*round(g*1.15); fx=X%1-.5; sk=np.abs(fx)*1.5; fy=(Y+sk)%1; a=np.clip(1-((np.abs(np.abs(fx)-.25))/.235)**2,0,1); b=np.clip(1-((fy-.5)/.52)**2,0,1); st=(np.sqrt(a)*b**.5).astype(np.float32); tw=.5+.5*np.sin((fy*3+np.sign(fx)*fx*7)*2*np.pi); n1=noise(781,2.4); f=noise(782,.5)
+    h=(.76*st+.1*tw*st+.05*u(n1)+.08*u(f)).astype(np.float32); h/=h.max(); c=ramp(contrast(.88*h+.1*u(n1),1.35),[(0,(38,36,44)),(.4,(120,116,122)),(.75,(196,190,192)),(1,(250,246,244))]); return shade(c,h,6,spec=.1,p=8,ao=1.8),h
+LIN=abs(float(np.ravel(col(128,128,128))[0])-.5)>.1 # does this painter work in linear light
+@tex
+def wallpaper(): # snowdrops. Nobody has ever noticed
+    im=np.zeros((N,N,3),np.uint8); im[:]=(214,196,182); S=8; w=N//S; hh=np.full((N,N),150,np.uint8)
+    for i in range(S):
+        if i%2: im[:,i*w:(i+1)*w]=(188,164,156); hh[:,i*w:(i+1)*w]=142
+        im[:,i*w:i*w+2]=(142,108,112); im[:,i*w+4:i*w+5]=(213,198,187)
+    m=N//6; L=lambda pts,c,t: cv2.polylines(im,[np.array(pts,np.int32)],False,c,t,cv2.LINE_AA)
+    for i in range(0,S,2):
+        for j in range(-1,7):
+            x=i*w+w//2; y=j*m+(m//2 if (i//2)%2 else 0)
+            for s_ in(-1,1): L([(x,y+20),(x+s_*4,y+6),(x+s_*7,y-6)],(84,112,88),4)
+            L([(x,y+20),(x,y-8),(x+3,y-16),(x+8,y-17)],(92,120,92),3); cv2.ellipse(im,(x+8,y-10),(6,8),0,0,360,(250,246,242),-1,cv2.LINE_AA); L([(x+8,y-14),(x+8,y-5)],(208,206,198),1); cv2.ellipse(hh,(x+8,y-10),(5,7),0,0,360,200,-1)
+    c=im.astype(np.float32)/255; c=np.where(c<=.04045,c/12.92,((c+.055)/1.055)**2.4).astype(np.float32) if LIN else c; h=hh.astype(np.float32)/255; n1=noise(901,2.6); n2=noise(902,1.0); c=c*(1-.10*u(n1)-.05*u(n2))[...,None]; h=np.clip(h+.05*u(n2),0,1).astype(np.float32); return shade(c,h,1.6,spec=.06,p=8,ao=.6),h
+@tex
+def fir(): # needles
+    h=np.zeros((N,N),np.float32); c=np.zeros((N,N,3),np.float32)+col(5,12,24); r=rng(791); pal=[col(14,44,56),col(22,62,66),col(34,84,80),col(16,36,60),col(52,104,98)]
+    for k in range(5200):
+        x,y=r.random(2)*N; L=r.uniform(14,30); a=np.pi/2+r.normal(0,.55); z=.15+.85*k/5200; cc=pal[r.integers(5)]*r.uniform(.6,1.5)*(.45+.75*z); dx,dy=np.cos(a)*L,np.sin(a)*L
+        for ox in(-N,0,N):
+            for oy in(-N,0,N):
+                X,Y=x+ox,y+oy
+                if -40<X<N+40 and -40<Y<N+40: cv2.line(c,(int(X),int(Y)),(int(X+dx),int(Y+dy)),cc.tolist(),2,cv2.LINE_AA); cv2.line(h,(int(X),int(Y)),(int(X+dx),int(Y+dy)),float(z),2,cv2.LINE_AA)
+    h=blur(h,.6); return shade(c,h,4.5,spec=.34,p=22,ao=1.3),h
+FLOW.update(ice=(2,6),fort=(2,4),knit=(1,2),fir=(1,3))
 # ---------- creature & cloth (neutral, tinted by material colour)
 @tex
 def velvet(): # crushed velvet / difference clouds
@@ -401,6 +472,21 @@ def skies5(): # the last train
     sky('sky_sleep',2900,[(0,(150,84,150)),(.1,(96,62,160)),(.32,(40,40,140)),(.65,(20,24,96)),(1,(8,10,56))],[((200,140,255),.0,2.0,.4,2.8),((90,120,255),.3,2.3,.4,2.6)],.9,((236,190,255),(48,36,120),-.1,1.2,.9,2.6))
     # the terminus: smoke, iron, and nobody has cleaned the glass
     sky('sky_iron',3000,[(0,(120,54,40)),(.1,(86,38,58)),(.3,(38,24,74)),(.6,(14,14,52)),(1,(4,5,24))],[((255,140,60),.0,1.6,.3,3.0)],.8,((190,110,90),(22,14,44),.0,1.4,.8,3.2))
+def skies6(): # snow
+    # over the big trees: so cold that there is nothing left in it but stars
+    sky('sky_fir',3100,[(0,(38,66,190)),(.1,(24,44,168)),(.28,(12,22,116)),(.55,(6,10,62)),(1,(2,3,24))],[((60,110,255),.1,1.9,.5,2.8),((130,60,240),.5,2.3,.5,2.5),((40,190,200),1.0,2.7,.3,2.4)],3.0)
+    # the lake
+    sky('sky_mere',3200,[(0,(30,72,235)),(.08,(16,46,210)),(.24,(7,20,142)),(.5,(4,8,68)),(1,(1,2,22))],[((50,120,255),.2,2.1,.5,2.9),((90,60,255),.7,2.5,.4,2.4)],2.4,((90,130,255),(6,12,60),.5,1.7,.5,5.0))
+    # behind the winter quarters: violet, and coming this way
+    sky('sky_quart',3300,[(0,(96,76,196)),(.14,(66,48,160)),(.4,(32,20,96)),(1,(10,6,36))],[((150,100,255),.0,2.0,.5,2.7),((210,120,240),.9,2.4,.35,2.4)],.9,((206,186,255),(18,10,52),-.35,1.0,.9,1.7))
+    # there is a ring round the moon
+    sky('sky_halo',3400,[(0,(60,16,86)),(.1,(74,18,104)),(.3,(46,10,92)),(.6,(18,5,52)),(1,(5,2,20))],[((180,50,220),.0,1.9,.55,2.8),((230,90,60),1.1,2.6,.4,2.7)],1.1,((150,60,196),(16,4,38),-.1,1.1,.8,6.5))
+    # HIS
+    sky('sky_brow',3500,[(0,(70,76,150)),(.15,(46,48,118)),(.45,(22,20,68)),(1,(7,6,26))],[((130,120,230),-.2,1.6,.6,2.7)],.55,((214,216,255),(12,10,36),-.6,.75,.97,1.5))
+    # and the morning after
+    sky('sky_first',3600,[(0,(255,196,128)),(.05,(255,170,122)),(.14,(246,138,142)),(.3,(188,116,190)),(.55,(104,98,204)),(1,(44,58,158))],[((255,190,170),.2,2,.35,2.8)],.35,((255,214,176),(150,84,160),.15,1.4,.75,4.6))
+def skies7(): # an hour before that. It has not come up, but it has been told
+    sky('sky_dawn',3700,[(0,(255,158,112)),(.035,(236,128,124)),(.09,(184,98,152)),(.18,(116,78,176)),(.34,(52,52,158)),(.62,(20,26,104)),(1,(6,9,56))],[((255,150,170),-.1,1.8,.35,2.8),((120,110,255),.6,2.3,.4,2.5)],1.3,((255,170,170),(58,40,130),.05,1.3,.8,4.4))
 if __name__=='__main__':
     want=sys.argv[1:]
     for k,f in T.items():
@@ -412,3 +498,5 @@ if __name__=='__main__':
     if not want or 'skies3' in want: skies3()
     if not want or 'skies4' in want: skies4()
     if not want or 'skies5' in want: skies5()
+    if not want or 'skies6' in want: skies6()
+    if not want or 'skies7' in want: skies7()

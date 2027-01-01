@@ -62,7 +62,7 @@ by the door. Each chapter has one errand, one way of playing that belongs to it,
 - "I couldn't answer for one of them." "Nor could I. You get up anyway." That is the whole game.
 
 Epilogue: Morning. "I leave it undone now. On purpose." After the credits something knocks on the fishing line: the first of the new
-roads (the title menu has a *New roads* page with four lamps on it, and one of them is lit).
+roads (the title menu has a *New roads* page with four lamps on it, and three of them are lit).
 Extra: **The Long Night**, endless ward mode, unlocked by turning the winch.
 
 **The End of the Line** (new road 1, `src/levels/line.js`, words in `linetext.js`). Three and two on the fishing line means *is anybody
@@ -99,6 +99,36 @@ back. The fire thinks that stopping is the same as going out. Nobody has got off
 - `LEFT LUGGAGE` is *EMANET* in Turkish: something you have been trusted with.
 - Tuppence's letter comes in March.
 
+**Snow** (new road 3: `inbed.js`, `yard.js`, `snowtown.js`, `downhill.js`, `mere.js`, `spring.js`, `quarters.js`, `gallery.js`, `halo.js`, `atease.js`,
+`hilltop.js`, `sunrise.js`, `morning.js`; what is shared is in `src/game/snow.js`, `patrol.js`, `sledge.js`, `lake.js`, `barracks.js` and
+`bosses4.js`, the snow itself in `src/render/winter.js`). Eleven winters come down in one afternoon. Latch is in bed, Tuppence does the
+round, and the law turns out to have a second half: there are people you look after by keeping the light *off* them.
+
+| part | where | how it plays |
+|---|---|---|
+| In Bed | an attic nobody knew the House had | boots, scarf, both mittens |
+| Eleven Winters | the yard; the snow shows you what shape the House is | roll three balls, find him a face |
+| The Round | Undercap, stopped in the middle of a sentence | hold the ward close to what is frozen; a snowball fight; keep behind something when the Patrol looks |
+| Downhill | roofs, redwoods, an ice gorge, over the Last Train | the sledge |
+| The Lake With Hands | wishes frozen in the ice | do not stand still; what is under the ice puts you back |
+| Where Spring Sleeps | a well in the wood with the light coming out of it | turn stones and hold your coat open, so that he has shade all the way across |
+| Winter Quarters | a castle in a stone hand | two in one greatcoat; the drill |
+| The Long Gallery | snowmen in glass, each at the moment somebody went in | let things finish and the corridor gets shorter |
+| A Ring Round the Moon | a stair, and only his head | the ward holds the wind off you and drips on him |
+| At Ease | the General's palm | open one eye, then the other; then put the lamp down and let him be the shelter |
+| A Lamp on a Hill | there was one after all | everybody is asked what they would like |
+| Till | the yard at sunrise | a shadow to walk in, as long as there is somebody to stand in the sun |
+| Morning | the attic, and next winter | |
+
+- Till *is* the first snow. Nobody says so before the barracks do.
+- "Till." is how long he is staying. "That's not goodbye. That's half of something."
+- Snow is a quilt. It was not the end of anything; it was keeping it.
+- The General is not beaten. He is told "at ease" (in Turkish *rahat*), which is in the book and which he has never given, because nobody
+  gave it to him. He collects snowmen so that they will not melt. Nobody asked the snowmen.
+- Sergeant-Major Sleet was told to wait there. She was only getting him a hat.
+- Turkish has the better names: Ayaz Paşa, who in the old saying is out on his round when it freezes, and *kışla*, which is a
+  barracks and is literally where you spend the winter.
+
 ## Where trouble is allowed
 Enemies stand in **watches** and nowhere else: a black bell on a post, a cold fire, a clearing you can see from a distance
 (`src/game/camp.js`). They do not leave it for long, a cleared one stays cleared, and corridors, villages, beaches and ways back
@@ -117,11 +147,14 @@ are empty. Everything between watches is for walking, sitting, fishing and talki
 
 ## Tech
 - three.js + esbuild, static site. Blender (bpy) scripts in `tools/blender` build every model. Textures from `tools/textures.py`.
-  Music is by Kevin MacLeod, effects are recordings; `tools/audio` cuts both to size (credits in `LICENSE-ASSETS.md`).
+  Music is by Kevin MacLeod and Scott Buckley, effects are recordings; `tools/audio` cuts both to size (credits in `LICENSE-ASSETS.md`).
 - `src/render/fx.js` `Post`: the brush. The picture's own edges decide where every stroke goes (structure tensor, then line integrals).
 - `src/game/cloth.js`: coats, capes and robes are cloth. `src/game/rig.js` `locomote`: feet are planted and the knees are solved.
 - `src/game/dive.js`: floating, sinking and standing on roofs under water, the hose, shoals, false lamps, the whale; `steer` finds the way for the
   board mode and the test bot. `src/game/tangle.js`: the knot. `src/levels/roadkit.js`: what every new road needs (log pages, knocking, the way home).
+- `src/render/winter.js`: a map of who has walked where (every step stays), falling snow, the northern lights, ice. Snow settles on every
+  model by which way each bit of it faces; `tools/blender/snowcaps.py` makes the caps that lie on roofs and walls.
+- Held upright, a scripted picture turns to whoever is talking (`upright` in `src/game/game.js`).
 - `src/adapt.js`: smaller picture when a phone is slow, put back when that buys nothing. Shadows are redrawn every other frame on phones.
 - `src/files.js` + `src/sw.js`: fingerprinted files and an offline copy.
 - `src/game/ride.js` boats and gliding, `src/game/side.js` the two-dimensional world inside the Glass (own collision, pixel models

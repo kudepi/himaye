@@ -96,7 +96,7 @@ def split_(o,f):
         bm=bmesh.new(); bm.from_mesh(q.data); bmesh.ops.delete(bm,geom=[x for x in bm.faces if f(x.calc_center_median())!=keep],context='FACES'); bm.to_mesh(q.data); bm.free()
     return a,b
 def tuppence():
-    b=hbones(1.04,.185,.95,hem=.2,hemz=.3,extra={'braid1':((0,.12,.86),(0,.17,.74),'head'),'braid2':((0,.17,.74),(0,.18,.58),'braid1'),'capeB':((0,.1,.8),(0,.2,.36),'chest')}); p=[]
+    b=hbones(1.04,.185,.95,hem=.2,hemz=.3,extra={'braid1':((0,.12,.86),(0,.17,.74),'head'),'braid2':((0,.17,.74),(0,.18,.58),'braid1'),'capeB':((0,.1,.8),(0,.2,.36),'chest'),'scarf':((.078,-.125,.78),(.086,-.146,.45),'chest')}); p=[]
     p.append(B(cutz(robe([(.165,.5),(.13,.64),(.125,.74),(.11,.81),(.055,.86)],'cloth',22,.35,7,.05,tintc=(.92,.88,.86),seed=1,noise_=.004),.57),'hips','spine','chest',p=3.4))
     # collar of the quilt
     ql=lathe([(.155,.735),(.145,.77),(.108,.845),(.075,.875)],20,'quilt',.62,lambda a,t,r,z:(r*math.sin(a),-r*math.cos(a),z),arc=(pi*.3,pi*1.7)); mod(ql,'SOLIDIFY',thickness=.014,offset=0); p.append(B(ql,'chest','clavL','clavR',p=3))
@@ -197,6 +197,20 @@ def tuppence():
     for n,sx in (('L',1),('R',-1)): p.append(B(tint(tube([b['leg'+n][0],b['leg'+n][1],V(b['shin'+n][1])],[.042,.034,.028],7,6,'skin',.2),(1.15,1.05,1.02)),'leg'+n,'shin'+n))
     f=V(b['footR'][0]); bt=blob([caps((f.x,f.y,.17),(f.x,f.y+.01,.05),.05,.046),caps((f.x,f.y+.02,.035),(f.x,f.y-.12,.04),.044,.052)],.014,260,'velvet',.25); p.append(B(tint(bt,(.36,.2,.12)),'shinR','footR'))
     f=V(b['footL'][0]); sk=blob([caps((f.x,f.y,.16),(f.x,f.y+.005,.04),.034,.034),caps((f.x,f.y+.01,.03),(f.x,f.y-.085,.026),.03,.026)],.011,220,'cloth',.12); p.append(B(tint(sk,(.95,.35,.3)),'shinL','footL'))
+    # what one wears in the snow, if one has got it from three different people: his boots, his scarf, and mittens on a string
+    wbt=[]
+    for n in 'LR':
+        f=V(b['foot'+n][0]); o=blob([caps((f.x,f.y+.006,.235),(f.x,f.y+.01,.07),.061,.058),caps((f.x,f.y+.03,.052),(f.x,f.y-.135,.05),.052,.06),sph((f.x,f.y+.035,.045),.05)],.0115,520,'velvet',.24,2,noise_=.003,nf=20); wbt.append(B(tint(o,(.44,.26,.16)),'shin'+n,'foot'+n))
+        wbt+=[B(tint(tube([(f.x+.066*math.sin(k*pi/7),f.y+.006+.066*math.cos(k*pi/7),.238+.006*math.sin(k*2.1)) for k in range(15)],[.017]*15,7,28,'hair',.08,mod=lambda a,t:1+.16*math.sin(t*90+a*3)),(1.35,1.2,1.0)),'shin'+n),B(tint(prim('box','beam',(f.x,f.y-.045,.012),(.118,.262,.026),(0,0,0),.2,.008),(.3,.25,.25)),'foot'+n)]
+        for k in range(4): zq=.085+k*.034; wbt.append(B(tint(tube([(f.x-.03,f.y-.058+.006*k,zq),(f.x,f.y-.067+.006*k,zq+.007),(f.x+.03,f.y-.058+.006*k,zq)],[.0042]*3,4,6,'straw',.1),(1.1,.8,.5)),'shin'+n))
+        wbt.append(B(tint(tube([(f.x-.045,f.y-.045,.205),(f.x-.02,f.y-.075,.225),(f.x,f.y-.062,.2),(f.x+.02,f.y-.075,.225),(f.x+.045,f.y-.045,.205)],[.004]*5,4,16,'straw',.1),(1.1,.8,.5)),'shin'+n))
+    X['x_wboots']=wbt
+    RD=(1.15,.2,.16); sc_=tube([(.066*q*math.sin(k*.52),.004-.062*q*math.cos(k*.52),.79+.0034*k+.006*math.sin(k*1.7)) for k in range(31) for q in(1.18+.16*math.sin(k*.9)*.4-.006*k,)],[.024]+[.031]*29+[.024],9,96,'knit',.09,.8,mod=lambda a,t:1+.07*math.sin(t*120+a*2)); X['x_wscarf']=[B(tint(sc_,RD),'chest','neck')]
+    tl=tube([(.05,-.085,.83),(.078,-.125,.78),(.088,-.14,.66),(.09,-.15,.52),(.086,-.146,.43)],[.024,.032,.036,.038,.036],9,18,'knit',.09,.26,mod=lambda a,t:1+.04*math.sin(t*60)); X['x_wscarf']+=[B(tint(tl,RD),'chest','scarf',p=3)]+[B(tint(tube([(.086+(k-2.5)*.012,-.146,.435),(.086+(k-2.5)*.014,-.15,.39)],[.005,.002],4,3,'hair',.05),RD),'scarf') for k in range(6)]+[B(tint(tube([(.054+k*.012,-.146-.001*k,.47),(.055+k*.012,-.158-.001*k,.47)],[.004]*2,4,2,'knit',.05),(1.7,1.5,1.2)),'scarf') for k in range(6)]
+    wm=[]
+    for n,sg in(('L',1),('R',-1)):
+        h0,h1=V(b['hand'+n][0]),V(b['hand'+n][1]); d=(h1-h0).normalized(); wm.append(B(tint(blob([sph(tuple(h0+d*.04),.036,(.72,1.1,1.1)),sph(tuple(h0+d*.075),.034,(.62,1.06,1.1)),caps(tuple(h0+d*.03+V((0,-.022,0))),tuple(h0+d*.062+V((0,-.05,.002))),.0155,.0145)],.0075,360,'knit',.075,1),RD if n=='L' else (.25,.42,1.25)),'hand'+n)); wm.append(B(tint(prim('cyl','knit',tuple(h0+V((0,0,.004))),(.066,.07,.036),(0,sg*-.12,0),.05,seg=14),(1.6,1.5,1.3)),'fore'+n,'hand'+n))
+    A_=[V(b['foreL'][1])+V((.018,.02,0)),V(b['foreL'][0])+V((.03,.04,0)),V(b['armL'][0])+V((.03,.05,.02)),V((0,.085,.835)),V(b['armR'][0])+V((-.03,.05,.02)),V(b['foreR'][0])+V((-.03,.04,0)),V(b['foreR'][1])+V((-.018,.02,0))]; wm.append(B(tint(tube([tuple(q) for q in A_],[.0045]*7,4,34,'hair',.05),(1.5,1.4,1.2)),'foreL','armL','chest','armR','foreR',p=6)); X['x_wmitts']=wm
     finish_char('tuppence',p,b,X,aod=.3)
 
 def olm():

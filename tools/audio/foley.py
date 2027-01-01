@@ -181,6 +181,20 @@ V('smut',*[(lambda i:lambda:mix(L(f'cre1/cute_0{i}',.8,1.35,d=.5),L(r+'spell_fir
 V('coal',lambda:mix(L(r+'stones_01',1,.9),L(r+'stones_03',.6,.7,.12)),lambda:mix(L(r+'stones_02',1,.85),L(r+'stones_04',.5,.7,.1)),level=.14)
 V('tick',lambda:mix(L(k+'metalClick',.9,1.1,d=.12),L(r+'item_wood_01',.4,1.7,d=.1)),level=.07)
 V('rocket',lambda:room(mix(L(s2+'air_02',.5,1.8,d=.8,fade=.3),L(s+'explosion',.8,.95,.95,lo=2600),L(r+'spell_fire_06',.35,1.5,1.05)),.6,3.0,3000),level=.15)
+# ---- snow
+V('step_snow',*[(lambda i:lambda:mix(L('steps/gravel',.75,.78+.05*(i%3),d=.30,start=.02*(i%2),hi=700,lo=6200),L(f'steps/leaves0{1+i%2}',.5,.66+.05*i,.03,d=.24,hi=1200,lo=5200),L(f'{k}footstep0{1+i}',.55,.62,lo=520)))(i) for i in range(6)],level=.085)
+V('robin',lambda:room(L('birds/birds',1,1.18,start=11.2,d=1.5,fade=.4,hi=2200),.18,1.1,6500),lambda:room(L('birds/birds',1,1.22,start=16.05,d=1.3,fade=.4,hi=2200),.18,1.1,6500),lambda:room(L('birds/birds',1,1.15,start=3.55,d=1.4,fade=.4,hi=2200),.18,1.1,6500),level=.07)
+V('cough',lambda:room(L('cre1/cough_01',1,.86,lo=5200),.14,.7,3200),lambda:room(L('cre1/cough_02',1,.86,lo=5200),.14,.7,3200),level=.12)
+V('gasp',lambda:room(L('cre2/breath_02',1,1.25,d=.7,fade=.3),.12,.7,4200),level=.1)
+V('groan',lambda:room(mix(L(k+'creak2',1,.36,lo=2400),L(r+'creature_monster_02',.5,.38,.05,lo=700),L(s+'slam_04',.35,.35,lo=220)),.55,2.8,1700),lambda:room(mix(L(k+'creak3',1,.33,lo=2400),L(r+'creature_monster_03',.45,.36,.1,lo=700)),.55,2.8,1700),level=.2)
+V('purr',lambda:mix(*[L('cre1/snore',.8,1.9,i*.34,lo=700,d=.36,fade=.12) for i in range(5)]),level=.05)
+V('sigh',lambda:room(mix(L(s2+'air_02',1,.3,lo=1900),L('cre2/breath_02',.6,.4,.1,lo=1500),L('wind1/w1',.5,.6,.0,d=3.6,fade=2.4,lo=900)),.6,3.4,1500),level=.17)
+V('sledge',lambda:mix(L('loops/noise_02',.18,.9,d=3.2,fade=1.8,hi=900,lo=5200),L('steps/gravel',.5,.6,d=.5,hi=600),L('loops/rolling',.45,1.6,.1,d=3.0,fade=1.6,hi=500,lo=3800)),level=.12)
+V('tock',lambda:L(r+'wood_03',1,.95,d=.16),lambda:L(r+'wood_04',1,.95,d=.16),level=.08)
+V('wind_up',lambda:mix(*[L(k+'metalClick',.8-.03*i,1.0+.05*i,.075*i-.0016*i*i,d=.07) for i in range(12)]),level=.08)
+V('snap',*[(lambda i:lambda:mix(L(s+f'glass_0{i}',.5,1.9,d=.16),L(f'cre1/cute_0{i+3}',.55,1.7,.03,d=.4),L(k+'metalClick',.35,1.7,.0,d=.05)))(i) for i in (1,2,3)],level=.09)
+V('drum',lambda:room(mix(L(m+'wood_slam_02',.9,.42,lo=900),L(s+'slam_01',.9,.5,lo=260),L(k+'cloth3',.2,.8,lo=2400)),.35,1.7,1500),lambda:room(mix(L(m+'wood_slam_03',.9,.42,lo=900),L(s+'slam_02',.9,.5,lo=260)),.35,1.7,1500),level=.2)
+amb('snowwind',lambda:mix(bed(38,L('wind2/w2',.62,.72,lo=1500,ch=2)),bed(38,L('wind1/w1',.24,.62,lo=700,ch=2)),room(spot(38,[(k+'creak1',9,.045,.5,-.6),(k+'creak3',24,.045,.46,.6),(s+'glass_03',15,.018,1.5,.4),(s+'glass_04',31,.018,1.6,-.5)]),.8,2.6,2600)))
 if __name__=='__main__':
     only=sys.argv[2:]; var={}
     for n,(vs,lv) in FX.items():

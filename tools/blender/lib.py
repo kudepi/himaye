@@ -187,7 +187,17 @@ def ao(objs,rays=26,dist=.6,ground=True,strength=.95,floor=.18,skip=()):
                     g=[ks[j] for j in nb[i] if j not in bad]
                     if g: done.append((i,sum(g)/len(g)*.72))
                 for i,k in done: ks[i]=max(floor,k); bad.discard(i)
+        pre=me.color_attributes.get('Pre') # painted already: only a little of the shade gets on it
+        if pre: C_=[tuple(q.color) for q in pre.data]; me.color_attributes.remove(pre); a=me.color_attributes.get('Col'); me.color_attributes.active_color=a; [setattr(a.data[i],'color',(c[0]*(.62+.38*k),c[1]*(.62+.38*k),c[2]*(.62+.38*k),1)) for i,(k,c) in enumerate(zip(ks,C_))]; continue
         for i,k in enumerate(ks): a.data[i].color=(t[0]*k,t[1]*k,t[2]*k,1)
+def ramp(G,u): # G [(t,(r,g,b))]
+    for (a,c0),(b,c1) in zip(G,G[1:]):
+        if u<=b: q=max(0,(u-a)/(b-a)); return [c0[i]+(c1[i]-c0[i])*q for i in range(3)]
+    return list(G[-1][1])
+def paint(o,f): # its own colour, vertex by vertex: f(co)->(r,g,b)
+    a=o.data.color_attributes.new('Pre','FLOAT_COLOR','POINT')
+    for v in o.data.vertices: a.data[v.index].color=(*f(v.co),1)
+    return o
 def join(objs,name):
     bpy.ops.object.select_all(action='DESELECT')
     for o in objs: o.select_set(True)

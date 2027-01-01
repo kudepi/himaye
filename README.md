@@ -83,7 +83,21 @@ out if it stops, and a boy with a label that says TO BE MET. Seven stations, fou
 | ![Violet letters flying round Latch like moths between walls of pigeonholes](docs/img/mail.jpg)<br>*They come to the light they were written by* | ![A train running along the sea under a very large moon](docs/img/sea.jpg)<br>*It is only for a minute* |
 | ![A tall man with a red signal lamp for a head standing on the roof of a train, and a low bridge coming up behind him](docs/img/roof.jpg)<br>*Inspectors do not duck* | ![Fireworks over the glass roof of a station, and a clock at twelve](docs/img/atlast.jpg)<br>*At Last* |
 
-Two more are not lit yet.
+**Snow.** It had not snowed for eleven years, because somebody had told the Weather to hold still. Then somebody let it go, and it had been
+saving up. Latch is in bed with a cough, so this is the one where you are Tuppence, in his boots. Do the round, roll something out of
+the way of the gate, and you end up with three large balls of snow and nowhere to put them. He wakes up when the lamp falls on him.
+His name is Till. Whoever stands in your light you answer for, and he cannot stand in it: not so near, not so far. There.
+A town stopped in the middle of a sentence, a sledge, a lake that holds people up, the place where spring sleeps, a castle full of
+snowmen who have been standing to attention since somebody went in to fetch them a hat, and a General who has never in his life let
+anything melt and has never asked whether it minded. Fourteen chapters, five things to find, a hat.
+
+| | |
+|:---:|:---:|
+| ![A cottage with a snowy roof and lit windows under the northern lights, a snowman with a bucket on his head and a small girl with a lamp](docs/img/yard.jpg)<br>*Is this all right?* | ![A town of crooked houses and giant mushrooms under snow, with a frozen fountain in the square](docs/img/snowtown.jpg)<br>*The Round* |
+| ![An enormous stone hand coming up through the ice of a lake, holding somebody small](docs/img/lakehand.jpg)<br>*It put her back* | ![A stone well among standing stones in a dark wood, warm light on the ground and blue flowers](docs/img/spring.jpg)<br>*Where Spring Sleeps* |
+| ![Rows of snowmen in tall hats on a parade ground in front of a black castle](docs/img/quarters.jpg)<br>*He has never given that one* | ![A giant face made of ice and cloud with one huge blue eye open, over a small figure with a lamp](docs/img/general.jpg)<br>*Nothing melts in his command* |
+
+One more is not lit yet.
 
 ## Controls
 
@@ -115,7 +129,7 @@ npm run dev        # builds and serves on http://localhost:8080
 - `src/render` the shader, sky, water, light, particles
 - `tools/blender` every model, as Blender scripts (`npm run models`, needs `pip install bpy`)
 - `tools/textures.py`, `tools/audio` every texture, and how the recorded music and sounds were cut for the game (credits in `LICENSE-ASSETS.md`)
-- `tools/test` a bot that plays the whole story: `npm run play 0 44` (and takes pictures of it: `stills.mjs`)
+- `tools/test` a bot that plays the whole story: `npm run play 0 58` (and takes pictures of it: `stills.mjs`)
 - `src/lang` every sentence in Turkish, next to the English one. `node tools/test/lang.mjs` finds the ones that are missing
 - `tools/test/finger.mjs` plays a chapter with one simulated finger
 - `docs/DESIGN.md` the world, the people, the rules

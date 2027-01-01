@@ -16,6 +16,20 @@ const H={
  lean:['Left thumb to lean','A and D to lean','Left stick to lean','Touch the side you want to go to'],
  beam:['Drag anywhere to turn the light','Move the mouse to turn the light','Right stick to turn the light','Touch where the light should go'],
  throw:['Tap the pole to throw','Left click to throw','{attack} to throw','Touch what you want to hit'],
+ thaw:['Stand close, and HOLD the dome','Stand close, and HOLD right click','Stand close, and HOLD {ward}','Go close, and touch her. The ward goes up'],
+ snowball:['Tap the snowball to throw','Left click to throw a snowball','{attack} to throw a snowball','Touch one of them. She throws'],
+ gust:['When it blows, HOLD the dome. It doesn’t suit him, so not for long','When it blows, HOLD right click. It doesn’t suit him, so not for long','When it blows, HOLD {ward}. It doesn’t suit him, so not for long','When it blows, touch Tuppence to raise the ward. It doesn’t suit him, so not for long'],
+ order:['Push the stick the way he tells you. Any button to say SALUTE','A or D, the way he tells you. E to say SALUTE','Push the stick the way he tells you. {use} to say SALUTE','Touch the side he tells you. Touch Tuppence to say SALUTE'],
+ shout:['HOLD the dome and breathe in. Let go to say it','HOLD right click and breathe in. Let go to say it','HOLD {ward} and breathe in. Let go to say it','Touch Tuppence and she breathes in. Touch her again and she says it'],
+ lee:['Get behind them before it blows','Get behind them before it blows','Get behind them before it blows','Touch the snow behind them, before it blows'],
+ finish:['HOLD the dome beside one of the cases','HOLD right click beside one of the cases','HOLD {ward} beside one of the cases','Go up to one of the cases, and touch Tuppence to raise the ward'],
+ about:['Stand between the two rings and HOLD the dome','Stand between the two rings and HOLD right click','Stand between the two rings and HOLD {ward}','Stand between the two rings, and touch Tuppence to raise the ward'],
+ flee:['Pull the stick DOWN, towards you','S! Towards you!','Pull the stick towards you','She runs by herself. Touch the side she should dodge to'],
+ drill:['Push the stick the way he shouts. Any button to salute','A, D and S the way he shouts. E to salute','Push the stick the way he shouts. {use} to salute','Touch the side he shouts. Touch the tall one to salute'],
+ shade:['Stand still in the light and hold your coat open. He needs shadow all the way across','Stand still in the light and hold your coat open. He needs shadow all the way across','Stand still in the light and hold your coat open. He needs shadow all the way across','Leave her standing in the light and she holds her coat open. He needs shadow all the way across'],
+ skate:['You slide on ice. Don’t stand still for long','You slide on ice. Don’t stand still for long','You slide on ice. Don’t stand still for long','She slides on ice. Don’t leave her standing for long'],
+ sledge:['Left thumb to steer','A and D to steer','Left stick to steer','Touch the side you want to go to'],
+ sledgehop:['The roll button hops','Space: hop','{dodge} hops','Touch above her to hop'],
  duck:['Tap roll to duck','Space to duck','{dodge} to duck','Touch the round arrow in the corner to duck'] };
 const at={touch:0,keys:1,pad:2,board:3};
 export const how=g.how=k=>{ const L=H[k]; if(!L)return k; return said(tr(L[at[I.scheme]]).replace(/\{(\w+)\}/g,(_,a)=>glyph(a))); }; export const HINTS=H;
