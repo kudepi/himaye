@@ -29,7 +29,7 @@ const REC=[['recruit1',['x_arms','x_sred','x_ncarrot','x_m1','x_hshako']],['recr
 const NAP=[[['recruit1','I’m at attention. You can tell because I’m not doing anything.']],[['recruit2','Don’t stand near the wall. The wall’s an officer.']]];
 const mkSleet=(g,x,z,yaw)=>{ const s=g.sleet=recruit(g,x,z,yaw,{model:'sergeant',ext:['x_m1','x_shako'],id:'sleet',s:1.18,blind:0}); return s; };
 const mkRec=(g,i,x,z,yaw)=>recruit(g,x,z,yaw,{id:REC[i][0],ext:REC[i][1],s:[1,1.02,1.06][i]});
-export const snow7={ id:'snow7',title:'Winter Quarters',kicker:'Snow · seven',epi:'Hats off indoors. Coats on. Nobody to drip.',t:T,packs:['snow'],music:'quarters',amb:'snowwind',exits:[[75,8]],kid:()=>true,areas,dress:w=>{ dress(w); rim(w); },
+export const snow7={ id:'snow7',title:'Winter Quarters',kicker:'Snow · seven',epi:'Hats off indoors. Coats on. Nobody to drip.',t:T,packs:['snow'],music:'quarters',amb:'snowwind',exits:[[75,8]],kid:()=>true,areas,dress:w=>{ dress(w); rim(w); w.verge(); },
  dyn(g,st){ const w=g.world,p=g.player; winter(g,{n:1900,v:[.8,-1.1,.2],aurora:[[-.5,1.7,.34,.42,0x40c0ff,0x9a4cff,.24]]}); for(const n of p.r.ext.x_wscarf||[])n.visible=false; const t=g.till=new Till(76.6,10.4,0,{mode:st?'stay':'follow'});
   // two things that open
   const P=g.port={y:st>1?5.0:0,to:st>1?5.0:0,m:g.dyn('ds_port',CX,Y,62.7,{ry:PI})}; P.c=w.solid({x:CX,z:62.7,hw:2.4,hd:.2,c:1,s:0,R:2.5,dyn:1,off:st>1,name:'gate'}); P.m.position.y=Y+P.y; g.ticks.push(dt=>{ const d=P.to-P.y; if(Math.abs(d)>.01){ P.y+=clamp(d,-dt*1.5,dt*1.25); P.m.position.y=Y+P.y+(R()-.5)*.02; if((P.cl=(P.cl||0)-dt)<0){ P.cl=.24; g.sfx('clank',{x:CX,z:62,v:.6,rate:.8}); } } });

@@ -107,7 +107,7 @@ round, and the law turns out to have a second half: there are people you look af
 | part | where | how it plays |
 |---|---|---|
 | In Bed | an attic nobody knew the House had | boots, scarf, both mittens |
-| Eleven Winters | the yard; the snow shows you what shape the House is | roll three balls, find him a face |
+| Eleven Winters | the yard: the outside of the House, all four sides of it, and a walled garden round the back | roll three balls, find him a face |
 | The Round | Undercap, stopped in the middle of a sentence | hold the ward close to what is frozen; a snowball fight; keep behind something when the Patrol looks |
 | Downhill | roofs, redwoods, an ice gorge, over the Last Train | the sledge |
 | The Lake With Hands | wishes frozen in the ice | do not stand still; what is under the ice puts you back |

@@ -31,7 +31,7 @@ const THREES={still:(r,t)=>{ r.p('armR',-70,-20,-6).p('foreR',-40).p('armL',-46,
 /** where he is when something starts */
 const beside=(g,d=2.6,a=2.4)=>{ const p=g.player,t=g.till; t.tp(p.x+Math.sin(p.yaw+a)*d,p.z+Math.cos(p.yaw+a)*d,p.yaw); t.mode='follow'; t.hold=0; t.look=null; };
 const count=g=>g.world.L5.filter(l=>l.lit).length;
-export const snow3={ id:'snow3',title:'The Round',kicker:'Snow · three',epi:'Undercap, up to the window sills.',t:T,packs:['snow'],music:'snowtown',amb:'snowwind',fight:'coldsnap',exits:[[30,6]],kid:()=>true,areas,dress:w=>{ dress(w); rim(w); },
+export const snow3={ id:'snow3',title:'The Round',kicker:'Snow · three',epi:'Undercap, up to the window sills.',t:T,packs:['snow'],music:'snowtown',amb:'snowwind',fight:'coldsnap',exits:[[30,6]],kid:()=>true,areas,dress:w=>{ dress(w); rim(w); w.verge(); },
  dyn(g,st){ winter(g,{n:3000,aurora:[[.5,1.3,.34,.4,0x30ffb0,0x6a4cff,.24]]}); g.till=new Till(31,10,0,{mode:'follow'}); g.after(.01,()=>beside(g)); for(const n of g.player.r.ext.x_wscarf||[])n.visible=false;
   const ice=iceSheet({y:-.62,box:[64,26,92,124],moon:[.2,.44,.86],lm:g.world.lmU,snow:.52,clear:.7}); g.scene.add(ice); g.dynObj.push(ice);
   g.fl=g.world.L5.map((l,i)=>frozenLamp(g,l,{need:1.35,ry:i})); g.onLit=()=>{ const n=count(g); if(n===5){ g.deed('round5'); } else g.ui.toast(fill('Lamps thawed: {0} of 5',n),2.4); };

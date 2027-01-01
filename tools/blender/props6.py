@@ -209,45 +209,6 @@ def ds_peglist(): # the wall by the stairs: pegs, coats, a long shadow
     def coat(x,c,L,w): return T(tube([(x,-.09,1.5),(x,-.12,1.36),(x+.01,-.13,1.36-L*.5),(x,-.12,1.36-L)],[.04,w*.72,w,w*1.12],16,16,'velvet',.4,.42,mod=lambda a,t:1+.13*math.sin(a*5+t*3)*t),*c)
     o+=[coat(-.75,(.2,.24,.3),1.05,.2),coat(.25,(.42,.24,.2),.8,.18),T(tube([(.75,-.1,1.5),(.75,-.13,1.3),(.76,-.12,.85)],[.03,.06,.075],10,10,'cloth',.3,.4),.4,.5,.85)]+[T(tube([(-.25,-.1,1.52),(-.25,-.13,1.4),(-.24,-.13,1.16)],[.02,.05,.055],9,9,'knit',.1,.35),1,.85,.3)]; return o
 # ---------------------------------------------------------------- the yard
-@p6(aod=1.0,ground=True,floor=.5,cut=.8)
-def ds_ghost(): # a house you can only see because it has snowed on it. Front is -Y, the door is somebody else's
-    o=[]; W,D,KN_,RG_=3.7,3.3,3.1,6.9; r=random.Random(6); SL_=math.atan2(RG_-KN_,W+.55); LL=math.hypot(RG_-KN_,W+.55)
-    def roof(s): # a slab with a sag and a bent ridge, the thickness of a mattress
-        nx,ny=26,30; vs=[];uv=[];fs=[]
-        def P(u,v,k):
-            y=-D-.6+(2*D+1.2)*v; x=(W+.62)*(1-u); z=KN_-.25+(RG_-KN_+.25)*u-.34*math.sin(pi*u)*(1-.25*u)+.22*math.sin(v*pi)*-1*u+.09*math.sin(v*9+s); 
-            if k: q=.36*(1-(1-min(1,min(u*9,(1-v)*11,v*11)))**2)**.5*(1+.22*math.sin(v*7+u*5+s)); z+=q*.92; x+=q*.3+(.1*(1-min(1,u*6)) if u<.17 else 0)
-            return (s*x,y,z)
-        for k in(1,0):
-            for j in range(ny+1):
-                for i in range(nx+1): q=P(i/nx,j/ny,k); vs.append(q); uv.append((q[1]/1.1,(q[2]+abs(q[0]))/1.1))
-        m=(nx+1)*(ny+1)
-        for k in(0,1):
-            for j in range(ny):
-                for i in range(nx): a=k*m+j*(nx+1)+i; f=(a,a+1,a+nx+2,a+nx+1); fs.append(f if (k==0)==(s>0) else f[::-1])
-        for j in range(ny): a=j*(nx+1); fs.append((a,a+nx+1,m+a+nx+1,m+a) if s<0 else (a+nx+1,a,m+a,m+a+nx+1))
-        for i in range(nx):
-            for a,w in((i,0),(ny*(nx+1)+i,1)): f=(a,a+1,m+a+1,m+a); fs.append(f if (w==0)==(s<0) else f[::-1])
-        q=mk('r',vs,fs,'snow',uv); fixn(q); return T(q,*SNOW)
-    o+=[roof(1),roof(-1),T(rough(tube([(0,-D-.75,RG_+.05),(0,-1.5,RG_-.2),(0,1.5,RG_-.24),(0,D+.7,RG_+.02)],[.2,.26,.26,.18],12,30,'snow',1.0,.8),.04,1.6,3),*SNOW)]
-    # what has caught on the gable: a line of snow on every ledge there must be
-    for s in(-1,1):
-        o+=icicles(-D-.5,D+.5,s*(W+.66),KN_-.3,34,.62,2+s,'y')
-        o.append(T(rough(tube([(s*(W+.62),-D-.62,KN_-.1),(s*W*.5,-D-.7,(KN_+RG_)/2-.12),(0,-D-.8,RG_+.02)],[.1,.12,.12],8,24,'snow',.8),.02,3,5),*SNOW))
-    # window ledges, front: two down, one up in the gable, and the lit panes hanging in them
-    def win(x,y,z,w,h,rot=0):
-        q=[T(rough(tube([(-w/2-.12,0,0),(0,-.02,.03),(w/2+.12,0,0)],[.07,.1,.07],10,14,'snow',.6,.8),.012,6,int(x*7)+4),*SNOW)]+[T(rough(tube([(-w/2-.05,0,h+.08),(-w*.25,-.02,h+.08+.18),(w*.25,-.02,h+.08+.18),(w/2+.05,0,h+.08)],[.035,.06,.06,.035],8,18,'snow',.6,.8),.008,6,3),*SNOW)]+icicles(-w/2,w/2,-.04,-.05,9,.2,int(abs(x)*5))
-        for i in(0,1):
-            for j in(0,1): cw,ch=w/2-.05,h/2-.05; cx=(i-.5)*(w/2); cz=.12+h/4+j*h/2-.04; q+=[prim('box','win_amber',(cx,.05,cz),(cw,.008,ch),ts=.4)]+[T(tube([(cx-cw/2,.03,cz-ch/2+.012),(cx,.025,cz-ch/2+.028),(cx+cw/2,.03,cz-ch/2+.012)],[.014,.03,.014],6,8,'snow',.2),*SNOW)]
-        return [xf(e,(x,y,z),(0,0,rot)) for e in q]
-    o+=win(-2.35,-D,1.05,1.1,1.25)+win(2.35,-D,1.05,1.1,1.25)+win(0,-D-.25,3.75,1.2,1.35)+win(W,.9,1.05,1.0,1.2,pi/2)+win(-W,-.6,1.05,1.0,1.2,-pi/2)
-    # the ledge between the floors, the chimney's hat, and the drift against walls that are not there
-    o+=[T(rough(tube([(-W-.1,-D-.05,3.12),(-1.2,-D-.1,3.16),(1.2,-D-.1,3.15),(W+.1,-D-.05,3.12)],[.06,.085,.085,.06],8,30,'snow',.8,.8),.014,5,8),*SNOW)]+icicles(-W,W,-D-.12,3.08,30,.34,9)
-    o+=[T(rough(tube([(1.9+.42*math.sin(a),.8+.42*math.cos(a),6.75) for a in [i*pi/8 for i in range(17)]],[.13]*17,9,34,'snow',.7),.02,5,2),*SNOW),T(rough(tube([(1.9+.36*math.sin(a),.8+.36*math.cos(a),5.1) for a in [i*pi/8 for i in range(17)]],[.1]*17,8,34,'snow',.7),.02,5,4),*SNOW)]+icicles(1.6,2.2,.4,6.68,8,.4,4)
-    def ring_(x0,y0,x1,y1,n,sd): # drift along a wall
-        q=random.Random(sd); return [( x0+(x1-x0)*(i+.5)/n+q.uniform(-.1,.1),y0+(y1-y0)*(i+.5)/n+q.uniform(-.1,.1),.62*q.uniform(.8,1.3),.62*q.uniform(.8,1.3),.42*q.uniform(.5,1.35)) for i in range(n)]
-    o+=[drift(ring_(-W,-D-.1,-1.5,-D-.1,5,1)+ring_(1.5,-D-.1,W,-D-.1,5,2)+ring_(W+.1,-D,W+.1,D,10,3)+ring_(-W-.1,-D,-W-.1,D,10,4)+ring_(-W,D+.1,W,D+.1,10,5),.085,2600,.04)]
-    return o
 @p6(aod=.9,floor=.35)
 def ds_shed(): # three walls and an opinion. Front is -Y
     r=random.Random(3); o=[T(box('beam',(s*1.5,y,1.15),(.14,.14,2.3+(.3 if y<0 else 0)),ts=.7),.75,.52,.45) for s in(-1,1) for y in(-.75,.75)]+[T(box('planks',(-1.42+.285*i,.8,1.12+r.uniform(-.03,.03)),(.27,.05,2.25),(0,r.uniform(-.015,.015),0),ts=.9,bv=.006),*[q*r.uniform(.75,1) for q in(.8,.56,.5)]) for i in range(11)]
